@@ -177,3 +177,13 @@ Security requirements:
 ```
 
 **Result:** The agent pushed the Phase 1 commits to GitHub, explained step by step how to add the Android Studio project with GitHub Desktop, and offered to create the Android project itself instead.
+
+---
+
+## Prompt 7: Why delete build folders
+
+```
+i use windows; i pick option B; i downloaded desktop github and set up my project; i didnt commit yet; very briefly tell me why i need to delete listed folders?
+```
+
+**Result:** The agent explained that `.gradle`, `.idea` and `build` folders are generated per machine and should not be in git.
