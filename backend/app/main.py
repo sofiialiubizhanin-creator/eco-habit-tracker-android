@@ -1,16 +1,26 @@
 """FastAPI application: creates the app and registers the endpoints."""
 
+import logging
+
 from fastapi import Depends, FastAPI
 from pydantic import BaseModel
 
 from app import __version__
+from app.ai.base import AIClient, AINotConfiguredError
+from app.ai.fake import FakeAIClient
 from app.config import Settings, get_settings
+from app.errors import register_error_handlers
+from app.models import AnalyzeRequest, AnalyzeResponse, ErrorResponse
+from app.service import AnalysisService
+
+logging.basicConfig(level=logging.INFO, format="%(asctime)s %(levelname)s %(name)s: %(message)s")
 
 app = FastAPI(
     title="EcoHabit API",
     version=__version__,
     description="Backend for the EcoHabit Android app: analyzes eco-friendly actions with AI.",
 )
+register_error_handlers(app)
 
 
 class HealthResponse(BaseModel):
@@ -19,7 +29,45 @@ class HealthResponse(BaseModel):
     ai_configured: bool
 
 
+class _NotConfiguredAIClient:
+    """Used when the real AI cannot be called. Gemini is added in step 4."""
+
+    def analyze(self, text: str):
+        raise AINotConfiguredError("Gemini client is not available")
+
+
+def get_ai_client(settings: Settings = Depends(get_settings)) -> AIClient:
+    if settings.ai_mode == "fake":
+        return FakeAIClient()
+    return _NotConfiguredAIClient()
+
+
+def get_analysis_service(ai_client: AIClient = Depends(get_ai_client)) -> AnalysisService:
+    return AnalysisService(ai_client)
+
+
 @app.get("/health", response_model=HealthResponse, tags=["service"])
 def health(settings: Settings = Depends(get_settings)) -> HealthResponse:
     """Checks that the service is running."""
     return HealthResponse(status="ok", version=__version__, ai_configured=settings.ai_configured)
+
+
+_ERROR_RESPONSES = {
+    status: {"model": ErrorResponse, "description": description}
+    for status, description in {
+        400: "Body is not valid JSON",
+        422: "Validation error (missing, too short/long text, unknown fields)",
+        500: "Unexpected server error",
+        502: "AI error or unexpected AI answer",
+        503: "AI not configured or rate limited",
+        504: "AI timeout",
+    }.items()
+}
+
+
+@app.post("/api/v1/analyze", response_model=AnalyzeResponse, responses=_ERROR_RESPONSES, tags=["analysis"])
+def analyze(
+    request: AnalyzeRequest, service: AnalysisService = Depends(get_analysis_service)
+) -> AnalyzeResponse:
+    """Analyzes a described eco action: category, estimated CO₂ saved and a tip."""
+    return service.analyze(request.text)

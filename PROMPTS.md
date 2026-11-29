@@ -292,3 +292,23 @@ backend runs, health and docs work, test passed. don't proceed now and tell me w
 ```
 
 **Result:** The backend runs on the user's PC: `/health` and `/docs` work, and the 3 tests pass. The agent explained what the tests in `backend/tests/test_health.py` check.
+
+---
+
+## Prompt 16: Phase 2, Step 3 (main endpoint with fake AI)
+
+```
+start step 3
+```
+
+**Result:** Added the Pydantic models, the common error format and its handlers, an AI interface with a fake keyword-based AI, `AnalysisService` (checks the AI answer), `POST /api/v1/analyze`, 30 pytest tests, and a Swagger test checklist in `backend/README.md`.
+
+---
+
+## Prompt 17: Push step 3
+
+```
+push and wait for me to review
+```
+
+**Result:** Step 3 pushed. The agent waits for the user's review.

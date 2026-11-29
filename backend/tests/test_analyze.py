@@ -1,0 +1,162 @@
+import pytest
+
+from app.ai.base import (
+    AIBadResponseError,
+    AIResult,
+    AIServiceError,
+    AITimeoutError,
+)
+
+URL = "/api/v1/analyze"
+
+
+class StubAI:
+    """AI replacement that returns a given result or raises a given error."""
+
+    def __init__(self, result: AIResult | None = None, error: Exception | None = None):
+        self.result = result
+        self.error = error
+
+    def analyze(self, text: str) -> AIResult:
+        if self.error:
+            raise self.error
+        return self.result
+
+
+def assert_error(response, status: int, code: str):
+    assert response.status_code == status
+    body = response.json()
+    assert set(body) == {"error"}
+    assert body["error"]["code"] == code
+    assert isinstance(body["error"]["message"], str) and body["error"]["message"]
+    return body["error"]
+
+
+# --- correct data ---------------------------------------------------------
+
+def test_analyze_success_fake_mode(make_client):
+    response = make_client(ai_mode="fake").post(URL, json={"text": "Cycled 5 km instead of taking the bus"})
+    assert response.status_code == 200
+    body = response.json()
+    assert set(body) == {"category", "is_eco_action", "co2_saved_kg", "tip", "processing_time_ms"}
+    assert body["category"] == "transport"
+    assert body["is_eco_action"] is True
+    assert body["co2_saved_kg"] == 0.5
+    assert body["processing_time_ms"] >= 0
+
+
+def test_text_is_trimmed_before_ai(make_client):
+    seen = []
+
+    class RecordingAI(StubAI):
+        def analyze(self, text):
+            seen.append(text)
+            return AIResult("water", True, 0.05, "Tip")
+
+    make_client(ai_client=RecordingAI(), ai_mode="fake").post(URL, json={"text": "   short shower   "})
+    assert seen == ["short shower"]
+
+
+def test_not_eco_action_gets_zero_co2(make_client):
+    ai = StubAI(AIResult("other", False, 3.0, "Try cycling."))
+    body = make_client(ai_client=ai).post(URL, json={"text": "Watched a movie"}).json()
+    assert body["is_eco_action"] is False
+    assert body["co2_saved_kg"] == 0.0
+
+
+def test_category_is_normalized_and_co2_rounded(make_client):
+    ai = StubAI(AIResult(" Transport ", True, 1.23456, "Keep going!"))
+    body = make_client(ai_client=ai).post(URL, json={"text": "Took the train"}).json()
+    assert body["category"] == "transport"
+    assert body["co2_saved_kg"] == 1.23
+
+
+def test_long_tip_is_shortened(make_client):
+    ai = StubAI(AIResult("waste", True, 0.1, "x" * 300))
+    body = make_client(ai_client=ai).post(URL, json={"text": "Sorted my waste"}).json()
+    assert len(body["tip"]) <= 200
+
+
+# --- invalid input ----------------------------------------------------------
+
+@pytest.mark.parametrize(
+    "payload, issue",
+    [
+        ({"text": ""}, "too_short"),
+        ({"text": "     "}, "too_short"),
+        ({"text": "ab"}, "too_short"),
+        ({"text": "a" * 501}, "too_long"),
+        ({}, "missing"),
+        ({"text": 123}, "invalid_type"),
+        ({"text": None}, "invalid_type"),
+        ({"text": "Cycled to work", "user": "me"}, "unknown_field"),
+    ],
+)
+def test_validation_errors(make_client, payload, issue):
+    error = assert_error(make_client(ai_mode="fake").post(URL, json=payload), 422, "VALIDATION_ERROR")
+    assert issue in [d["issue"] for d in error["details"]]
+
+
+def test_body_not_object(make_client):
+    error = assert_error(make_client(ai_mode="fake").post(URL, json=["text"]), 422, "VALIDATION_ERROR")
+    assert error["details"][0]["issue"] == "invalid_type"
+
+
+def test_invalid_json(make_client):
+    response = make_client(ai_mode="fake").post(
+        URL, content=b'{"text": "broken', headers={"Content-Type": "application/json"}
+    )
+    assert_error(response, 400, "INVALID_JSON")
+
+
+def test_unknown_path_and_wrong_method(make_client):
+    client = make_client(ai_mode="fake")
+    assert_error(client.get("/nothing-here"), 404, "NOT_FOUND")
+    assert_error(client.get(URL), 405, "METHOD_NOT_ALLOWED")
+
+
+# --- AI errors --------------------------------------------------------------
+
+@pytest.mark.parametrize(
+    "error, status, code",
+    [
+        (AIServiceError("API_KEY_INVALID secret-details"), 502, "AI_ERROR"),
+        (AITimeoutError("read timeout after 20s"), 504, "AI_TIMEOUT"),
+        (AIBadResponseError("not json"), 502, "AI_BAD_RESPONSE"),
+    ],
+)
+def test_ai_errors_are_controlled(make_client, error, status, code):
+    response = make_client(ai_client=StubAI(error=error)).post(URL, json={"text": "Cycled to work"})
+    assert_error(response, status, code)
+    # internal error text must never reach the client
+    assert str(error) not in response.text
+
+
+def test_gemini_mode_without_key_is_503(make_client):
+    response = make_client(ai_mode="gemini", gemini_api_key=None).post(URL, json={"text": "Cycled to work"})
+    assert_error(response, 503, "AI_NOT_CONFIGURED")
+
+
+@pytest.mark.parametrize(
+    "result",
+    [
+        AIResult("space travel", True, 1.0, "Tip"),
+        AIResult("transport", "yes", 1.0, "Tip"),
+        AIResult("transport", True, -5, "Tip"),
+        AIResult("transport", True, 1000, "Tip"),
+        AIResult("transport", True, "a lot", "Tip"),
+        AIResult("transport", True, 1.0, "   "),
+    ],
+)
+def test_invalid_ai_answer_is_502(make_client, result):
+    response = make_client(ai_client=StubAI(result)).post(URL, json={"text": "Cycled to work"})
+    assert_error(response, 502, "AI_BAD_RESPONSE")
+
+
+def test_unexpected_error_hides_details(make_client):
+    response = make_client(ai_client=StubAI(error=RuntimeError("db password=secret"))).post(
+        URL, json={"text": "Cycled to work"}
+    )
+    assert_error(response, 500, "INTERNAL_ERROR")
+    assert "secret" not in response.text
+    assert "Traceback" not in response.text

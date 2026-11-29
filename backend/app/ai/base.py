@@ -1,0 +1,42 @@
+"""Interface of the AI component and the errors it may raise."""
+
+from dataclasses import dataclass
+from typing import Protocol
+
+
+@dataclass(frozen=True)
+class AIResult:
+    """Raw answer of the AI, before the backend checks it."""
+
+    category: str
+    is_eco_action: bool
+    co2_saved_kg: float
+    tip: str
+
+
+class AIClient(Protocol):
+    def analyze(self, text: str) -> AIResult: ...
+
+
+class AIClientError(Exception):
+    """Base class. The message is for the server log only, never for the user."""
+
+
+class AINotConfiguredError(AIClientError):
+    pass
+
+
+class AIServiceError(AIClientError):
+    pass
+
+
+class AIBadResponseError(AIClientError):
+    pass
+
+
+class AITimeoutError(AIClientError):
+    pass
+
+
+class AIRateLimitedError(AIClientError):
+    pass
