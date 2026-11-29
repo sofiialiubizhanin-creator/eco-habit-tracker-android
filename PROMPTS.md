@@ -863,3 +863,13 @@ tests passed, swagger works, start step 2 and probably just move on until i can 
 - Step 7: an optional "Distance, km" field with a decimal keyboard on the screen; previews updated.
 
 While doing this, the agent noticed that step 5 alone would break the Android build: the screen's error-message `when` must cover the new error type. It amended the (not yet pushed) step 5 commit, so every commit builds. The Compose screen itself can only be compiled in Android Studio.
+
+---
+
+## Prompt 58: Distance in both the text and the field
+
+```
+what it does when i have distance in both fields?
+```
+
+**Result:** The agent explained: the **field wins**. Gemini gets the field's distance as a separate part, and the system prompt says it "overrides any distance in the text". The fake AI uses only the field (it doesn't read numbers from the text). The app shows no warning about a conflict. The override is an instruction to the model, not a hard guarantee, so the agent proposed checking it with an extra case in the AI evaluation (step 8).
