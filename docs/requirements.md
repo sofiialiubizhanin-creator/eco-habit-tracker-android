@@ -20,7 +20,7 @@
 ## Non-functional requirements
 
 - Free: open-source libraries and the free tier of the Gemini API only.
-- Android 8.0+ (API 26+), tested on a physical device.
+- Android 7.0+ (API 24+), tested on a physical device.
 - The backend runs locally on a PC. The phone reaches it over the same Wi-Fi network by the PC's
   LAN IP address.
 - Material 3 design.
