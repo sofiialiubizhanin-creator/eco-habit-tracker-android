@@ -105,6 +105,7 @@ Connect the phone (USB debugging on) and press **Run ▶**.
 | [Test report](docs/test-report.md) | The 6 mandatory checks and the automated tests that cover them |
 | [AI evaluation](docs/ai-evaluation.md) | 9 test inputs: expected vs. actual result, time, conclusions |
 | [Security check](docs/security.md) | Secrets, personal data, errors, permissions, known limitations |
+| [Requirements checklist](docs/requirements-checklist.md) | Where each requirement of the assignment is met |
 | [AI prompts report](PROMPTS.md) | Every prompt sent to the AI agent, with decisions and results |
 
 ## Status
