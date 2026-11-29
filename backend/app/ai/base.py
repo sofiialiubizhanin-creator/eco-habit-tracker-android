@@ -15,7 +15,7 @@ class AIResult:
 
 
 class AIClient(Protocol):
-    def analyze(self, text: str) -> AIResult: ...
+    def analyze(self, text: str, distance_km: float | None = None) -> AIResult: ...
 
 
 class AIClientError(Exception):

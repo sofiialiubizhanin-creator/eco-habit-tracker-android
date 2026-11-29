@@ -82,7 +82,7 @@ class GeminiClient:
         self._sleep = sleep
         self._clock = clock
 
-    def analyze(self, text: str) -> AIResult:
+    def analyze(self, text: str, distance_km: float | None = None) -> AIResult:
         payload = {
             "systemInstruction": {"parts": [{"text": SYSTEM_PROMPT}]},
             "contents": [{"role": "user", "parts": [{"text": text}]}],

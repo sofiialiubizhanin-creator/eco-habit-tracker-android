@@ -9,6 +9,10 @@ Used with AI_MODE=fake for testing without an API key. Not a real analysis.
 import re
 
 from app.ai.base import AIResult
+from app.models import CO2_MAX_KG
+
+# Fake transport saving per km when a distance is given (rough car average; test aid only).
+FAKE_TRANSPORT_KG_PER_KM = 0.15
 
 _RULES: list[tuple[str, tuple[str, ...], float]] = [
     ("transport", ("bike", "bicycle", "cycl", "walk", "bus", "train", "tram", "metro"), 0.5),
@@ -20,10 +24,12 @@ _RULES: list[tuple[str, tuple[str, ...], float]] = [
 
 
 class FakeAIClient:
-    def analyze(self, text: str) -> AIResult:
+    def analyze(self, text: str, distance_km: float | None = None) -> AIResult:
         lowered = text.lower()
         for category, keywords, co2 in _RULES:
             if any(re.search(r"\b" + re.escape(keyword), lowered) for keyword in keywords):
+                if category == "transport" and distance_km is not None:
+                    co2 = min(round(FAKE_TRANSPORT_KG_PER_KM * distance_km, 2), CO2_MAX_KG)
                 return AIResult(
                     category=category,
                     is_eco_action=True,

@@ -32,10 +32,10 @@ class AnalysisService:
     def __init__(self, ai_client: AIClient) -> None:
         self._ai = ai_client
 
-    def analyze(self, text: str) -> AnalyzeResponse:
+    def analyze(self, text: str, distance_km: float | None = None) -> AnalyzeResponse:
         started = time.perf_counter()
         try:
-            result = self._ai.analyze(text)
+            result = self._ai.analyze(text, distance_km=distance_km)
             category, is_eco, co2, tip = self._check(result.category, result.is_eco_action,
                                                     result.co2_saved_kg, result.tip)
         except tuple(_AI_ERRORS) as exc:

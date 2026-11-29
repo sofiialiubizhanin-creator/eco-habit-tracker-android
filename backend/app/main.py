@@ -39,14 +39,14 @@ class HealthResponse(BaseModel):
 class _NotConfiguredAIClient:
     """Used in gemini mode when GEMINI_API_KEY is missing: every call gives 503 AI_NOT_CONFIGURED."""
 
-    def analyze(self, text: str):
+    def analyze(self, text: str, distance_km: float | None = None):
         raise AINotConfiguredError("GEMINI_API_KEY is not set")
 
 
 class _FailingAIClient:
     """TEST_SCENARIO=ai_error: simulates an AI provider failure (with internal details that must not leak)."""
 
-    def analyze(self, text: str):
+    def analyze(self, text: str, distance_km: float | None = None):
         raise AIServiceError("Simulated AI failure: internal-host=10.0.0.7, trace-id=abc123")
 
 
@@ -78,7 +78,7 @@ _ERROR_RESPONSES = {
     status: {"model": ErrorResponse, "description": description}
     for status, description in {
         400: "Body is not valid JSON",
-        422: "Validation error (missing, too short/long text, unknown fields)",
+        422: "Validation error (missing, too short/long text, invalid distance_km, unknown fields)",
         500: "Unexpected server error",
         502: "AI error or unexpected AI answer",
         503: "AI not configured or rate limited",
@@ -97,4 +97,4 @@ def analyze(
     if settings.test_scenario == "invalid_json":
         # Deliberately broken body with status 200, to check that the app does not crash.
         return Response(content='{"category": "transport", "is_eco', media_type="application/json")
-    return service.analyze(request.text)
+    return service.analyze(request.text, request.distance_km)

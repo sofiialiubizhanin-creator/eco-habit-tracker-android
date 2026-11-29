@@ -17,7 +17,7 @@ class StubAI:
         self.result = result
         self.error = error
 
-    def analyze(self, text: str) -> AIResult:
+    def analyze(self, text: str, distance_km: float | None = None) -> AIResult:
         if self.error:
             raise self.error
         return self.result
@@ -49,7 +49,7 @@ def test_text_is_trimmed_before_ai(make_client):
     seen = []
 
     class RecordingAI(StubAI):
-        def analyze(self, text):
+        def analyze(self, text, distance_km=None):
             seen.append(text)
             return AIResult("water", True, 0.05, "Tip")
 
@@ -246,3 +246,43 @@ def test_distance_not_finite(make_client, raw):
     )
     error = assert_error(response, 422, "VALIDATION_ERROR")
     assert {"field": "distance_km", "issue": "invalid_type"} in error["details"]
+
+
+# --- distance reaches the AI (Plan B step 2) ---------------------------------------
+
+class RecordingStub:
+    """Records what the service passes to the AI."""
+
+    def __init__(self):
+        self.calls = []
+
+    def analyze(self, text, distance_km=None):
+        self.calls.append((text, distance_km))
+        return AIResult("transport", True, 0.3, "Tip")
+
+
+def test_distance_reaches_ai(make_client):
+    ai = RecordingStub()
+    client = make_client(ai_client=ai)
+    client.post(URL, json={"text": "Walked to uni", "distance_km": 2})
+    client.post(URL, json={"text": "Walked to uni"})
+    assert ai.calls == [("Walked to uni", 2.0), ("Walked to uni", None)]
+
+
+def test_fake_ai_uses_distance_for_transport(make_client):
+    client = make_client(ai_mode="fake")
+    with_distance = client.post(URL, json={"text": "Walked to university", "distance_km": 10}).json()
+    without = client.post(URL, json={"text": "Walked to university"}).json()
+    shower = client.post(URL, json={"text": "Took a short shower", "distance_km": 10}).json()
+    assert with_distance["co2_saved_kg"] == 1.5
+    assert without["co2_saved_kg"] == 0.5
+    assert shower["co2_saved_kg"] == 0.05  # distance ignored for non-transport
+
+
+def test_invalid_distance_does_not_call_ai(make_client):
+    class MustNotBeCalled:
+        def analyze(self, text, distance_km=None):
+            raise AssertionError("AI must not be called for invalid input")
+
+    response = make_client(ai_client=MustNotBeCalled()).post(URL, json={"text": "Walked", "distance_km": -5})
+    assert_error(response, 422, "VALIDATION_ERROR")

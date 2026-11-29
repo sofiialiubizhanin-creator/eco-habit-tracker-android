@@ -184,7 +184,7 @@ def test_endpoint_uses_gemini_when_key_set(make_client_fixture, monkeypatch):
         def __init__(self, api_key, model, timeout_seconds):
             created.update(api_key=api_key, model=model, timeout=timeout_seconds)
 
-        def analyze(self, text):
+        def analyze(self, text, distance_km=None):
             from app.ai.base import AIResult
             return AIResult("water", True, 0.1, "Nice")
 
