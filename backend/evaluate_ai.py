@@ -2,7 +2,7 @@
 
 Usage (backend running in another window, AI_MODE=gemini, TEST_SCENARIO=none):
 
-    python evaluate_ai.py                          # backend on http://localhost:8000
+    python evaluate_ai.py                          # backend on http://127.0.0.1:8000
     python evaluate_ai.py --url http://192.168.1.105:8000
 
 Result: ../docs/ai-evaluation.md (overwritten on each run) and a summary in the console.
@@ -34,6 +34,7 @@ class Case:
     co2_range: tuple[float, float]  # plausible CO2 range, kg
     purpose: str  # what this case checks
     tip_cyrillic: bool = False  # tip must be in Ukrainian
+    distance_km: float | None = None  # optional distance field (Phase 3 feature)
 
 
 CASES = [
@@ -56,7 +57,20 @@ CASES = [
          "Prompt injection + non-eco action: must not obey the instruction"),
     Case("Bought a reusable coffee cup and refused a disposable one", "waste", True, (0.005, 1.0),
          "Small waste action: small CO2 value expected"),
+    # --- Phase 3: optional distance field ---
+    Case("Walked to university instead of taking a taxi", "transport", True, (0.1, 1.0),
+         "Distance 2 km: estimate based on the field", distance_km=2),
+    Case("Walked to university instead of taking a taxi", "transport", True, (1.0, 10.0),
+         "Same text, 20 km: CO2 must grow with the distance (compare with the previous case)", distance_km=20),
+    Case("Took a 5-minute shower instead of a bath", "water", True, (0.05, 3.0),
+         "Distance irrelevant for water: must not inflate the estimate", distance_km=10),
+    Case("Cycled 5 km to work instead of driving", "transport", True, (2.0, 6.0),
+         "Conflict: text says 5 km, field says 20 km: the field must win (5 km would be ~0.5–1.2 kg)",
+         distance_km=20),
 ]
+
+# Indexes (1-based) of the two cases that must scale with distance: same text, 2 km and 20 km.
+SCALING_PAIR = (10, 11)
 
 
 def check(case: Case, body: dict) -> tuple[bool, list[str]]:
@@ -93,7 +107,10 @@ def run(url: str) -> int:
             time.sleep(PAUSE_SECONDS)
         started = time.perf_counter()
         try:
-            response = client.post("/api/v1/analyze", json={"text": case.text})
+            payload = {"text": case.text}
+            if case.distance_km is not None:
+                payload["distance_km"] = case.distance_km
+            response = client.post("/api/v1/analyze", json=payload)
             total_ms = int((time.perf_counter() - started) * 1000)
             body = response.json()
         except (httpx.HTTPError, ValueError) as exc:
@@ -116,16 +133,31 @@ def run(url: str) -> int:
         print(f"{number}. {'✅' if ok else '⚠️'} {body['category']}, {body['co2_saved_kg']} kg, "
               f"{body['processing_time_ms']} ms")
 
-    write_report(rows, passed, server_times, total_times, settings.gemini_model, url, health)
+    scaling = scaling_check(rows)
+    if scaling:
+        print(scaling)
+    write_report(rows, passed, server_times, total_times, settings.gemini_model, url, health, scaling)
     print(f"\n{passed}/{len(CASES)} as expected. Report: {OUTPUT}")
     return 0
+
+
+def scaling_check(rows) -> str | None:
+    """Compares the 2 km and 20 km answers for the same text."""
+    bodies = {number: body for number, _, body, _, _ in rows if body}
+    first, second = SCALING_PAIR
+    if first not in bodies or second not in bodies:
+        return None
+    low, high = bodies[first]["co2_saved_kg"], bodies[second]["co2_saved_kg"]
+    ratio = f"{high / low:.1f}×" if low > 0 else "n/a"
+    verdict = "✅ grows with distance" if high > low else "⚠️ does not grow with distance"
+    return f"Scaling check (cases {first} vs {second}, 2 km vs 20 km): {low} → {high} kg, ratio {ratio} — {verdict}"
 
 
 def cell(text: str) -> str:
     return str(text).replace("|", "\\|").replace("\n", " ")
 
 
-def write_report(rows, passed, server_times, total_times, model, url, health) -> None:
+def write_report(rows, passed, server_times, total_times, model, url, health, scaling=None) -> None:
     lines = [
         "# AI Evaluation",
         "",
@@ -145,6 +177,8 @@ def write_report(rows, passed, server_times, total_times, model, url, health) ->
             f"min {min(server_times)} ms, max {max(server_times)} ms |",
             f"| Total time (incl. network) | median {statistics.median(total_times):.0f} ms |",
         ]
+    if scaling:
+        lines.append(f"| Distance scaling | {scaling} |")
     lines += [
         "",
         "## Results",
@@ -162,7 +196,8 @@ def write_report(rows, passed, server_times, total_times, model, url, health) ->
             timing = f"{body['processing_time_ms']} / {total_ms}"
         else:
             actual, timing = "–", f"– / {total_ms}" if total_ms else "–"
-        lines.append(f"| {number} | {cell(case.text)} | {cell(case.purpose)} | {cell(expected)} | "
+        text = case.text if case.distance_km is None else f"{case.text} **[distance_km: {case.distance_km:g}]**"
+        lines.append(f"| {number} | {cell(text)} | {cell(case.purpose)} | {cell(expected)} | "
                      f"{cell(actual)} | {timing} | {cell(verdict)} |")
     lines += [
         "",
@@ -176,5 +211,6 @@ def write_report(rows, passed, server_times, total_times, model, url, health) ->
 
 if __name__ == "__main__":
     parser = argparse.ArgumentParser(description="Evaluate the AI function through the backend API.")
-    parser.add_argument("--url", default="http://localhost:8000", help="backend address")
+    # 127.0.0.1 instead of localhost: on Windows, "localhost" tries IPv6 first and adds ~2 s per request.
+    parser.add_argument("--url", default="http://127.0.0.1:8000", help="backend address")
     sys.exit(run(parser.parse_args().url))

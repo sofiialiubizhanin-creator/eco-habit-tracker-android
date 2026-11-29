@@ -901,3 +901,13 @@ works now, field overrides text, what next? don't start, only tell me
 ```
 
 **Result:** Fix B confirmed with real Gemini (the field overrides the distance in the text). The agent listed the remaining steps without starting them.
+
+---
+
+## Prompt 62: Plan B step 8 (AI evaluation with distance)
+
+```
+start step 8
+```
+
+**Result:** `backend/evaluate_ai.py` now sends `distance_km` when a case has one and shows it in the Input column. 4 distance cases were added (13 in total): 2 km, the same text with 20 km (must grow), a shower with 10 km (must not inflate), and text "5 km" with field 20 km (the field must win, as found in prompt 59). It also adds an automatic "Distance scaling" check (2 km vs 20 km). The default URL is now `127.0.0.1`, which removes the ~2 s Windows `localhost` delay. Tested in fake mode (the generated file was restored); 93 backend tests pass.

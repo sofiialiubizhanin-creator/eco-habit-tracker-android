@@ -142,7 +142,7 @@ cd %USERPROFILE%\Documents\GitHub\eco-habit-tracker-android\backend
 python evaluate_ai.py
 ```
 
-It sends 9 test inputs (5 s apart, about 1 minute in total), compares each answer with the
+It sends 13 test inputs, including 4 with a distance (5 s apart, about 1–2 minutes in total), compares each answer with the
 expected result and writes `docs/ai-evaluation.md`.
 
 ## Settings
