@@ -539,3 +539,14 @@ push and wait
 ```
 
 **Result:** Step 6 pushed. The agent waits for the user's Gradle sync and test run.
+
+---
+
+## Prompt 33: MockWebServer warning during tests
+
+```
+it says 12 tests passed, but also i see warning Nov 29, 2026 6:55:23 PM okhttp3.mockwebserver.MockWebServer$SocketHandler handle
+WARNING: MockWebServer[57794] connection from /127.0.0.1 didn't make a request
+```
+
+**Result:** All 12 Android unit tests pass on the user's PC. The agent explained that the warning is a harmless log from the fake test server, caused by the timeout test (the client deliberately gives up and drops a connection).
