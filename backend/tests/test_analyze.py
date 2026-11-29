@@ -201,3 +201,48 @@ def test_scenario_invalid_json_still_validates_input(make_client):
 def test_scenario_none_is_default(make_client):
     response = make_client(ai_mode="fake").post(URL, json={"text": "Cycled to work"})
     assert response.status_code == 200
+
+
+# --- optional distance_km (Phase 3 feature, Plan B step 1) -----------------------
+
+def test_distance_is_optional(make_client):
+    client = make_client(ai_mode="fake")
+    for payload in ({"text": "Cycled to work"}, {"text": "Cycled to work", "distance_km": None}):
+        response = client.post(URL, json=payload)
+        assert response.status_code == 200
+        assert set(response.json()) == {"category", "is_eco_action", "co2_saved_kg", "tip", "processing_time_ms"}
+
+
+@pytest.mark.parametrize("distance", [5, 0.3, 200])
+def test_valid_distance_accepted(make_client, distance):
+    response = make_client(ai_mode="fake").post(URL, json={"text": "Cycled to work", "distance_km": distance})
+    assert response.status_code == 200
+
+
+@pytest.mark.parametrize(
+    "distance, issue",
+    [
+        (0, "too_small"),
+        (-1, "too_small"),
+        (200.01, "too_large"),
+        ("5", "invalid_type"),
+        (True, "invalid_type"),
+        ([5], "invalid_type"),
+    ],
+)
+def test_distance_validation_errors(make_client, distance, issue):
+    response = make_client(ai_mode="fake").post(URL, json={"text": "Cycled to work", "distance_km": distance})
+    error = assert_error(response, 422, "VALIDATION_ERROR")
+    assert {"field": "distance_km", "issue": issue} in error["details"]
+    assert "Distance must be a number" in error["message"]
+
+
+@pytest.mark.parametrize("raw", ["NaN", "Infinity", "-Infinity"])
+def test_distance_not_finite(make_client, raw):
+    response = make_client(ai_mode="fake").post(
+        URL,
+        content=f'{{"text": "Cycled to work", "distance_km": {raw}}}'.encode(),
+        headers={"Content-Type": "application/json"},
+    )
+    error = assert_error(response, 422, "VALIDATION_ERROR")
+    assert {"field": "distance_km", "issue": "invalid_type"} in error["details"]

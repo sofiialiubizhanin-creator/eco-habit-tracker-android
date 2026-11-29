@@ -825,3 +825,13 @@ push comparison, then revoke work of the agent without the context and proceed w
 ```
 
 **Result:** The plans and comparison were pushed. Plan A is marked **rejected** (the file is kept only as evidence for the mandatory comparison). Plan B is marked **approved without changes** and used as the working plan. Implementation starts with Plan B, step 1.
+
+---
+
+## Prompt 55: Push feature step 1
+
+```
+push and wait
+```
+
+**Result:** Plan B, step 1 committed separately: optional `distance_km` in `AnalyzeRequest` (strict number, 0 < d ≤ 200), validation messages, 13 new tests (74 backend tests in total). No new dependencies. The user reviewed the `git diff` before the commit.

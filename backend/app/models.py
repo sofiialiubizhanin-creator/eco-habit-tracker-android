@@ -9,6 +9,9 @@ TEXT_MIN_LENGTH = 3
 TEXT_MAX_LENGTH = 500
 TIP_MAX_LENGTH = 200
 CO2_MAX_KG = 100.0
+# Max distance of one action. Coupled with CO2_MAX_KG: a car emits ~0.15–0.2 kg CO₂/km, so 200 km stays
+# well below 100 kg and a correct AI answer is never rejected. Mirrored in the app: InputRules.MAX_DISTANCE_KM.
+DISTANCE_MAX_KM = 200.0
 
 
 class Category(str, Enum):
@@ -30,6 +33,12 @@ class AnalyzeRequest(BaseModel):
     ] = Field(
         description="Description of an eco action. Trimmed, 3–500 characters.",
         examples=["Cycled 5 km to university instead of taking the bus"],
+    )
+    # Optional. strict=True: only real JSON numbers (no "5" strings, no true/false).
+    distance_km: Annotated[float, Field(strict=True, gt=0, le=DISTANCE_MAX_KM, allow_inf_nan=False)] | None = Field(
+        default=None,
+        description="Optional distance of the action in km (0 < d ≤ 200). Makes the CO₂ estimate more accurate.",
+        examples=[5],
     )
 
 

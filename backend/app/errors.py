@@ -7,7 +7,7 @@ from fastapi.exceptions import RequestValidationError
 from fastapi.responses import JSONResponse
 from starlette.exceptions import HTTPException as StarletteHTTPException
 
-from app.models import TEXT_MAX_LENGTH, TEXT_MIN_LENGTH, ErrorBody, ErrorDetail, ErrorResponse
+from app.models import DISTANCE_MAX_KM, TEXT_MAX_LENGTH, TEXT_MIN_LENGTH, ErrorBody, ErrorDetail, ErrorResponse
 
 logger = logging.getLogger("ecohabit")
 
@@ -31,12 +31,19 @@ def error_response(
 
 # Pydantic error type -> (issue in the response, message for the user)
 _LENGTH_MESSAGE = f"Text must be between {TEXT_MIN_LENGTH} and {TEXT_MAX_LENGTH} characters."
+# Numeric error types can only come from distance_km (the only numeric field).
+_DISTANCE_MESSAGE = f"Distance must be a number greater than 0 and at most {DISTANCE_MAX_KM:g} km."
 _VALIDATION_ISSUES: dict[str, tuple[str, str]] = {
     "missing": ("missing", "Field 'text' is required."),
     "string_type": ("invalid_type", "Field 'text' must be a string."),
     "string_too_short": ("too_short", _LENGTH_MESSAGE),
     "string_too_long": ("too_long", _LENGTH_MESSAGE),
-    "extra_forbidden": ("unknown_field", "Request contains unknown fields. Only 'text' is allowed."),
+    "extra_forbidden": ("unknown_field", "Request contains unknown fields. Only 'text' and 'distance_km' are allowed."),
+    "greater_than": ("too_small", _DISTANCE_MESSAGE),
+    "less_than_equal": ("too_large", _DISTANCE_MESSAGE),
+    "float_type": ("invalid_type", _DISTANCE_MESSAGE),
+    "float_parsing": ("invalid_type", _DISTANCE_MESSAGE),
+    "finite_number": ("invalid_type", _DISTANCE_MESSAGE),
     "model_attributes_type": ("invalid_type", "Request body must be a JSON object."),
     "dict_type": ("invalid_type", "Request body must be a JSON object."),
 }
