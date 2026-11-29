@@ -873,3 +873,21 @@ what it does when i have distance in both fields?
 ```
 
 **Result:** The agent explained: the **field wins**. Gemini gets the field's distance as a separate part, and the system prompt says it "overrides any distance in the text". The fake AI uses only the field (it doesn't read numbers from the text). The app shows no warning about a conflict. The override is an instruction to the model, not a hard guarantee, so the agent proposed checking it with an extra case in the AI evaluation (step 8).
+
+---
+
+## Prompt 59: Bug: with real Gemini, the distance field is ignored
+
+```
+i check with real gemini, i skip fake ai; i entered 65 km in text and sending different requests with different valused in distance field, but ai returns value only based on text. no matter what i  put in distance field, it only changes when distance in text field shanges
+```
+
+**Diagnosis:** In Swagger, `"Cycled 65 km instead of driving"` with `distance_km` 5 and with 150 gave the same CO₂, so the backend sends the distance but Gemini (`gemini-3.5-flash-lite`) follows the distance in the text and ignores the instruction "the field overrides the text". Plan B's risk table had predicted this ("model ignores the distance").
+
+## Prompt 60: Diagnosis result, choose fix B
+
+```
+1 and 2 same co2, use option B
+```
+
+**Result:** Fix B makes the field authoritative in code instead of trusting the model: Gemini must also report `distance_used_km` (internal, not in the API response). If it differs from the field by more than 1 %, `AnalysisService` rescales the CO₂ (`co2 × field / used`, capped at 100 kg), **before** the range check, so a large distance in the text can't cause a `502`. Actions whose estimate doesn't depend on a distance (reported as 0 or missing) are unchanged. 13 new tests (93 backend tests in total); `docs/api-spec.md` explains the rule.

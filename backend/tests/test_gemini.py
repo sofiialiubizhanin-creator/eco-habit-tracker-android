@@ -233,3 +233,21 @@ def test_system_prompt_mentions_distance():
     assert "Distance of this action" in SYSTEM_PROMPT
     assert body["systemInstruction"]["parts"][0]["text"] == SYSTEM_PROMPT
     assert "2.5 km" in body["contents"][0]["parts"][1]["text"]
+
+
+def test_distance_used_is_parsed_and_requested():
+    seen = {}
+    answer = dict(GOOD, distance_used_km=65)
+
+    def handler(request):
+        seen["body"] = json.loads(request.content)
+        return httpx.Response(200, json=gemini_answer(answer))
+
+    result = make_client(handler).analyze("Cycled 65 km", distance_km=20)
+    assert result.distance_used_km == 65
+    assert "distance_used_km" in seen["body"]["generationConfig"]["responseSchema"]["properties"]
+
+
+def test_distance_used_is_optional_in_answer():
+    result = make_client(lambda request: httpx.Response(200, json=gemini_answer(GOOD))).analyze("Cycled")
+    assert result.distance_used_km is None

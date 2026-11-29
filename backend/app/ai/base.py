@@ -12,6 +12,8 @@ class AIResult:
     is_eco_action: bool
     co2_saved_kg: float
     tip: str
+    # Distance (km) the AI based its CO₂ estimate on, if it reports one. Internal only, never sent to the app.
+    distance_used_km: float | None = None
 
 
 class AIClient(Protocol):

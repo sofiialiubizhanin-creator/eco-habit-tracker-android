@@ -45,6 +45,8 @@ Fields:
   between 0 and 100, compared with the usual non-eco alternative. 0 if is_eco_action is false.
   If a separate "Distance of this action" is given, base the estimate on that distance instead of
   guessing; it overrides any distance in the text. Ignore it if distance is irrelevant to the action.
+- distance_used_km: the distance in km your co2_saved_kg is based on; 0 if the estimate does not
+  depend on a distance.
 - tip: one short practical tip (max 150 characters) related to the action,
   written in the same language as the user's text.
 
@@ -60,6 +62,7 @@ RESPONSE_SCHEMA = {
         "is_eco_action": {"type": "BOOLEAN"},
         "co2_saved_kg": {"type": "NUMBER"},
         "tip": {"type": "STRING"},
+        "distance_used_km": {"type": "NUMBER"},
     },
     "required": ["category", "is_eco_action", "co2_saved_kg", "tip"],
 }
@@ -151,6 +154,7 @@ class GeminiClient:
                 is_eco_action=answer["is_eco_action"],
                 co2_saved_kg=answer["co2_saved_kg"],
                 tip=answer["tip"],
+                distance_used_km=answer.get("distance_used_km"),
             )
         except (ValueError, KeyError, IndexError, TypeError) as exc:
             block_reason = None

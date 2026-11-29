@@ -286,3 +286,42 @@ def test_invalid_distance_does_not_call_ai(make_client):
 
     response = make_client(ai_client=MustNotBeCalled()).post(URL, json={"text": "Walked", "distance_km": -5})
     assert_error(response, 422, "VALIDATION_ERROR")
+
+
+# --- the distance field is authoritative (fix after the Gemini test with "65 km" in the text) ------
+
+@pytest.mark.parametrize(
+    "field, used, ai_co2, expected",
+    [
+        (20, 65, 10.0, 3.08),    # AI used the text's 65 km -> rescaled to the field's 20 km
+        (150, 65, 10.0, 23.08),  # rescaled up
+        (20, 20, 3.0, 3.0),      # AI used the field -> unchanged
+        (20, 20.1, 3.0, 3.0),    # within 1 % -> unchanged
+        (20, None, 3.0, 3.0),    # AI reported no distance -> unchanged
+        (20, 0, 0.05, 0.05),     # estimate does not depend on distance (e.g. shower) -> unchanged
+        (20, -5, 3.0, 3.0),      # nonsense distance -> ignored
+        (200, 1, 1.0, 100.0),    # rescaled value capped at CO2_MAX_KG
+        (None, 65, 10.0, 10.0),  # no distance field -> AI value as before
+    ],
+)
+def test_distance_field_overrides_ai_distance(make_client, field, used, ai_co2, expected):
+    ai = StubAI(AIResult("transport", True, ai_co2, "Tip", distance_used_km=used))
+    payload = {"text": "Cycled 65 km instead of driving"}
+    if field is not None:
+        payload["distance_km"] = field
+    body = make_client(ai_client=ai).post(URL, json=payload).json()
+    assert body["co2_saved_kg"] == expected
+
+
+def test_rescaling_happens_before_range_check(make_client):
+    # AI used 1000 km from the text (150 kg, over the 100 kg limit); the field says 10 km -> 1.5 kg, no 502
+    ai = StubAI(AIResult("transport", True, 150.0, "Tip", distance_used_km=1000))
+    response = make_client(ai_client=ai).post(URL, json={"text": "Drove 1000 km", "distance_km": 10})
+    assert response.status_code == 200
+    assert response.json()["co2_saved_kg"] == 1.5
+
+
+def test_distance_used_is_not_in_response(make_client):
+    ai = StubAI(AIResult("transport", True, 3.0, "Tip", distance_used_km=20))
+    body = make_client(ai_client=ai).post(URL, json={"text": "Cycled", "distance_km": 20}).json()
+    assert "distance_used_km" not in body

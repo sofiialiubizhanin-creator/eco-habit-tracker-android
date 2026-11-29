@@ -1,6 +1,7 @@
 """Business logic of the main scenario: call the AI and check its answer."""
 
 import logging
+import math
 import time
 
 from app.ai.base import (
@@ -36,8 +37,8 @@ class AnalysisService:
         started = time.perf_counter()
         try:
             result = self._ai.analyze(text, distance_km=distance_km)
-            category, is_eco, co2, tip = self._check(result.category, result.is_eco_action,
-                                                    result.co2_saved_kg, result.tip)
+            co2_raw = self._apply_distance(result.co2_saved_kg, result.distance_used_km, distance_km)
+            category, is_eco, co2, tip = self._check(result.category, result.is_eco_action, co2_raw, result.tip)
         except tuple(_AI_ERRORS) as exc:
             status, code, message = next(v for k, v in _AI_ERRORS.items() if isinstance(exc, k))
             logger.warning("AI error %s: %s", code, exc)
@@ -51,6 +52,27 @@ class AnalysisService:
             tip=tip,
             processing_time_ms=elapsed_ms,
         )
+
+    @staticmethod
+    def _apply_distance(co2: object, distance_used: object, distance_km: float | None) -> object:
+        """Makes the distance field authoritative.
+
+        The AI is told to use the distance from the field, but it may still use a distance written in the
+        text (e.g. "65 km"). It reports the distance it actually used; if that differs from the field,
+        CO₂ is rescaled proportionally: co2 * field / used. Anything unusable is left unchanged.
+        """
+        if distance_km is None or isinstance(co2, bool) or not isinstance(co2, (int, float)):
+            return co2
+        if isinstance(distance_used, bool) or not isinstance(distance_used, (int, float)):
+            return co2
+        if not math.isfinite(distance_used) or distance_used <= 0:
+            return co2  # the estimate does not depend on a distance (e.g. a shower)
+        if math.isclose(distance_used, distance_km, rel_tol=0.01):
+            return co2
+        scaled = min(co2 * distance_km / distance_used, CO2_MAX_KG)
+        logger.info("AI used %.4g km instead of %.4g km from the field; CO2 rescaled %.4g -> %.4g kg",
+                    distance_used, distance_km, co2, scaled)
+        return scaled
 
     @staticmethod
     def _check(category: object, is_eco: object, co2: object, tip: object) -> tuple[Category, bool, float, str]:

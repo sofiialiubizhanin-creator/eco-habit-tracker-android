@@ -57,7 +57,13 @@ Header: `Content-Type: application/json`
 | `distance_km` | number \| null | no | Distance of the action in km: greater than 0, at most 200, finite. Must be a JSON number (not `"5"`, not `true`). Omitted or `null` = no distance. |
 
 No fields other than `text` and `distance_km` are accepted (unknown fields → `422`). The 200 km limit keeps
-any realistic CO₂ answer under the 100 kg cap of `co2_saved_kg`. The request contains no personal data,
+any realistic CO₂ answer under the 100 kg cap of `co2_saved_kg`.
+
+**The distance field is authoritative.** If the text also contains a distance (e.g. "Cycled 65 km") and it
+differs from `distance_km`, the field wins: Gemini reports the distance it based its estimate on (internal
+field `distance_used_km`, never returned to the app), and the backend rescales the CO₂ proportionally
+(`co2 × distance_km / distance_used_km`, capped at 100 kg). Actions whose estimate does not depend on a distance
+(e.g. a shower) are not rescaled. The request contains no personal data,
 only the description of the action.
 
 #### Successful response `200 OK`: `AnalyzeResponse`
