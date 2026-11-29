@@ -166,3 +166,14 @@ Security requirements:
 ```
 
 **Result:** The push was refused because the Claude GitHub App had no access to the repository yet. The agent asked the user to grant access and recommended pushing the Android Studio project into an `android/` subfolder.
+
+---
+
+## Prompt 6: GitHub connected, how to push the Android Studio project
+
+```
+1. i connected.
+2. i've never used android studio, please explain what and how to push
+```
+
+**Result:** The agent pushed the Phase 1 commits to GitHub, explained step by step how to add the Android Studio project with GitHub Desktop, and offered to create the Android project itself instead.
