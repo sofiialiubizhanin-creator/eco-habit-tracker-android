@@ -621,3 +621,31 @@ push and wait
 ```
 
 **Result:** Step 9 pushed. The agent waits for the user's results of the 6 mandatory checks.
+
+---
+
+## Prompt 41: Results of the mandatory checks
+
+```
+61 passed;
+checks:
+
+1. Correct data as expected
+2. Empty data as expected
+3. Backend unavailable red card "the server took too long to respond) - retry - red card with same text
+4. AI returned an as expected
+5. Incorrect JSON as expected
+6. Repeated request as expected
+```
+
+**Result:** Checks 1, 2, 4, 5 and 6 pass and are filled in `docs/test-report.md`. Check 3 meets the requirement (loading ends, error shown, Retry works, no crash) but shows "took too long" instead of "Can't reach the server". The agent asked how long loading took and whether the app was rebuilt after step 8, to find the cause.
+
+---
+
+## Prompt 42: Check 3 after rebuilding the app
+
+```
+i didn't rebuild after step 8, about 10 s; now i rebuilt it and it also - as expected, red card "can't reach server..."
+```
+
+**Result:** Cause: the phone still had the app built before the step 8 fix. After rebuilding, check 3 passes. All 6 mandatory checks pass; `docs/test-report.md` is updated.

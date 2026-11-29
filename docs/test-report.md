@@ -23,12 +23,19 @@ Some failures must be provoked on purpose. Change `backend/.env`, then restart t
 
 | # | Check | Steps on the phone | Expected | Actual | Result |
 |---|---|---|---|---|---|
-| 1 | **Correct data** | Type "Cycled 5 km to university instead of taking the bus" → Analyze | Loading, then green card: Transport, CO₂ > 0, tip. Backend log: `200 OK` | *(to fill in)* | *(✅/❌)* |
-| 2 | **Empty data** | Leave the field empty (or type "ab") → Analyze | Red card immediately: "Please describe your eco action (at least 3 characters)." No Retry button. **No request** in the backend log | *(to fill in)* | *(✅/❌)* |
-| 3 | **Backend unavailable** | Backend stopped → type text → Analyze, then Retry | Loading ends (≤ ~10 s), red card "Can't reach the server…" with **Retry**. App does not freeze or crash | *(to fill in)* | *(✅/❌)* |
-| 4 | **AI returned an error** | `TEST_SCENARIO=ai_error` → Analyze | Red card "AI service is temporarily unavailable. Please try again." + Retry. No technical details on screen. Backend log shows the real reason. Backend answers `502` | *(to fill in)* | *(✅/❌)* |
-| 5 | **Incorrect JSON** | `TEST_SCENARIO=invalid_json` → Analyze | App **does not crash**: red card "Received an unexpected response from the server." + Retry | *(to fill in)* | *(✅/❌)* |
-| 6 | **Repeated request** | Normal mode. Analyze "Cycled to work", then change the text to "Took a 5-minute shower instead of a bath" → Analyze. Also: after check 3, start the backend and tap Retry | Each time the new result replaces the old one (Transport → Water); after Retry the result appears. **No app restart** | *(to fill in)* | *(✅/❌)* |
+| 1 | **Correct data** | Type "Cycled 5 km to university instead of taking the bus" → Analyze | Loading, then green card: Transport, CO₂ > 0, tip. Backend log: `200 OK` | As expected: loading, then result card with category, CO₂ and tip | ✅ |
+| 2 | **Empty data** | Leave the field empty (or type "ab") → Analyze | Red card immediately: "Please describe your eco action (at least 3 characters)." No Retry button. **No request** in the backend log | As expected: error message shown immediately, no request sent | ✅ |
+| 3 | **Backend unavailable** | Backend stopped → type text → Analyze, then Retry | Loading ends (≤ ~10 s), red card "Can't reach the server…" with **Retry**. App does not freeze or crash | After rebuilding the app with the step 8 fix: loading ended after ~10 s, red card "Can't reach the server…" + Retry; Retry repeats the check. No crash | ✅ |
+| 4 | **AI returned an error** | `TEST_SCENARIO=ai_error` → Analyze | Red card "AI service is temporarily unavailable. Please try again." + Retry. No technical details on screen. Backend log shows the real reason. Backend answers `502` | As expected: red card with the safe message and Retry, no technical details | ✅ |
+| 5 | **Incorrect JSON** | `TEST_SCENARIO=invalid_json` → Analyze | App **does not crash**: red card "Received an unexpected response from the server." + Retry | As expected: no crash, red card "Received an unexpected response from the server." + Retry | ✅ |
+| 6 | **Repeated request** | Normal mode. Analyze "Cycled to work", then change the text to "Took a 5-minute shower instead of a bath" → Analyze. Also: after check 3, start the backend and tap Retry | Each time the new result replaces the old one (Transport → Water); after Retry the result appears. **No app restart** | As expected: each new request shows the new result without restarting the app | ✅ |
+
+Date: 2026-11-29. Backend tests: 61 passed.
+
+**Note on check 3:** the first run used an app built before the step 8 fix and showed
+"The server took too long to respond." (Windows Firewall silently drops the connection, so the phone
+gets a 10 s *connect* timeout). After rebuilding with the fix, the app shows the correct
+"Can't reach the server…" message.
 
 ## Automated tests covering the same checks
 
