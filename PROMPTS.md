@@ -282,3 +282,13 @@ push
 ```
 
 **Result:** Step 2 (backend skeleton) and the `.idea/` ignore rule pushed.
+
+---
+
+## Prompt 15: Backend check passed, what do the tests do
+
+```
+backend runs, health and docs work, test passed. don't proceed now and tell me what those tests do?
+```
+
+**Result:** The backend runs on the user's PC: `/health` and `/docs` work, and the 3 tests pass. The agent explained what the tests in `backend/tests/test_health.py` check.
