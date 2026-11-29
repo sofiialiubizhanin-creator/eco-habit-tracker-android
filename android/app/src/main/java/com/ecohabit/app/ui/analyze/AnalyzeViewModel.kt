@@ -20,14 +20,19 @@ class AnalyzeViewModel(private val repository: EcoRepository) : ViewModel() {
         _uiState.update { it.copy(input = text) }
     }
 
-    /** Sends the current text. Used by both "Analyze" and "Retry", so repeating needs no app restart. */
+    fun onDistanceChange(value: String) {
+        _uiState.update { it.copy(distanceInput = value) }
+    }
+
+    /** Sends the current text and distance. Used by both "Analyze" and "Retry", so repeating needs no app restart. */
     fun analyze() {
         if (_uiState.value.status is AnalyzeStatus.Loading) return // ignore double taps
 
         _uiState.update { it.copy(status = AnalyzeStatus.Loading) }
         val text = _uiState.value.input
+        val distance = _uiState.value.distanceInput
         viewModelScope.launch {
-            val newStatus = when (val outcome = repository.analyze(text)) {
+            val newStatus = when (val outcome = repository.analyze(text, distance)) {
                 is AnalysisOutcome.Success -> AnalyzeStatus.Success(outcome.analysis)
                 is AnalysisOutcome.Failure -> AnalyzeStatus.Error(outcome.error)
             }

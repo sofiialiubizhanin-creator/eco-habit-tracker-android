@@ -134,4 +134,41 @@ class AnalyzeViewModelTest {
         advanceUntilIdle()
         assertEquals(AnalyzeStatus.Success(transport), viewModel.uiState.value.status)
     }
+
+    // --- optional distance (Plan B step 6) -------------------------------------------
+
+    @Test
+    fun analyze_passesDistanceToRepository() = runTest(dispatcher) {
+        repository.outcomes += AnalysisOutcome.Success(transport)
+        viewModel.onInputChange("Cycled to work")
+        viewModel.onDistanceChange("5")
+
+        viewModel.analyze()
+        advanceUntilIdle()
+
+        assertEquals(listOf("Cycled to work"), repository.requests)
+        assertEquals(listOf("5"), repository.distances)
+        assertEquals("5", viewModel.uiState.value.distanceInput)
+    }
+
+    @Test
+    fun retry_reusesDistance() = runTest(dispatcher) {
+        repository.outcomes += AnalysisOutcome.Failure(AnalysisError.Timeout)
+        repository.outcomes += AnalysisOutcome.Success(transport)
+        viewModel.onInputChange("Cycled to work")
+        viewModel.onDistanceChange("12,5")
+
+        viewModel.analyze()
+        advanceUntilIdle()
+        viewModel.retry()
+        advanceUntilIdle()
+
+        assertEquals(listOf("12,5", "12,5"), repository.distances)
+        assertEquals(AnalyzeStatus.Success(transport), viewModel.uiState.value.status)
+    }
+
+    @Test
+    fun invalidDistance_cannotBeRetried() {
+        assertFalse(AnalyzeStatus.Error(AnalysisError.InvalidDistance).canRetry)
+    }
 }
