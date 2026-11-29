@@ -36,3 +36,13 @@ Let's do it in smalls steps so I can review your work comfortably. Ask me before
 | Repo name | `eco-habit-tracker-android` |
 
 **Result:** README.md, docs/requirements.md, docs/architecture.md (Mermaid diagram), PROMPTS.md.
+
+---
+
+## Prompt 2: File access question
+
+```
+wait. i can't open files to review, it says it because of permissions settings. how do i configure it?
+```
+
+**Result:** No settings change was needed. The agent sent the Phase 1 files directly into the chat for review.
