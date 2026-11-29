@@ -9,7 +9,7 @@ in the same Wi-Fi network.
 |---|---|
 | PC | Windows, backend started with `python -m app` (Uvicorn, FastAPI) |
 | Backend listens on | `0.0.0.0:8000` (all network interfaces of the PC) |
-| PC address in the Wi-Fi network | `http://<PC_IP>:8000` *(filled in after the test, see section 6)* |
+| PC address in the Wi-Fi network | `http://192.168.1.105:8000` |
 | Phone | Physical Android device, same Wi-Fi as the PC, app installed from Android Studio (debug build) |
 | Backend address in the app | `backend.url` in `android/local.properties` → `BuildConfig.BACKEND_URL` |
 | AI | Google Gemini API, model `gemini-3.5-flash-lite`, key in `backend/.env` |
@@ -87,10 +87,10 @@ If this does not open, the app won't work either; see section 7.
 
 | Item | Value |
 |---|---|
-| Date | *(to fill in)* |
-| PC IP / URL used by the app | *(to fill in)* |
-| `/health` from the phone's browser | *(to fill in)* |
-| Analyze from the app | *(to fill in)* |
+| Date | 2026-11-29 |
+| PC IP / URL used by the app | `http://192.168.1.105:8000/` (`backend.url` in `android/local.properties`) |
+| `/health` from the phone's browser | OK: `{"status":"ok","version":"0.1.0","ai_configured":true}` |
+| Analyze from the app | OK: result card with category, CO₂ and tip from Gemini (`gemini-3.5-flash-lite`) |
 
 ## 7. Troubleshooting
 

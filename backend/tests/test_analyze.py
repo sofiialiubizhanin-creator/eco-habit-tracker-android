@@ -176,3 +176,28 @@ def test_unexpected_error_hides_details(make_client):
 def test_fake_ai_categories(make_client, text, category):
     body = make_client(ai_mode="fake").post(URL, json={"text": text}).json()
     assert body["category"] == category
+
+
+# --- TEST_SCENARIO (for the mandatory checks) ------------------------------------
+
+def test_scenario_ai_error_is_controlled(make_client):
+    response = make_client(ai_mode="fake", test_scenario="ai_error").post(URL, json={"text": "Cycled to work"})
+    assert_error(response, 502, "AI_ERROR")
+    assert "internal-host" not in response.text and "trace-id" not in response.text
+
+
+def test_scenario_invalid_json_returns_broken_body(make_client):
+    response = make_client(ai_mode="fake", test_scenario="invalid_json").post(URL, json={"text": "Cycled to work"})
+    assert response.status_code == 200
+    with pytest.raises(ValueError):
+        response.json()
+
+
+def test_scenario_invalid_json_still_validates_input(make_client):
+    response = make_client(ai_mode="fake", test_scenario="invalid_json").post(URL, json={"text": ""})
+    assert_error(response, 422, "VALIDATION_ERROR")
+
+
+def test_scenario_none_is_default(make_client):
+    response = make_client(ai_mode="fake").post(URL, json={"text": "Cycled to work"})
+    assert response.status_code == 200

@@ -3,10 +3,11 @@
 import logging
 
 from fastapi import Depends, FastAPI
+from fastapi.responses import Response
 from pydantic import BaseModel
 
 from app import __version__
-from app.ai.base import AIClient, AINotConfiguredError
+from app.ai.base import AIClient, AINotConfiguredError, AIServiceError
 from app.ai.fake import FakeAIClient
 from app.ai.gemini import GeminiClient
 from app.config import Settings, get_settings
@@ -15,6 +16,11 @@ from app.models import AnalyzeRequest, AnalyzeResponse, ErrorResponse
 from app.service import AnalysisService
 
 logging.basicConfig(level=logging.INFO, format="%(asctime)s %(levelname)s %(name)s: %(message)s")
+logger = logging.getLogger("ecohabit")
+
+if get_settings().test_scenario != "none":
+    logger.warning("TEST_SCENARIO=%s is active: the API is deliberately broken for testing!",
+                   get_settings().test_scenario)
 
 app = FastAPI(
     title="EcoHabit API",
@@ -37,7 +43,16 @@ class _NotConfiguredAIClient:
         raise AINotConfiguredError("GEMINI_API_KEY is not set")
 
 
+class _FailingAIClient:
+    """TEST_SCENARIO=ai_error: simulates an AI provider failure (with internal details that must not leak)."""
+
+    def analyze(self, text: str):
+        raise AIServiceError("Simulated AI failure: internal-host=10.0.0.7, trace-id=abc123")
+
+
 def get_ai_client(settings: Settings = Depends(get_settings)) -> AIClient:
+    if settings.test_scenario == "ai_error":
+        return _FailingAIClient()
     if settings.ai_mode == "fake":
         return FakeAIClient()
     if not settings.ai_configured:
@@ -74,7 +89,12 @@ _ERROR_RESPONSES = {
 
 @app.post("/api/v1/analyze", response_model=AnalyzeResponse, responses=_ERROR_RESPONSES, tags=["analysis"])
 def analyze(
-    request: AnalyzeRequest, service: AnalysisService = Depends(get_analysis_service)
-) -> AnalyzeResponse:
+    request: AnalyzeRequest,
+    service: AnalysisService = Depends(get_analysis_service),
+    settings: Settings = Depends(get_settings),
+) -> AnalyzeResponse | Response:
     """Analyzes a described eco action: category, estimated CO₂ saved and a tip."""
+    if settings.test_scenario == "invalid_json":
+        # Deliberately broken body with status 200, to check that the app does not crash.
+        return Response(content='{"category": "transport", "is_eco', media_type="application/json")
     return service.analyze(request.text)

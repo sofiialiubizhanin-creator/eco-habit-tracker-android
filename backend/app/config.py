@@ -16,6 +16,12 @@ class Settings(BaseSettings):
     gemini_model: str = "gemini-3.5-flash-lite"
     ai_timeout_seconds: float = Field(default=20, gt=0, le=120)
 
+    # Only for the mandatory checks (docs/test-report.md). Never set it in normal use.
+    #   none         - normal behaviour
+    #   ai_error     - the AI call always fails -> controlled 502 AI_ERROR
+    #   invalid_json - /api/v1/analyze answers 200 with broken JSON (to test the app)
+    test_scenario: Literal["none", "ai_error", "invalid_json"] = "none"
+
     host: str = "0.0.0.0"
     port: int = Field(default=8000, ge=1, le=65535)
 

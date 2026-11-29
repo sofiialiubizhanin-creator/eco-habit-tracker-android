@@ -601,3 +601,23 @@ push and wait
 ```
 
 **Result:** Step 8 pushed. The agent waits for the user's full integration test.
+
+---
+
+## Prompt 39: Integration works, Phase 2, Step 9 (mandatory checks)
+
+```
+it works, ip is 192.168.1.105, start step 9
+```
+
+**Result:** Full integration works on the phone. The integration result table in `docs/integration.md` is filled in (`http://192.168.1.105:8000/`). Step 9 adds the backend setting `TEST_SCENARIO` (`none` | `ai_error` | `invalid_json`) to provoke the "AI error" and "incorrect JSON" cases on purpose, with a startup warning and 4 tests (61 backend tests in total), plus `docs/test-report.md` with the 6 mandatory checks (steps, expected result, actual result to fill in) and the automated tests that cover each one.
+
+---
+
+## Prompt 40: Push step 9
+
+```
+push and wait
+```
+
+**Result:** Step 9 pushed. The agent waits for the user's results of the 6 mandatory checks.

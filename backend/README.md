@@ -114,6 +114,19 @@ real reason (the user only gets a safe message). Typical cases:
 | `503 AI_BUSY` | `503 ... high demand` | Google's model is overloaded (the backend already retried once). Try later or pick a lighter model (e.g. a "Flash-Lite" one) in `GEMINI_MODEL`. |
 | `504 AI_TIMEOUT` | `timeout` | Slow network: try again or raise `AI_TIMEOUT_SECONDS`. |
 
+## Test scenarios (mandatory checks)
+
+`TEST_SCENARIO` in `.env` deliberately breaks the API to check how the app handles failures
+(see [../docs/test-report.md](../docs/test-report.md)). The server prints a warning at startup when it is active.
+
+| `TEST_SCENARIO` | Effect |
+|---|---|
+| `none` (default) | Normal behaviour. |
+| `ai_error` | Every AI call fails → `502 AI_ERROR` with a safe message. |
+| `invalid_json` | `POST /api/v1/analyze` returns status 200 with a broken JSON body. |
+
+**Set it back to `none` after testing.**
+
 ## Settings
 
 All settings are environment variables, usually set in `.env`. See `.env.example` and

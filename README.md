@@ -49,6 +49,7 @@ docs/      requirements, architecture, API specification
 - [Conceptual architecture](docs/architecture.md)
 - [API specification](docs/api-spec.md)
 - [Full integration (run phone + backend)](docs/integration.md)
+- [Test report (mandatory checks)](docs/test-report.md)
 - [AI prompts report](PROMPTS.md)
 
 ## Status

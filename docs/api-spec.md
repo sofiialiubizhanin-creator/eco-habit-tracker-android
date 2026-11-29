@@ -186,4 +186,5 @@ Response `422 Unprocessable Entity`:
 | `GEMINI_MODEL` | no | `gemini-3.5-flash-lite` | Gemini model name. |
 | `AI_TIMEOUT_SECONDS` | no | `20` | Timeout for one AI call. |
 | `AI_MODE` | no | `gemini` | `gemini` = real AI, `fake` = fixed test answer (no key needed). |
+| `TEST_SCENARIO` | no | `none` | Only for the mandatory checks: `ai_error` (AI always fails → `502 AI_ERROR`), `invalid_json` (`/analyze` returns 200 with broken JSON). |
 | `HOST` / `PORT` | no | `0.0.0.0` / `8000` | Address the server listens on. |
