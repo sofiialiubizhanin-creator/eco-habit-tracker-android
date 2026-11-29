@@ -322,3 +322,23 @@ tests passed; do i have to set AI_MODE=fake manually somewhere?
 ```
 
 **Result:** No. `.env` was copied from `.env.example`, which already contains `AI_MODE=fake`. The agent explained how to check it and how to change it.
+
+---
+
+## Prompt 19: Bug report, wrong category in fake AI
+
+```
+i checked all table in swagger with input and expected result, everything works BUT one line "Sorted plastic bottles for recycling" returns me category: "transport" and according text instead of "waste".
+```
+
+**Result:** Bug found: the fake AI matched keywords anywhere in a word, so the transport keyword "cycl" matched inside "re**cycl**ing". Fixed by matching keywords only at the start of a word. Added 6 category tests (36 tests in total).
+
+---
+
+## Prompt 20: Push the fix
+
+```
+push and wait
+```
+
+**Result:** The fake AI fix was pushed. The agent waits for the user.

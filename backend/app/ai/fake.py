@@ -1,7 +1,12 @@
 """Fake AI: a simple keyword rule instead of a real model.
 
+A keyword must start at the beginning of a word, so "cycl" matches "cycling"
+but not "recycling".
+
 Used with AI_MODE=fake for testing without an API key. Not a real analysis.
 """
+
+import re
 
 from app.ai.base import AIResult
 
@@ -18,7 +23,7 @@ class FakeAIClient:
     def analyze(self, text: str) -> AIResult:
         lowered = text.lower()
         for category, keywords, co2 in _RULES:
-            if any(keyword in lowered for keyword in keywords):
+            if any(re.search(r"\b" + re.escape(keyword), lowered) for keyword in keywords):
                 return AIResult(
                     category=category,
                     is_eco_action=True,

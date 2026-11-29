@@ -160,3 +160,19 @@ def test_unexpected_error_hides_details(make_client):
     assert_error(response, 500, "INTERNAL_ERROR")
     assert "secret" not in response.text
     assert "Traceback" not in response.text
+
+
+@pytest.mark.parametrize(
+    "text, category",
+    [
+        ("Cycled 5 km to university instead of taking the bus", "transport"),
+        ("Sorted plastic bottles for recycling", "waste"),  # "recycling" must not match "cycl"
+        ("Took a short shower", "water"),
+        ("Turned off the lights", "energy"),
+        ("Ate a vegetarian lunch", "food"),
+        ("Watched a movie", "other"),
+    ],
+)
+def test_fake_ai_categories(make_client, text, category):
+    body = make_client(ai_mode="fake").post(URL, json={"text": text}).json()
+    assert body["category"] == category
