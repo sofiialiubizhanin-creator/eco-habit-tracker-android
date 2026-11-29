@@ -43,6 +43,8 @@ Fields:
 - is_eco_action: true only if the text describes an action that helps the environment.
 - co2_saved_kg: a realistic estimate of CO2 saved by this single action, in kg,
   between 0 and 100, compared with the usual non-eco alternative. 0 if is_eco_action is false.
+  If a separate "Distance of this action" is given, base the estimate on that distance instead of
+  guessing; it overrides any distance in the text. Ignore it if distance is irrelevant to the action.
 - tip: one short practical tip (max 150 characters) related to the action,
   written in the same language as the user's text.
 
@@ -85,7 +87,7 @@ class GeminiClient:
     def analyze(self, text: str, distance_km: float | None = None) -> AIResult:
         payload = {
             "systemInstruction": {"parts": [{"text": SYSTEM_PROMPT}]},
-            "contents": [{"role": "user", "parts": [{"text": text}]}],
+            "contents": [{"role": "user", "parts": self._user_parts(text, distance_km)}],
             "generationConfig": {
                 "temperature": 0.2,
                 "responseMimeType": "application/json",
@@ -104,6 +106,16 @@ class GeminiClient:
             self._sleep(RETRY_DELAY_SECONDS)
             response = self._post(payload, remaining)
         return self._parse(response)
+
+    @staticmethod
+    def _user_parts(text: str, distance_km: float | None) -> list[dict]:
+        """User text as its own part; the distance (already validated as a number) as a separate part."""
+        parts = [{"text": text}]
+        if distance_km is not None:
+            parts.append(
+                {"text": f"Distance of this action, entered by the user in a separate field: {distance_km:g} km."}
+            )
+        return parts
 
     def _post(self, payload: dict, timeout: float) -> httpx.Response:
         try:

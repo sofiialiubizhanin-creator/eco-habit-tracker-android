@@ -13,7 +13,7 @@ from app.ai.base import (
     AIServiceError,
     AITimeoutError,
 )
-from app.ai.gemini import GeminiClient
+from app.ai.gemini import SYSTEM_PROMPT, GeminiClient
 
 KEY = "test-secret-key"
 
@@ -202,3 +202,34 @@ def test_endpoint_gemini_busy_is_503(make_client_fixture):
     assert response.status_code == 503
     assert response.json()["error"]["code"] == "AI_BUSY"
     assert "high demand" not in response.text
+
+
+# --- distance in the Gemini request (Plan B step 3) --------------------------------------
+
+def _capture_parts(distance_km):
+    seen = {}
+
+    def handler(request):
+        seen["body"] = json.loads(request.content)
+        return httpx.Response(200, json=gemini_answer(GOOD))
+
+    make_client(handler).analyze("Cycled to work", distance_km=distance_km)
+    return seen["body"]
+
+
+def test_distance_sent_as_separate_part():
+    parts = _capture_parts(5.0)["contents"][0]["parts"]
+    assert parts[0]["text"] == "Cycled to work"  # user text unchanged, not mixed with the distance
+    assert "5 km" in parts[1]["text"]
+
+
+def test_no_distance_part_when_absent():
+    parts = _capture_parts(None)["contents"][0]["parts"]
+    assert parts == [{"text": "Cycled to work"}]
+
+
+def test_system_prompt_mentions_distance():
+    body = _capture_parts(2.5)
+    assert "Distance of this action" in SYSTEM_PROMPT
+    assert body["systemInstruction"]["parts"][0]["text"] == SYSTEM_PROMPT
+    assert "2.5 km" in body["contents"][0]["parts"][1]["text"]
