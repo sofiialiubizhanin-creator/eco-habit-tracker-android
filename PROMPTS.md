@@ -669,3 +669,21 @@ push and wait
 ```
 
 **Result:** `evaluate_ai.py` pushed. The agent waits for the user's evaluation run.
+
+---
+
+## Prompt 45: evaluate_ai.py fails with "No module named 'httpx'"
+
+```
+i started server and in second terminal run evluate:
+PS C:\Users\<user>\Documents\GitHub\eco-habit-tracker-android\backend> python evaluate_ai.py
+Traceback (most recent call last):
+  File "C:\Users\<user>\Documents\GitHub\eco-habit-tracker-android\backend\evaluate_ai.py", line 21, in <module>
+    import httpx
+ModuleNotFoundError: No module named 'httpx'
+PS C:\Users\<user>\Documents\GitHub\eco-habit-tracker-android\backend>
+```
+
+*(Windows user name replaced with `<user>`.)*
+
+**Result:** Cause: the virtual environment was not activated in the second terminal (no `(.venv)` in the prompt), so the system Python without the project packages ran. Fix: activate `.venv` first, or run `.venv\Scripts\python evaluate_ai.py`.
