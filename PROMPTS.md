@@ -707,3 +707,23 @@ push as they are
 ```
 
 **Result:** AI evaluation conclusions pushed as they are; the README links to `docs/ai-evaluation.md`.
+
+---
+
+## Prompt 48: Phase 2, Step 11 (security check and README)
+
+```
+start step 11
+```
+
+**Result:** Security check done and recorded in `docs/security.md`: the full git history was scanned (no API key, `.env`, `local.properties` or keystore was ever committed); only `text` is sent (no personal data); errors never show stack traces (covered by tests); the only Android permission is `INTERNET`. Known limitations of the local MVP are listed (no auth or rate limiting, HTTP in debug). The root README was rewritten: scenario diagram, tech stack, repository structure, quick start (backend, network, app, tests), documentation table, and status.
+
+---
+
+## Prompt 49: Push step 11
+
+```
+push
+```
+
+**Result:** Step 11 (security check, new README) pushed.
