@@ -109,6 +109,7 @@ Those go only to the server log.
 | 503 | `AI_RATE_LIMITED` | The free-tier quota of the AI service is used up; try again later. |
 | 503 | `AI_BUSY` | The AI provider is temporarily overloaded (Gemini 503 "high demand"), even after one automatic retry. |
 | 504 | `AI_TIMEOUT` | The AI didn't answer within `AI_TIMEOUT_SECONDS`. |
+| other 4xx | `HTTP_ERROR` | Any other HTTP-level error not listed above (generic fallback). |
 | 500 | `INTERNAL_ERROR` | Any other unexpected error. Generic message only. |
 
 ### 3.3 Mobile-side errors
@@ -117,8 +118,8 @@ Those go only to the server log.
 |---|---|---|---|
 | `EmptyInput` | Text is empty or shorter than 3 characters (checked **before** sending, no request is made). | "Please describe your eco action (at least 3 characters)." | – (edit text) |
 | `TooLong` | Text is longer than 500 characters (checked before sending). | "Description is too long (max 500 characters)." | – (edit text) |
-| `NoConnection` | Backend unreachable: wrong IP, server off, phone not on the same Wi-Fi. | "Can't reach the server. Check that it is running and you are on the same Wi-Fi." | yes |
-| `Timeout` | No response within the client timeout (30 s). | "The server took too long to respond." | yes |
+| `NoConnection` | Backend unreachable: wrong IP, server off, phone not on the same Wi-Fi. Includes a timeout while **connecting** (e.g. Windows Firewall silently drops the connection). | "Can't reach the server. Check that it is running and you are on the same Wi-Fi." | yes |
+| `Timeout` | Connected, but no response within the client read timeout (30 s). | "The server took too long to respond." | yes |
 | `Server` | The backend returned a 4xx/5xx with the common error format. | `error.message` from the response. | yes |
 | `InvalidResponse` | The response isn't valid JSON, isn't in the expected structure, or the category is unknown. | "Received an unexpected response from the server." | yes |
 | `Unknown` | Anything else. | "Something went wrong. Please try again." | yes |

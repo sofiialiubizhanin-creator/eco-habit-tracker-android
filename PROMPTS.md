@@ -727,3 +727,23 @@ push
 ```
 
 **Result:** Step 11 (security check, new README) pushed.
+
+---
+
+## Prompt 50: Phase 2, Step 12 (final review)
+
+```
+start step 12
+```
+
+**Result:** Final review of the whole repository. Docs and code match: the endpoints, the error codes (only the generic fallback `HTTP_ERROR` is missing from the spec), the model name, and the test counts (61 + 22). Every test name in the test report exists. `PROMPTS.md` is complete (prompts 1–50). Added `docs/requirements-checklist.md`, which maps every requirement of the assignment to where it is met. The agent proposed 3 small fixes for the user to approve.
+
+---
+
+## Prompt 51: Apply the final fixes
+
+```
+apply all and push
+```
+
+**Result:** `docs/api-spec.md`: added `HTTP_ERROR` to the server error table, and connect timeouts to `NoConnection` (with `Timeout` clarified as a read timeout). `android/gradlew` marked as executable. All pushed together with `docs/requirements-checklist.md`. Phase 2 complete.
