@@ -154,3 +154,15 @@ Security requirements:
 ```
 
 **Result:** The agent explained the step-by-step workflow (agent writes code and pushes to GitHub; user pulls, builds and runs it in Android Studio on a physical device, then reviews).
+
+---
+
+## Prompt 5: Push approval, sharing the Android Studio project
+
+```
+1. you can push these commits.
+
+2. i was thinking, should i myself push the basic framework i have in android studio (starting program, i didn't write any code) to github as well, so you can read it and properly adjust?
+```
+
+**Result:** The push was refused because the Claude GitHub App had no access to the repository yet. The agent asked the user to grant access and recommended pushing the Android Studio project into an `android/` subfolder.
