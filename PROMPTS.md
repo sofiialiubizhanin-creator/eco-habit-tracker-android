@@ -687,3 +687,23 @@ PS C:\Users\<user>\Documents\GitHub\eco-habit-tracker-android\backend>
 *(Windows user name replaced with `<user>`.)*
 
 **Result:** Cause: the virtual environment was not activated in the second terminal (no `(.venv)` in the prompt), so the system Python without the project packages ran. Fix: activate `.venv` first, or run `.venv\Scripts\python evaluate_ai.py`.
+
+---
+
+## Prompt 46: Check the AI evaluation results
+
+```
+i pushed ai-evaluation.md, check it
+```
+
+**Result:** The user ran `evaluate_ai.py` against Gemini (`gemini-3.5-flash-lite`): 8/9 as expected, server time ~1 s. The agent wrote the Conclusions section of `docs/ai-evaluation.md`: categories, non-eco, Ukrainian and injection resistance all OK; the case 8 category difference is acceptable; CO₂ values are rough estimates; and the extra ~2 s in "total time" comes from the test script using `localhost` on Windows (IPv6 tried first), not from the app.
+
+---
+
+## Prompt 47: Push the conclusions
+
+```
+push as they are
+```
+
+**Result:** AI evaluation conclusions pushed as they are; the README links to `docs/ai-evaluation.md`.

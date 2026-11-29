@@ -50,6 +50,7 @@ docs/      requirements, architecture, API specification
 - [API specification](docs/api-spec.md)
 - [Full integration (run phone + backend)](docs/integration.md)
 - [Test report (mandatory checks)](docs/test-report.md)
+- [AI evaluation](docs/ai-evaluation.md)
 - [AI prompts report](PROMPTS.md)
 
 ## Status
