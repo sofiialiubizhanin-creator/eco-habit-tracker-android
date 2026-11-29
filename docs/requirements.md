@@ -2,23 +2,33 @@
 
 ## Main functional requirements
 
-1. **Eco action catalog.** The app provides a predefined list of eco-friendly actions grouped by
-   category (Transport, Waste, Water, Energy, Food). Each action has an estimated saving
-   (e.g. "Cycled instead of driving 5 km ≈ 1 kg CO₂"). The user can also create custom actions.
-2. **Daily logging.** The user can mark actions as done for a given day (with a quantity where
-   relevant), view the day's log, and edit or delete entries.
-3. **Impact statistics.** The app calculates and shows the total CO₂, plastic and water saved for
-   today, this week, this month and all time, with a chart by day and by category.
-4. **Goals and streaks.** The user can set a weekly goal (e.g. "save 10 kg CO₂"). The app shows
-   progress toward the goal and a streak counter of consecutive days with at least one action.
-5. **Daily reminders.** The user can turn on a daily notification at a chosen time that reminds
-   them to log their actions.
-6. **Eco tips.** The home screen shows a "tip of the day" from a built-in offline list of tips.
-7. **Offline and private.** All data is stored locally on the device. No registration and no
-   internet connection are required.
+1. **AI analysis of eco actions (MVP scenario).** The user describes an eco action in free text.
+   The app sends it to the backend, which uses an AI model to return the action's category
+   (Transport, Waste, Water, Energy, Food or Other), the estimated CO₂ saved in kg, and a short tip.
+2. **Result and status display.** The app shows separate states: start, loading, success and error.
+   On an error the user sees a clear message and can **Retry** without restarting the app.
+3. **Input validation.** Empty or too-long input is rejected in the app before sending, and the
+   backend rejects it too, with a clear HTTP error.
+4. **Backend health check.** The backend provides `GET /health` so its availability can be checked.
+5. **Daily logging** *(after MVP)*. The user can save analyzed actions to a daily log, view the log,
+   and delete entries.
+6. **Impact statistics** *(after MVP)*. The app shows the total CO₂ saved for today, this week and
+   this month.
+7. **Goals and reminders** *(after MVP)*. The user can set a weekly CO₂ goal, see a streak counter,
+   and turn on a daily reminder notification.
 
 ## Non-functional requirements
 
-- Free: no paid services or APIs.
-- Android 8.0+ (API 26+).
-- Material 3 design with light and dark themes.
+- Free: open-source libraries and the free tier of the Gemini API only.
+- Android 8.0+ (API 26+), tested on a physical device.
+- The backend runs locally on a PC. The phone reaches it over the same Wi-Fi network by the PC's
+  LAN IP address.
+- Material 3 design.
+
+## Security requirements
+
+- The Gemini API key is stored only in a backend environment variable (`.env` is in `.gitignore`),
+  never in the app or the git repository.
+- No personal, medical or financial data is collected or sent. Only the action description is sent.
+- The backend never returns stack traces or internal details. Errors use a stable JSON format.
+- The app requests only the `INTERNET` permission.

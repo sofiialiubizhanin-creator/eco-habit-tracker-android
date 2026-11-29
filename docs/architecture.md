@@ -1,65 +1,65 @@
 # Conceptual Architecture: EcoHabit
 
-The app follows the **MVVM** pattern recommended by Google, with a single source of truth
-(Room database) behind a Repository layer. Everything runs on the device; there is no backend.
+The system has three components: the **Android app** (MVVM), a **FastAPI backend**, and an
+**AI component** (Google Gemini API) that only the backend calls. The API key never leaves the backend.
 
 ```mermaid
-flowchart TB
+flowchart LR
     User((User))
 
-    subgraph UI["UI layer (Jetpack Compose)"]
-        Home["Home screen<br/>today's actions, tip of the day"]
-        Log["Log / Catalog screen<br/>add and edit actions"]
-        Stats["Statistics screen<br/>charts, totals"]
-        Goals["Goals screen<br/>weekly goal, streak"]
-        Settings["Settings screen<br/>reminders, theme"]
+    subgraph Mobile["Android app (Kotlin, Jetpack Compose)"]
+        UI["Main screen<br/>text input, Analyze, result,<br/>loading / error + Retry"]
+        VM["AnalyzeViewModel<br/>UI state: Idle / Loading /<br/>Success / Error"]
+        Repo["EcoRepository<br/>maps JSON → domain model,<br/>maps errors"]
+        Http["Retrofit + OkHttp<br/>base URL from BuildConfig"]
     end
 
-    subgraph VM["Presentation layer"]
-        ViewModels["ViewModels<br/>UI state (StateFlow)"]
+    subgraph Backend["Backend (Python, FastAPI) on local PC"]
+        Health["GET /health"]
+        Analyze["POST /api/v1/analyze<br/>Pydantic validation"]
+        Service["AnalysisService<br/>business logic, error handling"]
+        Config["Settings<br/>env vars: GEMINI_API_KEY,<br/>MODEL, TIMEOUT"]
     end
 
-    subgraph Domain["Domain / Data layer"]
-        Repo["Repositories<br/>ActionRepository, LogRepository,<br/>GoalRepository, SettingsRepository"]
-        Calc["ImpactCalculator<br/>CO₂ / plastic / water"]
-    end
-
-    subgraph Storage["Local storage"]
-        Room[("Room database<br/>EcoAction, LogEntry, Goal")]
-        DataStore[("DataStore<br/>user preferences")]
-        Tips[["Built-in tips<br/>(app resources)"]]
-    end
-
-    subgraph System["Android system"]
-        WM["WorkManager<br/>daily reminder"]
-        Notif["Notifications"]
+    subgraph AI["AI component"]
+        Gemini["Google Gemini API<br/>(free tier)<br/>classify action, estimate CO₂, tip"]
     end
 
     User --> UI
-    UI <--> ViewModels
-    ViewModels --> Repo
-    ViewModels --> Calc
-    Repo --> Room
-    Repo --> DataStore
-    Repo --> Tips
-    Settings -. schedules .-> WM
-    WM --> Notif
-    Notif -. opens app .-> User
+    UI <--> VM
+    VM --> Repo
+    Repo --> Http
+    Http -- "HTTP JSON over Wi-Fi<br/>http://&lt;PC LAN IP&gt;:8000" --> Analyze
+    Http -.-> Health
+    Analyze --> Service
+    Service --> Config
+    Service -- HTTPS --> Gemini
+    Gemini -- JSON --> Service
+    Service -- "AnalyzeResponse / error JSON" --> Http
 ```
+
+## Main data flow (MVP scenario)
+
+1. The user enters a description and taps **Analyze**. The ViewModel switches to **Loading**.
+2. The repository sends `POST /api/v1/analyze` with `{ "text": "..." }`.
+3. FastAPI validates the body with Pydantic. Empty or too-long text → `422` with a clear message.
+4. `AnalysisService` sends a prompt to Gemini and parses its JSON answer
+   (category, CO₂ estimate, tip). AI failure or timeout → controlled `502`/`504` error, with no internals.
+5. The backend returns `200` with `AnalyzeResponse`. The app maps it to a domain model and shows **Success**.
+6. A network error, error response or malformed JSON → **Error** state with a message and **Retry**.
 
 ## Layers
 
-| Layer | Responsibility |
+| Component | Responsibility |
 |---|---|
-| UI (Compose) | Draws screens, sends user events to ViewModels, observes UI state. |
-| ViewModels | Hold screen state, survive configuration changes, call repositories. |
-| Repositories | Single access point to data and hide where the data comes from. |
-| ImpactCalculator | Pure Kotlin logic that sums savings and computes streaks and goal progress. |
-| Room / DataStore | Persistent local storage. |
-| WorkManager | Schedules the daily reminder notification even when the app is closed. |
+| UI (Compose) | Draws the screen, sends user events, observes UI state. |
+| ViewModel | Holds UI state, survives rotation, starts requests, allows retry. |
+| Repository | Calls the API, converts DTOs to domain models, converts exceptions to user-friendly errors. |
+| FastAPI endpoints | HTTP contract, input validation, stable JSON responses and errors. |
+| AnalysisService | Builds the AI prompt, calls Gemini, validates and normalizes its answer. |
+| Gemini API | AI function: classifies the eco action and estimates its CO₂ impact. |
 
-## Main data entities
+## Future extensions (after MVP)
 
-- **EcoAction**: id, name, category, unit, co2PerUnit, plasticPerUnit, waterPerUnit, isCustom
-- **LogEntry**: id, actionId, date, quantity
-- **Goal**: id, weekStart, targetCo2
+- A local Room database for the daily log, statistics, goals and streaks.
+- WorkManager for daily reminder notifications.

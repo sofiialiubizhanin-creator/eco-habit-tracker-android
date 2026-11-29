@@ -46,3 +46,99 @@ wait. i can't open files to review, it says it because of permissions settings. 
 ```
 
 **Result:** No settings change was needed. The agent sent the Phase 1 files directly into the chat for review.
+
+---
+
+## Prompt 3: Phase 2 definition, fix existing documents
+
+```
+1. i created repository, but don't push now: https://github.com/sofiialiubizhanin-creator/eco-habit-tracker-android.git
+2. i reviewed the files you made; they need fixes, because phase 2 change a lot; after fixes you can reask me again for confirm and push
+3. to be clear i'm sending you phase 2; you don't implement it right now, just do minimal fixes in the documents that already existing:
+
+## Phase 2:
+Goal:
+Turn concept into MVP. Student implement one complete scenario, where mobile app turn data to backend, backend do basic logic and call simple AI component, and data returns to mobile interface.
+
+Expected result:
+Must be a small MVP, which runs on emulator/device (in my case only device) and demonstrates full flow of data between main cimponents.
+- Mobile App have one or more functionl screens
+- User can input, pick, delete or receive data through camera/sendor
+- App sends requests to backend via HTTP API
+- Backend checks data and do one useful command
+- Simple AI function is a mandatory part of main scenario
+- Mobile interface shows result, states of downloading or error
+
+Technical requirements.
+
+For app:
+- one main screen (or more if needed)
+- component for inputting, picking and receiving data
+- call of backend API and transform JSON responses in internal model
+- separate interface states: start, downlaoding, success and error
+- proper repeated send of request, without app restart
+
+ For backend API:
+Recommended stack: python, FastAPI, Pydantic.
+
+- GET /health for checking service accessibility
+- one main POST endpoint for functional scenario
+- described models of input/output data
+- validation of mandatory fields and coherent & understandable HTTP errors
+- URL keys configuration, keys and parameters via environment variables
+
+For AI component:
+- Ai component must do one clearly defined function. Can use existing model, simple model with open libraries, external AI API
+
+Stages:
+1. Pick scenario
+- student pick one function from architecture. Scenario must start with one action of the user in mobile intercase and end with showing useful result (e. g. user input a description, app sends it to backend, AI defines category (text, image, sensor etc.) and mobile screen shows according result, answer, category etc.).
+
+2. Specify functional
+- define input data, types and mandatory fields
+- define the structure of successful response
+- define errors, whicj can occur on mobile and server sides
+- prepare one example of correct/incorrect request
+
+3. Backend implementation
+- reate structure of backend project and endpoint /health
+- implement main endpoint and Pydantic modles
+- check endpoint via swagger ui or API client
+- ensure that backend returns stable JSON format
+
+4. Mobile part implementation
+- create the screen of main scenario
+- add models of request/response
+- connect HTTP client and backend address
+- shows states: downloading, success or error
+- check emulator work on physical device (i only have physical device)
+
+5. Full integration
+- after separate check of mobile and backend, student start full scenario. For local backend must be configures network address for emulator/physical device. In report must be defined the used address and method of starting both components.
+
+Mandatory checks:
+- correct data - backend returns response, mobile shows it correctly
+- empty data - system doesn't send/decline request with coherent error message
+- backend inavailable - app finish loading and shows error with opportunity to retry
+- AI returned error - backend returns controlled error without technical secrets
+- incorrect JSON - client doesn't shut down abruptly, shows correct error message
+- repeated request - new result visible without restarting app
+
+AI functions check:
+- prepare at least five input examples, for each must be expected result, factual response, processing time and short conclusion.
+
+Security requirements:
+- do not save API in code/git repo
+- do not transfer personal/medical/financial data
+- do not show the user internal stack trace backend
+- collect only data and android permissions needed for scenario
+```
+
+**Clarifying questions from the agent and the user's answers:**
+
+| Question | Answer |
+|---|---|
+| MVP scenario | Text: the user describes an eco action → AI returns category, CO₂ estimate and tip |
+| AI component | Google Gemini API, free tier (key in a backend environment variable) |
+
+**Result:** README.md, docs/requirements.md and docs/architecture.md updated for the client–server MVP with an AI component. Nothing pushed yet.
