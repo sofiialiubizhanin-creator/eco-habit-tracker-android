@@ -14,6 +14,7 @@ import kotlinx.serialization.SerializationException
 import retrofit2.HttpException
 import java.io.IOException
 import java.io.InterruptedIOException
+import java.net.SocketTimeoutException
 import kotlin.coroutines.cancellation.CancellationException
 
 interface EcoRepository {
@@ -60,13 +61,20 @@ internal fun AnalyzeResponseDto.toDomain(): EcoAnalysis? {
 }
 
 /** Exception -> app error. The order matters: a timeout is also an IOException. */
-internal fun Exception.toAnalysisError(): AnalysisError = when (this) {
-    is HttpException -> toServerError()
-    is InterruptedIOException -> AnalysisError.Timeout // includes SocketTimeoutException
-    is IOException -> AnalysisError.NoConnection // no route, connection refused, unknown host
-    is SerializationException, is IllegalArgumentException -> AnalysisError.InvalidResponse
+internal fun Exception.toAnalysisError(): AnalysisError = when {
+    this is HttpException -> toServerError()
+    // Timeout while CONNECTING: the server is not reachable (e.g. it is off and Windows Firewall
+    // silently drops the connection). OkHttp's message: "failed to connect to ..." / "connect timed out".
+    this is SocketTimeoutException && isConnectTimeout() -> AnalysisError.NoConnection
+    // Timeout while WAITING FOR THE ANSWER: the server is reachable but too slow.
+    this is InterruptedIOException -> AnalysisError.Timeout // includes other SocketTimeoutExceptions
+    this is IOException -> AnalysisError.NoConnection // no route, connection refused, unknown host
+    this is SerializationException || this is IllegalArgumentException -> AnalysisError.InvalidResponse
     else -> AnalysisError.Unknown
 }
+
+private fun SocketTimeoutException.isConnectTimeout(): Boolean =
+    message?.contains("connect", ignoreCase = true) == true
 
 private fun HttpException.toServerError(): AnalysisError.Server {
     val body = try {

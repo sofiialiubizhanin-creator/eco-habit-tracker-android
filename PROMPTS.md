@@ -581,3 +581,23 @@ all tests passed, on the device i see error "The server took too long to respond
 ```
 
 **Result:** All 18 Android tests pass and the screen works on the device (loading → error → Retry; empty input rejected immediately). The agent explained that with the backend off the phone gets a *connect* timeout, because Windows Firewall silently drops the connection. It proposed showing that case as "Can't reach the server" instead of "took too long", and explained where to run `python -m app`.
+
+---
+
+## Prompt 37: Phase 2, Step 8 (full integration) with the timeout fix
+
+```
+start step 8 with the timeout fix
+```
+
+**Result:** Connect timeouts ("failed to connect…" / "connect timed out") now map to `NoConnection` ("Can't reach the server…"); read timeouts stay `Timeout`. Added `ErrorMappingTest` (4 tests; 22 Android unit tests in total, all passed on the JVM). Added `docs/integration.md`: setup table, how to find the PC's IP, Windows network profile and firewall rule for port 8000, how to start both components, checking `/health` from the phone's browser, running the scenario, a result table to fill in, and troubleshooting.
+
+---
+
+## Prompt 38: Push step 8
+
+```
+push and wait
+```
+
+**Result:** Step 8 pushed. The agent waits for the user's full integration test.
