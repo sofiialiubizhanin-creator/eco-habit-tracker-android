@@ -891,3 +891,13 @@ i check with real gemini, i skip fake ai; i entered 65 km in text and sending di
 ```
 
 **Result:** Fix B makes the field authoritative in code instead of trusting the model: Gemini must also report `distance_used_km` (internal, not in the API response). If it differs from the field by more than 1 %, `AnalysisService` rescales the CO₂ (`co2 × field / used`, capped at 100 kg), **before** the range check, so a large distance in the text can't cause a `502`. Actions whose estimate doesn't depend on a distance (reported as 0 or missing) are unchanged. 13 new tests (93 backend tests in total); `docs/api-spec.md` explains the rule.
+
+---
+
+## Prompt 61: Fix confirmed, what's next
+
+```
+works now, field overrides text, what next? don't start, only tell me
+```
+
+**Result:** Fix B confirmed with real Gemini (the field overrides the distance in the text). The agent listed the remaining steps without starting them.
