@@ -362,3 +362,30 @@ push and wait
 ```
 
 **Result:** Step 4 pushed. The agent waits for the user's live Gemini test.
+
+---
+
+## Prompt 23: Live Gemini test returns 502 AI_ERROR
+
+```
+pytest successfull; i set ai_mode to gemini and created api key, pasted it into filed GEMINI_API_KEY=<your key>, then restart server, reload swagger page, try it out on Analyze, execute and in response I get error:
+502	
+Error: Bad Gateway
+
+Response body
+Download
+{
+  "error": {
+    "code": "AI_ERROR",
+    "message": "AI service is temporarily unavailable. Please try again.",
+    "details": null
+  }
+}
+Response headers
+ content-length: 113 
+ content-type: application/json 
+ date: Sun,29 Nov 2026 15:55:41 GMT 
+ server: uvicorn
+```
+
+**Result:** The error handling works as designed: a controlled 502 with no internal details. To find the real cause, the agent asked for the `AI error` line from the server log and listed the likely causes.
