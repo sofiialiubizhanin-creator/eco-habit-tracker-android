@@ -252,3 +252,33 @@ yes, start with step 1
 ```
 
 **Result:** Added `docs/api-spec.md` (scenario, endpoints, request/response models, common error format, server and mobile error tables, timeouts, correct and incorrect examples, environment variables) and linked it from the README.
+
+---
+
+## Prompt 12: Push step 1, start step 2
+
+```
+push, then start step 2
+```
+
+**Result:** Step 1 pushed. Added the backend skeleton in `backend/`: FastAPI app, settings from environment variables (`.env.example`, `.env` ignored), `GET /health`, a `python -m app` launcher, 3 pytest tests, and Windows run instructions.
+
+---
+
+## Prompt 13: Android Studio .idea files appear as changes
+
+```
+wait, i have 6 files to commit, all of them from .idea, such as gitignore, name, compiler.xml, gradle, misc... do i commit and push them?
+```
+
+**Result:** No, they are local IDE settings. The agent added `.idea/` to `android/.gitignore` so GitHub Desktop stops showing them.
+
+---
+
+## Prompt 14: Push step 2
+
+```
+push
+```
+
+**Result:** Step 2 (backend skeleton) and the `.idea/` ignore rule pushed.
