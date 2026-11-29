@@ -801,3 +801,27 @@ Mandatory results:
 | Location of `ai-instructions.md` | Repo root, plus a one-line `CLAUDE.md` pointer |
 
 **Result:** The agent explained what already exists (the docs, the prompts log, small commits) and what is new in Phase 3, and proposed a 10-step plan (knowledge base, agent rules, plan comparison, the feature in small commits, verification, documentation).
+
+---
+
+## Prompt 53: Skip Part A, do Part B (plans with and without context)
+
+```
+no, honestly i don't see real use in docs in part A, which you listed. we already have all of them and i find it redundant. part B seem much more useful. proceed with this part. i would like to have dock which lists/states the most important and visible differences (but make sure agent without repo still work safely, no company skills used, only free apps and so on, no basic rules violations)
+```
+
+**Result:** Part A dropped (only the mandatory `ai-instructions.md` stays for later). Two fresh "Plan" helper agents got the **same task and the same safety rules** (free tools only, no company skills, no secrets, no personal data, minimal changes):
+- **Agent A** had no repository access and was told not to use any tools → `docs/plans/plan-a-without-context.md`.
+- **Agent B** read the knowledge base and source files read-only (not `.env`, not `PROMPTS.md`), first explained the system's purpose and data flow, then planned → `docs/plans/plan-b-with-knowledge-base.md`.
+
+The exact prompts given to both agents are saved in those files. `docs/plans/comparison.md` lists the most visible differences (verified against the code), a comparison table and a conclusion. Main findings: Plan A guessed most names wrong and its 1000 km limit would have caused `502` errors (CO₂ cap of 100 kg); Plan B used real files and conventions and predicted the knock-on effects (deployment order, previews, test doubles). Both followed the safety rules.
+
+---
+
+## Prompt 54: Push the comparison, reject Plan A, implement Plan B
+
+```
+push comparison, then revoke work of the agent without the context and proceed with feature that agent with context did
+```
+
+**Result:** The plans and comparison were pushed. Plan A is marked **rejected** (the file is kept only as evidence for the mandatory comparison). Plan B is marked **approved without changes** and used as the working plan. Implementation starts with Plan B, step 1.
