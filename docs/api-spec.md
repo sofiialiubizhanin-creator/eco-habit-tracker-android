@@ -8,10 +8,10 @@ Version: `v1` · Base URL (local): `http://<PC LAN IP>:8000` · Format: JSON, UT
 
 | # | Where | What happens |
 |---|---|---|
-| 1 | Mobile | The user types a description, e.g. *"Cycled 5 km to university instead of taking the bus"*, and taps **Analyze**. |
-| 2 | Mobile | The app checks the input (not empty, not too long), shows **Loading** and sends `POST /api/v1/analyze`. |
+| 1 | Mobile | The user types a description, e.g. *"Cycled to university instead of taking the bus"*, optionally enters a **distance in km**, and taps **Analyze**. |
+| 2 | Mobile | The app checks the input (text not empty or too long; distance, if entered, a number in 0–200 km), shows **Loading** and sends `POST /api/v1/analyze`. |
 | 3 | Backend | FastAPI validates the body with Pydantic. Invalid input → `422` error. |
-| 4 | Backend → AI | The backend asks Gemini to classify the action and estimate the CO₂ saved. |
+| 4 | Backend → AI | The backend asks Gemini to classify the action and estimate the CO₂ saved. A given distance is sent as a separate, validated number, and Gemini is told to use it instead of guessing. |
 | 5 | Backend | The backend checks Gemini's answer (known category, number in a valid range) and builds the response. |
 | 6 | Mobile | The app turns the JSON into its own model and shows **Success**: category, CO₂ saved, tip. |
 | 7 | Mobile | On any failure it shows **Error** with a clear message and a **Retry** button. |
@@ -54,8 +54,10 @@ Header: `Content-Type: application/json`
 | Field | Type | Required | Rules |
 |---|---|---|---|
 | `text` | string | **yes** | Leading and trailing spaces are trimmed; the result must be 3–500 characters. |
+| `distance_km` | number \| null | no | Distance of the action in km: greater than 0, at most 200, finite. Must be a JSON number (not `"5"`, not `true`). Omitted or `null` = no distance. |
 
-No other fields are accepted (unknown fields → `422`). The request contains no personal data,
+No fields other than `text` and `distance_km` are accepted (unknown fields → `422`). The 200 km limit keeps
+any realistic CO₂ answer under the 100 kg cap of `co2_saved_kg`. The request contains no personal data,
 only the description of the action.
 
 #### Successful response `200 OK`: `AnalyzeResponse`
@@ -100,7 +102,7 @@ Those go only to the server log.
 | HTTP | `error.code` | When |
 |---|---|---|
 | 400 | `INVALID_JSON` | The body is not valid JSON. |
-| 422 | `VALIDATION_ERROR` | `text` is missing, not a string, too short or too long after trimming, or there are unknown fields. |
+| 422 | `VALIDATION_ERROR` | `text` is missing, not a string, too short or too long after trimming; `distance_km` is not a number, ≤ 0, > 200 or not finite (issues `invalid_type`, `too_small`, `too_large`); or there are unknown fields. |
 | 404 | `NOT_FOUND` | Unknown path. |
 | 405 | `METHOD_NOT_ALLOWED` | Wrong HTTP method (e.g. `GET /api/v1/analyze`). |
 | 502 | `AI_BAD_RESPONSE` | The AI answered, but its answer couldn't be parsed or failed the checks. |
@@ -172,6 +174,30 @@ Response `422 Unprocessable Entity`:
     "message": "Text must be between 3 and 500 characters.",
     "details": [
       { "field": "text", "issue": "too_short" }
+    ]
+  }
+}
+```
+
+### 4.3 Correct request with a distance
+
+```bash
+curl -X POST http://192.168.0.105:8000/api/v1/analyze \
+  -H "Content-Type: application/json" \
+  -d '{"text": "Walked to university instead of taking a taxi", "distance_km": 2}'
+```
+
+Response `200 OK` (same structure as 4.1; the CO₂ value is based on 2 km).
+
+Invalid distance, e.g. `"distance_km": 0`, gives `422`:
+
+```json
+{
+  "error": {
+    "code": "VALIDATION_ERROR",
+    "message": "Distance must be a number greater than 0 and at most 200 km.",
+    "details": [
+      { "field": "distance_km", "issue": "too_small" }
     ]
   }
 }

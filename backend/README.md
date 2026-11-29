@@ -86,6 +86,10 @@ python -m pytest
 | `{"text": "   "}` | `422`, `VALIDATION_ERROR`, issue `too_short` |
 | `{}` | `422`, `VALIDATION_ERROR`, issue `missing` |
 | `{"text": "Cycled", "name": "Anna"}` | `422`, issue `unknown_field` |
+| `{"text": "Walked to university instead of taking a taxi", "distance_km": 2}` | `200`, `category: "transport"`, `co2_saved_kg: 0.3` (fake mode: 0.15 kg × km) |
+| `{"text": "Walked to university instead of taking a taxi", "distance_km": 0}` | `422`, issue `too_small` |
+| `{"text": "Walked to university instead of taking a taxi", "distance_km": "5"}` | `422`, issue `invalid_type` |
+| `{"text": "Took a short shower", "distance_km": 10}` | `200`, `category: "water"`, CO₂ unchanged (distance ignored) |
 | `{"text": "broken` *(invalid JSON)* | `400`, `INVALID_JSON` |
 
 With `AI_MODE=gemini` and no key, the endpoint returns `503 AI_NOT_CONFIGURED`.
