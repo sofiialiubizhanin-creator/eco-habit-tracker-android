@@ -835,3 +835,13 @@ push and wait
 ```
 
 **Result:** Plan B, step 1 committed separately: optional `distance_km` in `AnalyzeRequest` (strict number, 0 < d ≤ 200), validation messages, 13 new tests (74 backend tests in total). No new dependencies. The user reviewed the `git diff` before the commit.
+
+---
+
+## Prompt 56: List the Phase 3 steps
+
+```
+wait, list me steps planned for phase 3
+```
+
+**Result:** The agent listed the remaining Phase 3 steps: Plan B steps 2–9, plus `ai-instructions.md` and the final README update.
