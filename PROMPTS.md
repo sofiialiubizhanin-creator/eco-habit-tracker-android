@@ -142,3 +142,15 @@ Security requirements:
 | AI component | Google Gemini API, free tier (key in a backend environment variable) |
 
 **Result:** README.md, docs/requirements.md and docs/architecture.md updated for the client–server MVP with an AI component. Nothing pushed yet.
+
+---
+
+## Prompt 4: Documents approved, collaboration workflow question
+
+```
+1. you can stop sending downloadable files, I can review files in here now.
+2. i reviewed and approved documents.
+3. explain me briefly how our work together will look like, if i have to write code in android studio?
+```
+
+**Result:** The agent explained the step-by-step workflow (agent writes code and pushes to GitHub; user pulls, builds and runs it in Android Studio on a physical device, then reviews).
