@@ -29,6 +29,7 @@
     <!-- Errors (docs/api-spec.md, section 3.3) -->
     <string name="error_empty_input">Please describe your eco action (at least %1$d characters).</string>
     <string name="error_too_long">Description is too long (max %1$d characters).</string>
+    <string name="error_invalid_distance">Distance must be a number greater than 0 and at most %1$d km.</string>
     <string name="error_no_connection">Can\'t reach the server. Check that it is running and you are on the same Wi-Fi.</string>
     <string name="error_timeout">The server took too long to respond.</string>
     <string name="error_invalid_response">Received an unexpected response from the server.</string>

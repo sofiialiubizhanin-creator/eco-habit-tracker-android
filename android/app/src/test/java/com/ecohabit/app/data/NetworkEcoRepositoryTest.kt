@@ -178,4 +178,43 @@ class NetworkEcoRepositoryTest {
         val second = repository.analyze("Short shower")
         assertEquals(EcoCategory.WATER, (second as AnalysisOutcome.Success).analysis.category)
     }
+    // --- optional distance (Plan B step 5) ----------------------------------------------
+
+    private val okBody =
+        """{"category":"transport","is_eco_action":true,"co2_saved_kg":0.3,"tip":"x","processing_time_ms":1}"""
+
+    @Test
+    fun distance_isSentAsNumber_commaAccepted() = runTest {
+        server.enqueue(json(200, okBody))
+        assertTrue(repository.analyze("Walked to uni", "2,5") is AnalysisOutcome.Success)
+        assertEquals("""{"text":"Walked to uni","distance_km":2.5}""", server.takeRequest().body.readUtf8())
+    }
+
+    @Test
+    fun blankDistance_isOmitted() = runTest {
+        server.enqueue(json(200, okBody))
+        repository.analyze("Walked to uni", "   ")
+        assertEquals("""{"text":"Walked to uni"}""", server.takeRequest().body.readUtf8())
+    }
+
+    @Test
+    fun invalidDistance_isRejectedWithoutRequest() = runTest {
+        for (bad in listOf("abc", "0", "-3", "201", "NaN", "Infinity", "1e9", "2.5.1")) {
+            assertEquals("for '$bad'", AnalysisError.InvalidDistance, failure(repository.analyze("Walked to uni", bad)))
+        }
+        assertEquals(0, server.requestCount)
+    }
+
+    @Test
+    fun textErrorWins_overDistanceError() = runTest {
+        assertEquals(AnalysisError.EmptyInput, failure(repository.analyze("ab", "abc")))
+        assertEquals(0, server.requestCount)
+    }
+
+    @Test
+    fun maxDistance_isAccepted() = runTest {
+        server.enqueue(json(200, okBody))
+        assertTrue(repository.analyze("Walked to uni", "200") is AnalysisOutcome.Success)
+        assertEquals("""{"text":"Walked to uni","distance_km":200.0}""", server.takeRequest().body.readUtf8())
+    }
 }

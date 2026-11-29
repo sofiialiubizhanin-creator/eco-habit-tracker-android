@@ -31,8 +31,11 @@ class AnalyzeViewModelTest {
         val requests = mutableListOf<String>()
         var gate: CompletableDeferred<Unit>? = null // lets a test keep a request "in progress"
 
-        override suspend fun analyze(text: String): AnalysisOutcome {
+        val distances = mutableListOf<String>()
+
+        override suspend fun analyze(text: String, distance: String): AnalysisOutcome {
             requests += text
+            distances += distance
             gate?.await()
             return outcomes.removeFirst()
         }

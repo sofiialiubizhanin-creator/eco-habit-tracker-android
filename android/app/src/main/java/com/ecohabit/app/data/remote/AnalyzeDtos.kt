@@ -8,6 +8,8 @@ import kotlinx.serialization.Serializable
 @Serializable
 data class AnalyzeRequestDto(
     val text: String,
+    // Optional. Default values are not encoded (encodeDefaults = false), so null means "field omitted".
+    @SerialName("distance_km") val distanceKm: Double? = null,
 )
 
 @Serializable

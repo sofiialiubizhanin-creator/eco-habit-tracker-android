@@ -8,6 +8,9 @@ sealed interface AnalysisError {
     /** Text is longer than [InputRules.MAX_LENGTH]. No request is sent. */
     data object TooLong : AnalysisError
 
+    /** Distance is not a number, ≤ 0 or > [InputRules.MAX_DISTANCE_KM]. No request is sent. */
+    data object InvalidDistance : AnalysisError
+
     /** Backend unreachable: wrong address, server off, other Wi-Fi network. */
     data object NoConnection : AnalysisError
 

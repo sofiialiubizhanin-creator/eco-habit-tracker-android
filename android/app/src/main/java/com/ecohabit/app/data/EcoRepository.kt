@@ -18,18 +18,26 @@ import java.net.SocketTimeoutException
 import kotlin.coroutines.cancellation.CancellationException
 
 interface EcoRepository {
-    /** Validates the text, calls the backend and never throws: every problem becomes [AnalysisOutcome.Failure]. */
-    suspend fun analyze(text: String): AnalysisOutcome
+    /**
+     * Validates the input, calls the backend and never throws: every problem becomes [AnalysisOutcome.Failure].
+     * [distance] is the raw text of the optional distance field (blank = no distance).
+     */
+    suspend fun analyze(text: String, distance: String = ""): AnalysisOutcome
 }
 
 class NetworkEcoRepository(private val api: EcoApi) : EcoRepository {
 
-    override suspend fun analyze(text: String): AnalysisOutcome {
+    override suspend fun analyze(text: String, distance: String): AnalysisOutcome {
         val trimmed = text.trim()
         validate(trimmed)?.let { return AnalysisOutcome.Failure(it) }
+        val distanceKm = when (val parsed = parseDistanceKm(distance)) {
+            DistanceInput.Invalid -> return AnalysisOutcome.Failure(AnalysisError.InvalidDistance)
+            DistanceInput.None -> null
+            is DistanceInput.Km -> parsed.value
+        }
 
         return try {
-            val dto = api.analyze(AnalyzeRequestDto(trimmed))
+            val dto = api.analyze(AnalyzeRequestDto(trimmed, distanceKm))
             dto.toDomain()
                 ?.let { AnalysisOutcome.Success(it) }
                 ?: AnalysisOutcome.Failure(AnalysisError.InvalidResponse)
@@ -44,6 +52,25 @@ class NetworkEcoRepository(private val api: EcoApi) : EcoRepository {
         text.length < InputRules.MIN_LENGTH -> AnalysisError.EmptyInput
         text.length > InputRules.MAX_LENGTH -> AnalysisError.TooLong
         else -> null
+    }
+}
+
+/** Result of parsing the optional distance field. */
+internal sealed interface DistanceInput {
+    data object None : DistanceInput
+    data object Invalid : DistanceInput
+    data class Km(val value: Double) : DistanceInput
+}
+
+/** Blank -> None; "2.5" or "2,5" -> Km(2.5) if 0 < value <= MAX_DISTANCE_KM; anything else -> Invalid. */
+internal fun parseDistanceKm(raw: String): DistanceInput {
+    val cleaned = raw.trim()
+    if (cleaned.isEmpty()) return DistanceInput.None
+    val value = cleaned.replace(',', '.').toDoubleOrNull() ?: return DistanceInput.Invalid
+    return if (value.isFinite() && value > 0 && value <= InputRules.MAX_DISTANCE_KM) {
+        DistanceInput.Km(value)
+    } else {
+        DistanceInput.Invalid
     }
 }
 

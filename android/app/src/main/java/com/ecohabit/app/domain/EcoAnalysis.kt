@@ -27,4 +27,7 @@ enum class EcoCategory(val apiValue: String) {
 object InputRules {
     const val MIN_LENGTH = 3
     const val MAX_LENGTH = 500
+
+    /** Max distance in km, the same as the backend's DISTANCE_MAX_KM (tied to its 100 kg CO₂ cap). */
+    const val MAX_DISTANCE_KM = 200
 }
