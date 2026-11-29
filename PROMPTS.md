@@ -747,3 +747,57 @@ apply all and push
 ```
 
 **Result:** `docs/api-spec.md`: added `HTTP_ERROR` to the server error table, and connect timeouts to `NoConnection` (with `Timeout` clarified as a read timeout). `android/gradlew` marked as executable. All pushed together with `docs/requirements-checklist.md`. Phase 2 complete.
+
+---
+
+# Phase 3: Knowledge Base
+
+## Prompt 52: Phase 3 definition
+
+```
+I pulled, everything looks fine.
+Now, let's move on the the next phase. You see, I'm a little confused, because to me, it looks like in the process we kind of already did exactly what needed. You may notice it too when you analyze it:
+## Phase 3:
+Goal: create knowledge base.
+
+Expected result:
+- The Knowledge Base describes the actual state of the mobile, backend, and AI components.
+- The coding agent accurately explains the system's purpose and data flow.
+- The student demonstrates the difference between a query without context and a query utilizing the Knowledge Base.
+- A new feature is implemented following a structured plan, involving incremental changes and verification via `git diff`.
+- The scenario from Lab 2 remains functional.
+- The documentation is updated to reflect the actual implementation.
+
+The student analyzes the current repository and creates a `docs` directory. The documents must describe the actual implementation following Laboratory Assignment 2, rather than just the initial concept.
+
+Implementation is carried out in short iterations. After each step, the student verifies the actual changes rather than relying solely on the coding agent's explanations.
+1. The AI reads the Knowledge Base and relevant project files.
+2. The AI formulates a plan, definition of done (criteria for completion), and a list of files.
+3. The student reviews the plan and removes any unnecessary changes.
+4. The AI implements one complete step.
+5. The student reviews the `git diff` and checks for new dependencies.
+6. The project is compiled, and tests as well as a manual scenario are executed.
+7. The verified step is saved as a separate commit.
+8. Upon completion, the Knowledge Base and README are updated.
+
+Mandatory results:
+- A document directory containing a comprehensive knowledge base.
+- An `ai-instructions.md` file defining the rules for the coding agent.
+- Two plans for a single task: one without context and one utilizing the knowledge base.
+- A comparison table for the plans, accompanied by a brief conclusion.
+- A newly implemented feature that affects at least two components.
+- At least five saved prompts, including explanations of the outcomes.
+- A Git history consisting of small, meaningful commits.
+- Tests or verification scenarios covering both the new and existing functionality.
+- An updated `README` file containing commands for execution and verification.
+```
+
+**Clarifying questions from the agent and the user's answers:**
+
+| Question | Answer |
+|---|---|
+| New feature (at least 2 components) | Optional distance field: app → backend → Gemini, for more accurate CO₂ estimates (fixes the main weakness found in the AI evaluation) |
+| How to compare plans | Two fresh helper agents: A gets only the task text, B reads the knowledge base first |
+| Location of `ai-instructions.md` | Repo root, plus a one-line `CLAUDE.md` pointer |
+
+**Result:** The agent explained what already exists (the docs, the prompts log, small commits) and what is new in Phase 3, and proposed a 10-step plan (knowledge base, agent rules, plan comparison, the feature in small commits, verification, documentation).
