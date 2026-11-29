@@ -242,3 +242,13 @@ Also, before proceeding show me list of steps.
 ```
 
 **Result:** The template app runs on the user's phone. The agent proposed a 12-step Phase 2 plan, grouped by stage, for approval.
+
+---
+
+## Prompt 11: Phase 2, Step 1 (API specification)
+
+```
+yes, start with step 1
+```
+
+**Result:** Added `docs/api-spec.md` (scenario, endpoints, request/response models, common error format, server and mobile error tables, timeouts, correct and incorrect examples, environment variables) and linked it from the README.

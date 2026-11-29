@@ -1,0 +1,188 @@
+# API Specification: EcoHabit MVP
+
+Version: `v1` · Base URL (local): `http://<PC LAN IP>:8000` · Format: JSON, UTF-8
+
+## 1. Scenario
+
+**"Analyze an eco action"**: one user action leads to one useful result.
+
+| # | Where | What happens |
+|---|---|---|
+| 1 | Mobile | The user types a description, e.g. *"Cycled 5 km to university instead of taking the bus"*, and taps **Analyze**. |
+| 2 | Mobile | The app checks the input (not empty, not too long), shows **Loading** and sends `POST /api/v1/analyze`. |
+| 3 | Backend | FastAPI validates the body with Pydantic. Invalid input → `422` error. |
+| 4 | Backend → AI | The backend asks Gemini to classify the action and estimate the CO₂ saved. |
+| 5 | Backend | The backend checks Gemini's answer (known category, number in a valid range) and builds the response. |
+| 6 | Mobile | The app turns the JSON into its own model and shows **Success**: category, CO₂ saved, tip. |
+| 7 | Mobile | On any failure it shows **Error** with a clear message and a **Retry** button. |
+
+**AI function (one, clearly defined):** classify a free-text eco action into a fixed category and
+estimate the CO₂ it saved.
+
+## 2. Endpoints
+
+| Method | Path | Purpose |
+|---|---|---|
+| `GET` | `/health` | Checks that the service is running. |
+| `POST` | `/api/v1/analyze` | Main scenario: analyze an eco action. |
+| `GET` | `/docs` | Swagger UI (built into FastAPI) for manual testing. |
+
+### 2.1 `GET /health`
+
+Response `200 OK`:
+
+```json
+{
+  "status": "ok",
+  "version": "0.1.0",
+  "ai_configured": true
+}
+```
+
+| Field | Type | Description |
+|---|---|---|
+| `status` | string | Always `"ok"` when the service is running. |
+| `version` | string | Backend version. |
+| `ai_configured` | boolean | `false` if the AI key is missing. The service still runs, but `/analyze` returns `503`. |
+
+### 2.2 `POST /api/v1/analyze`
+
+#### Request: `AnalyzeRequest`
+
+Header: `Content-Type: application/json`
+
+| Field | Type | Required | Rules |
+|---|---|---|---|
+| `text` | string | **yes** | Leading and trailing spaces are trimmed; the result must be 3–500 characters. |
+
+No other fields are accepted (unknown fields → `422`). The request contains no personal data,
+only the description of the action.
+
+#### Successful response `200 OK`: `AnalyzeResponse`
+
+| Field | Type | Always present | Description |
+|---|---|---|---|
+| `category` | string (enum) | yes | One of: `transport`, `waste`, `water`, `energy`, `food`, `other`. |
+| `is_eco_action` | boolean | yes | `false` if the text doesn't describe an eco-friendly action (e.g. "I watched a movie"). |
+| `co2_saved_kg` | number | yes | Estimated CO₂ saved, in kg, from `0.0` to `100.0`, rounded to 2 decimals. `0.0` if `is_eco_action` is `false`. |
+| `tip` | string | yes | One short, practical tip (≤ 200 characters), in the language of the input. |
+| `processing_time_ms` | integer | yes | Server processing time in milliseconds, used for the AI evaluation report. |
+
+## 3. Errors
+
+### 3.1 Common error format (server)
+
+Every error response, whatever the status code, has the same JSON structure:
+
+```json
+{
+  "error": {
+    "code": "VALIDATION_ERROR",
+    "message": "Text must be between 3 and 500 characters.",
+    "details": [
+      { "field": "text", "issue": "too_short" }
+    ]
+  }
+}
+```
+
+| Field | Type | Description |
+|---|---|---|
+| `error.code` | string | Stable, machine-readable code (see the table below). |
+| `error.message` | string | Human-readable message that can be shown to the user. |
+| `error.details` | array \| null | Optional per-field problems (only for validation errors). |
+
+The backend **never** returns stack traces, the API key, or raw AI or library error text.
+Those go only to the server log.
+
+### 3.2 Server-side errors
+
+| HTTP | `error.code` | When |
+|---|---|---|
+| 400 | `INVALID_JSON` | The body is not valid JSON. |
+| 422 | `VALIDATION_ERROR` | `text` is missing, not a string, too short or too long after trimming, or there are unknown fields. |
+| 404 | `NOT_FOUND` | Unknown path. |
+| 405 | `METHOD_NOT_ALLOWED` | Wrong HTTP method (e.g. `GET /api/v1/analyze`). |
+| 502 | `AI_BAD_RESPONSE` | The AI answered, but its answer couldn't be parsed or failed the checks. |
+| 502 | `AI_ERROR` | The AI service returned an error (e.g. invalid key, service failure). |
+| 503 | `AI_NOT_CONFIGURED` | `GEMINI_API_KEY` is not set. |
+| 503 | `AI_RATE_LIMITED` | The free-tier quota of the AI service is used up; try again later. |
+| 504 | `AI_TIMEOUT` | The AI didn't answer within `AI_TIMEOUT_SECONDS`. |
+| 500 | `INTERNAL_ERROR` | Any other unexpected error. Generic message only. |
+
+### 3.3 Mobile-side errors
+
+| App error | Cause | Message shown to the user | Retry |
+|---|---|---|---|
+| `EmptyInput` | Text is empty or shorter than 3 characters (checked **before** sending, no request is made). | "Please describe your eco action (at least 3 characters)." | – (edit text) |
+| `TooLong` | Text is longer than 500 characters (checked before sending). | "Description is too long (max 500 characters)." | – (edit text) |
+| `NoConnection` | Backend unreachable: wrong IP, server off, phone not on the same Wi-Fi. | "Can't reach the server. Check that it is running and you are on the same Wi-Fi." | yes |
+| `Timeout` | No response within the client timeout (30 s). | "The server took too long to respond." | yes |
+| `Server` | The backend returned a 4xx/5xx with the common error format. | `error.message` from the response. | yes |
+| `InvalidResponse` | The response isn't valid JSON, isn't in the expected structure, or the category is unknown. | "Received an unexpected response from the server." | yes |
+| `Unknown` | Anything else. | "Something went wrong. Please try again." | yes |
+
+The app never crashes on these errors. It always leaves the **Loading** state and shows **Error**.
+
+### 3.4 Timeouts
+
+| Where | Value | Configured by |
+|---|---|---|
+| Backend → Gemini | 20 s | env `AI_TIMEOUT_SECONDS` |
+| Mobile → Backend (read) | 30 s | constant in the app; longer than the backend timeout, so the backend's `504` arrives first |
+
+## 4. Examples
+
+### 4.1 Correct request
+
+```bash
+curl -X POST http://192.168.0.105:8000/api/v1/analyze \
+  -H "Content-Type: application/json" \
+  -d '{"text": "Cycled 5 km to university instead of taking the bus"}'
+```
+
+Response `200 OK`:
+
+```json
+{
+  "category": "transport",
+  "is_eco_action": true,
+  "co2_saved_kg": 0.5,
+  "tip": "Try cycling at least three times a week to make it a habit.",
+  "processing_time_ms": 1240
+}
+```
+
+### 4.2 Incorrect request: empty text
+
+```bash
+curl -X POST http://192.168.0.105:8000/api/v1/analyze \
+  -H "Content-Type: application/json" \
+  -d '{"text": "   "}'
+```
+
+Response `422 Unprocessable Entity`:
+
+```json
+{
+  "error": {
+    "code": "VALIDATION_ERROR",
+    "message": "Text must be between 3 and 500 characters.",
+    "details": [
+      { "field": "text", "issue": "too_short" }
+    ]
+  }
+}
+```
+
+*(The IP `192.168.0.105` is only an example. The real address will be in `docs/integration.md`.)*
+
+## 5. Configuration (environment variables, backend)
+
+| Variable | Required | Default | Description |
+|---|---|---|---|
+| `GEMINI_API_KEY` | yes (for real AI) | – | Free key from Google AI Studio. Never committed. |
+| `GEMINI_MODEL` | no | `gemini-2.5-flash` | Gemini model name. |
+| `AI_TIMEOUT_SECONDS` | no | `20` | Timeout for one AI call. |
+| `AI_MODE` | no | `gemini` | `gemini` = real AI, `fake` = fixed test answer (no key needed). |
+| `HOST` / `PORT` | no | `0.0.0.0` / `8000` | Address the server listens on. |
