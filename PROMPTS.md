@@ -207,3 +207,38 @@ make all 3 changes
 ```
 
 **Result:** Renamed `MyApplication/` → `android/`, changed the app name to EcoHabit, the package/applicationId to `com.ecohabit.app` and the theme to `EcoHabitTheme`, and updated the docs to Android 7.0+ (API 24+).
+
+---
+
+## Prompt 10: Start Phase 2, show the list of steps
+
+```
+it downloaded and runs successfully, i see hello android. Now let's proceed to phase 2. it's a long one, you're free to parse it into smaller task groups. Don't make steps too large (unless it's necessary for safe update), so I can review them easily. Before proceeding, consider the stages i provided you, you can follow them:
+1. Pick scenario
+- student pick one function from architecture. Scenario must start with one action of the user in mobile intercase and end with showing useful result (e. g. user input a description, app sends it to backend, AI defines category (text, image, sensor etc.) and mobile screen shows according result, answer, category etc.).
+
+2. Specify functional
+- define input data, types and mandatory fields
+- define the structure of successful response
+- define errors, whicj can occur on mobile and server sides
+- prepare one example of correct/incorrect request
+
+3. Backend implementation
+- reate structure of backend project and endpoint /health
+- implement main endpoint and Pydantic modles
+- check endpoint via swagger ui or API client
+- ensure that backend returns stable JSON format
+
+4. Mobile part implementation
+- create the screen of main scenario
+- add models of request/response
+- connect HTTP client and backend address
+- shows states: downloading, success or error
+- check emulator work on physical device (i only have physical device)
+
+5. Full integration
+- after separate check of mobile and backend, student start full scenario. For local backend must be configures network address for emulator/physical device. In report must be defined the used address and method of starting both components.
+Also, before proceeding show me list of steps.
+```
+
+**Result:** The template app runs on the user's phone. The agent proposed a 12-step Phase 2 plan, grouped by stage, for approval.
