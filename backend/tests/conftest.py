@@ -18,3 +18,9 @@ def make_client():
 
     yield _make
     app.dependency_overrides.clear()
+
+
+@pytest.fixture
+def make_client_fixture(make_client):
+    """Same as make_client, for test files that use that name for something else."""
+    return make_client

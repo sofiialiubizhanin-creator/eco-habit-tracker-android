@@ -8,6 +8,7 @@ from pydantic import BaseModel
 from app import __version__
 from app.ai.base import AIClient, AINotConfiguredError
 from app.ai.fake import FakeAIClient
+from app.ai.gemini import GeminiClient
 from app.config import Settings, get_settings
 from app.errors import register_error_handlers
 from app.models import AnalyzeRequest, AnalyzeResponse, ErrorResponse
@@ -30,16 +31,22 @@ class HealthResponse(BaseModel):
 
 
 class _NotConfiguredAIClient:
-    """Used when the real AI cannot be called. Gemini is added in step 4."""
+    """Used in gemini mode when GEMINI_API_KEY is missing: every call gives 503 AI_NOT_CONFIGURED."""
 
     def analyze(self, text: str):
-        raise AINotConfiguredError("Gemini client is not available")
+        raise AINotConfiguredError("GEMINI_API_KEY is not set")
 
 
 def get_ai_client(settings: Settings = Depends(get_settings)) -> AIClient:
     if settings.ai_mode == "fake":
         return FakeAIClient()
-    return _NotConfiguredAIClient()
+    if not settings.ai_configured:
+        return _NotConfiguredAIClient()
+    return GeminiClient(
+        api_key=settings.gemini_api_key.get_secret_value(),
+        model=settings.gemini_model,
+        timeout_seconds=settings.ai_timeout_seconds,
+    )
 
 
 def get_analysis_service(ai_client: AIClient = Depends(get_ai_client)) -> AnalysisService:

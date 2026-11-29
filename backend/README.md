@@ -17,6 +17,7 @@ backend/
     ai/
       base.py        AI interface and AI errors
       fake.py        fake AI for testing (AI_MODE=fake)
+      gemini.py      real AI: Google Gemini REST API (AI_MODE=gemini)
   tests/             automated tests (pytest)
   .env.example       settings template (copy it to .env)
   requirements.txt   packages needed to run
@@ -85,7 +86,31 @@ python -m pytest
 | `{"text": "Cycled", "name": "Anna"}` | `422`, issue `unknown_field` |
 | `{"text": "broken` *(invalid JSON)* | `400`, `INVALID_JSON` |
 
-With `AI_MODE=gemini` and no key, the endpoint returns `503 AI_NOT_CONFIGURED` (Gemini is added in step 4).
+With `AI_MODE=gemini` and no key, the endpoint returns `503 AI_NOT_CONFIGURED`.
+
+## Use the real AI (Gemini, free tier)
+
+1. Go to https://aistudio.google.com/apikey, sign in with a Google account and click
+   **Create API key**. The free tier needs no payment card.
+2. Open `.env` (`notepad .env`) and set:
+   ```
+   AI_MODE=gemini
+   GEMINI_API_KEY=<your key>
+   ```
+   Do not put the key anywhere else: not in code, not in the README, not in a commit.
+3. Restart the server (Ctrl+C, `python -m app`).
+4. http://localhost:8000/health must show `"ai_configured": true`.
+5. Try `POST /api/v1/analyze` in Swagger. The answer comes from Gemini, so the tip has no `[test mode]` prefix.
+
+If you get an error, look at the **server window**: the log line `AI error ...` shows the
+real reason (the user only gets a safe message). Typical cases:
+
+| Response | Log shows | Fix |
+|---|---|---|
+| `502 AI_ERROR` | `HTTP 400 ... API key not valid` | Copy the key again into `.env`. |
+| `502 AI_ERROR` | `HTTP 404 ... model ... not found` | Set `GEMINI_MODEL` to a model listed in AI Studio. |
+| `503 AI_RATE_LIMITED` | `429` | Free quota used up: wait a minute (or until tomorrow). |
+| `504 AI_TIMEOUT` | `timeout` | Slow network: try again or raise `AI_TIMEOUT_SECONDS`. |
 
 ## Settings
 

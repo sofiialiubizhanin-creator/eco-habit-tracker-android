@@ -342,3 +342,23 @@ push and wait
 ```
 
 **Result:** The fake AI fix was pushed. The agent waits for the user.
+
+---
+
+## Prompt 21: Phase 2, Step 4 (real Gemini AI)
+
+```
+works now, start step 4
+```
+
+**Result:** Added `backend/app/ai/gemini.py`: calls the Gemini REST API with httpx (key in a header, JSON response schema, system prompt with category rules), maps timeout/429/HTTP/parse errors to controlled AI errors. `AI_MODE=gemini` with a key now uses Gemini. Added 16 tests with a mocked Gemini API (52 in total) and Gemini setup instructions in `backend/README.md`.
+
+---
+
+## Prompt 22: Push step 4
+
+```
+push and wait
+```
+
+**Result:** Step 4 pushed. The agent waits for the user's live Gemini test.
