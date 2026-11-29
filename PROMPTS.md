@@ -187,3 +187,13 @@ i use windows; i pick option B; i downloaded desktop github and set up my projec
 ```
 
 **Result:** The agent explained that `.gradle`, `.idea` and `build` folders are generated per machine and should not be in git.
+
+---
+
+## Prompt 8: Review of the pushed Android Studio project
+
+```
+i pushed my project, check it
+```
+
+**Result:** The agent reviewed the project: a clean Kotlin + Compose template (AGP 9.4, compileSdk 37, minSdk 24) with no generated or local files committed. Proposed fixes: folder name, package/app name, minSdk mismatch with the docs.
