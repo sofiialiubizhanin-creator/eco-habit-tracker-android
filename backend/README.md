@@ -20,6 +20,7 @@ backend/
       gemini.py      real AI: Google Gemini REST API (AI_MODE=gemini)
   tests/             automated tests (pytest)
   .env.example       settings template (copy it to .env)
+  list_models.py     prints the Gemini models your key can use
   requirements.txt   packages needed to run
   requirements-dev.txt  + packages for tests
 ```
@@ -108,8 +109,9 @@ real reason (the user only gets a safe message). Typical cases:
 | Response | Log shows | Fix |
 |---|---|---|
 | `502 AI_ERROR` | `HTTP 400 ... API key not valid` | Copy the key again into `.env`. |
-| `502 AI_ERROR` | `HTTP 404 ... model ... not found` | Set `GEMINI_MODEL` to a model listed in AI Studio. |
+| `502 AI_ERROR` | `HTTP 404 ... model ... not found` | Run `python list_models.py` and set `GEMINI_MODEL` to one of the listed models. |
 | `503 AI_RATE_LIMITED` | `429` | Free quota used up: wait a minute (or until tomorrow). |
+| `503 AI_BUSY` | `503 ... high demand` | Google's model is overloaded (the backend already retried once). Try later or pick a lighter model (e.g. a "Flash-Lite" one) in `GEMINI_MODEL`. |
 | `504 AI_TIMEOUT` | `timeout` | Slow network: try again or raise `AI_TIMEOUT_SECONDS`. |
 
 ## Settings

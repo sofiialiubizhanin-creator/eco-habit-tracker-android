@@ -7,6 +7,7 @@ import pytest
 
 from app.ai.base import (
     AIBadResponseError,
+    AIBusyError,
     AINotConfiguredError,
     AIRateLimitedError,
     AIServiceError,
@@ -22,8 +23,9 @@ def gemini_answer(answer: dict | str) -> dict:
     return {"candidates": [{"content": {"parts": [{"text": text}]}}]}
 
 
-def make_client(handler) -> GeminiClient:  # Gemini client with a mocked API
-    return GeminiClient(KEY, "gemini-test", 5, transport=httpx.MockTransport(handler))
+def make_client(handler, **kwargs) -> GeminiClient:  # Gemini client with a mocked API
+    kwargs.setdefault("sleep", lambda seconds: None)  # no real waiting in tests
+    return GeminiClient(KEY, "gemini-test", 5, transport=httpx.MockTransport(handler), **kwargs)
 
 
 GOOD = {"category": "transport", "is_eco_action": True, "co2_saved_kg": 0.8, "tip": "Keep cycling!"}
@@ -95,6 +97,65 @@ def test_bad_answers(body):
         client.analyze("Cycled to work")
 
 
+# --- Gemini overloaded (503): one retry ------------------------------------------------
+
+BUSY = {"error": {"code": 503, "message": "This model is currently experiencing high demand."}}
+
+
+def test_busy_then_success_retries_once():
+    calls = []
+    sleeps = []
+
+    def handler(request):
+        calls.append(1)
+        if len(calls) == 1:
+            return httpx.Response(503, json=BUSY)
+        return httpx.Response(200, json=gemini_answer(GOOD))
+
+    result = make_client(handler, sleep=sleeps.append).analyze("Cycled to work")
+    assert result.category == "transport"
+    assert len(calls) == 2
+    assert sleeps == [1.0]
+
+
+def test_busy_twice_gives_busy_error():
+    calls = []
+
+    def handler(request):
+        calls.append(1)
+        return httpx.Response(503, json=BUSY)
+
+    with pytest.raises(AIBusyError):
+        make_client(handler).analyze("Cycled to work")
+    assert len(calls) == 2  # exactly one retry, not more
+
+
+def test_no_retry_when_time_budget_is_used_up():
+    calls = []
+    now = [0.0]
+
+    def handler(request):
+        calls.append(1)
+        now[0] += 4.0  # the 503 came after 4 s of the 5 s budget
+        return httpx.Response(503, json=BUSY)
+
+    with pytest.raises(AIBusyError):
+        make_client(handler, clock=lambda: now[0]).analyze("Cycled to work")
+    assert len(calls) == 1
+
+
+def test_no_retry_on_other_errors():
+    calls = []
+
+    def handler(request):
+        calls.append(1)
+        return httpx.Response(500, json={})
+
+    with pytest.raises(AIServiceError):
+        make_client(handler).analyze("Cycled to work")
+    assert len(calls) == 1
+
+
 # --- whole endpoint with the Gemini client --------------------------------------------
 
 def test_endpoint_with_gemini(make_client_fixture):
@@ -133,3 +194,11 @@ def test_endpoint_uses_gemini_when_key_set(make_client_fixture, monkeypatch):
     )
     assert response.status_code == 200
     assert created == {"api_key": "k123", "model": "m1", "timeout": 20}
+
+
+def test_endpoint_gemini_busy_is_503(make_client_fixture):
+    gemini = make_client(lambda request: httpx.Response(503, json=BUSY))
+    response = make_client_fixture(ai_client=gemini).post("/api/v1/analyze", json={"text": "Cycled to work"})
+    assert response.status_code == 503
+    assert response.json()["error"]["code"] == "AI_BUSY"
+    assert "high demand" not in response.text

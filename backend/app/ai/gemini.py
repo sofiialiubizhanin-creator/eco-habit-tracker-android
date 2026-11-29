@@ -6,11 +6,14 @@ The API key is sent in a header (not in the URL), so it never shows up in logs.
 
 import json
 import logging
+import time
+from collections.abc import Callable
 
 import httpx
 
 from app.ai.base import (
     AIBadResponseError,
+    AIBusyError,
     AINotConfiguredError,
     AIRateLimitedError,
     AIResult,
@@ -19,6 +22,11 @@ from app.ai.base import (
 )
 
 logger = logging.getLogger("ecohabit")
+
+# One automatic retry when Gemini is overloaded (HTTP 503), after this pause.
+RETRY_DELAY_SECONDS = 1.0
+# A retry is only made if at least this much of the time budget is left.
+MIN_RETRY_BUDGET_SECONDS = 3.0
 
 API_URL = "https://generativelanguage.googleapis.com/v1beta/models/{model}:generateContent"
 
@@ -62,6 +70,8 @@ class GeminiClient:
         model: str,
         timeout_seconds: float,
         transport: httpx.BaseTransport | None = None,  # replaced in tests
+        sleep: Callable[[float], None] = time.sleep,  # replaced in tests
+        clock: Callable[[], float] = time.monotonic,  # replaced in tests
     ) -> None:
         if not api_key or not api_key.strip():
             raise AINotConfiguredError("GEMINI_API_KEY is empty")
@@ -69,6 +79,8 @@ class GeminiClient:
         self._model = model
         self._timeout = timeout_seconds
         self._transport = transport
+        self._sleep = sleep
+        self._clock = clock
 
     def analyze(self, text: str) -> AIResult:
         payload = {
@@ -80,24 +92,36 @@ class GeminiClient:
                 "responseSchema": RESPONSE_SCHEMA,
             },
         }
-        response = self._post(payload)
+        # AI_TIMEOUT_SECONDS is the budget for the whole call, including a retry.
+        deadline = self._clock() + self._timeout
+        try:
+            response = self._post(payload, self._timeout)
+        except AIBusyError:
+            remaining = deadline - self._clock() - RETRY_DELAY_SECONDS
+            if remaining < MIN_RETRY_BUDGET_SECONDS:
+                raise
+            logger.info("Gemini is busy (503), retrying once in %.0f s", RETRY_DELAY_SECONDS)
+            self._sleep(RETRY_DELAY_SECONDS)
+            response = self._post(payload, remaining)
         return self._parse(response)
 
-    def _post(self, payload: dict) -> httpx.Response:
+    def _post(self, payload: dict, timeout: float) -> httpx.Response:
         try:
-            with httpx.Client(timeout=self._timeout, transport=self._transport) as client:
+            with httpx.Client(timeout=timeout, transport=self._transport) as client:
                 response = client.post(
                     API_URL.format(model=self._model),
                     json=payload,
                     headers={"x-goog-api-key": self._api_key},
                 )
         except httpx.TimeoutException as exc:
-            raise AITimeoutError(f"Gemini timeout after {self._timeout}s") from exc
+            raise AITimeoutError(f"Gemini timeout after {timeout:.1f}s") from exc
         except httpx.HTTPError as exc:
             raise AIServiceError(f"Gemini connection error: {type(exc).__name__}") from exc
 
         if response.status_code == 429:
             raise AIRateLimitedError("Gemini returned 429 (quota exceeded)")
+        if response.status_code == 503:
+            raise AIBusyError(f"Gemini returned 503: {response.text[:200]}")
         if response.status_code != 200:
             # Short part of the body helps debugging (e.g. "API key not valid"); it goes to the log only.
             raise AIServiceError(f"Gemini returned HTTP {response.status_code}: {response.text[:300]}")

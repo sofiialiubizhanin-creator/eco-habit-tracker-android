@@ -13,7 +13,7 @@ class Settings(BaseSettings):
     ai_mode: Literal["gemini", "fake"] = "gemini"
     # SecretStr hides the value in logs and error messages.
     gemini_api_key: SecretStr | None = None
-    gemini_model: str = "gemini-2.5-flash"
+    gemini_model: str = "gemini-3.8-flash"
     ai_timeout_seconds: float = Field(default=20, gt=0, le=120)
 
     host: str = "0.0.0.0"

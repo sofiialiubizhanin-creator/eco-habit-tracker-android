@@ -40,3 +40,7 @@ class AITimeoutError(AIClientError):
 
 class AIRateLimitedError(AIClientError):
     pass
+
+
+class AIBusyError(AIClientError):
+    """The AI provider is temporarily overloaded (e.g. Gemini 503 "high demand")."""

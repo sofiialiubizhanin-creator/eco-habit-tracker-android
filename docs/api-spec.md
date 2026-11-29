@@ -107,6 +107,7 @@ Those go only to the server log.
 | 502 | `AI_ERROR` | The AI service returned an error (e.g. invalid key, service failure). |
 | 503 | `AI_NOT_CONFIGURED` | `GEMINI_API_KEY` is not set. |
 | 503 | `AI_RATE_LIMITED` | The free-tier quota of the AI service is used up; try again later. |
+| 503 | `AI_BUSY` | The AI provider is temporarily overloaded (Gemini 503 "high demand"), even after one automatic retry. |
 | 504 | `AI_TIMEOUT` | The AI didn't answer within `AI_TIMEOUT_SECONDS`. |
 | 500 | `INTERNAL_ERROR` | Any other unexpected error. Generic message only. |
 
@@ -128,7 +129,7 @@ The app never crashes on these errors. It always leaves the **Loading** state an
 
 | Where | Value | Configured by |
 |---|---|---|
-| Backend → Gemini | 20 s | env `AI_TIMEOUT_SECONDS` |
+| Backend → Gemini | 20 s in total, including one automatic retry (after 1 s) if Gemini answers 503 | env `AI_TIMEOUT_SECONDS` |
 | Mobile → Backend (read) | 30 s | constant in the app; longer than the backend timeout, so the backend's `504` arrives first |
 
 ## 4. Examples
@@ -182,7 +183,7 @@ Response `422 Unprocessable Entity`:
 | Variable | Required | Default | Description |
 |---|---|---|---|
 | `GEMINI_API_KEY` | yes (for real AI) | – | Free key from Google AI Studio. Never committed. |
-| `GEMINI_MODEL` | no | `gemini-2.5-flash` | Gemini model name. |
+| `GEMINI_MODEL` | no | `gemini-3.8-flash` | Gemini model name. |
 | `AI_TIMEOUT_SECONDS` | no | `20` | Timeout for one AI call. |
 | `AI_MODE` | no | `gemini` | `gemini` = real AI, `fake` = fixed test answer (no key needed). |
 | `HOST` / `PORT` | no | `0.0.0.0` / `8000` | Address the server listens on. |

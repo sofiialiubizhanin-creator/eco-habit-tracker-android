@@ -389,3 +389,102 @@ Response headers
 ```
 
 **Result:** The error handling works as designed: a controlled 502 with no internal details. To find the real cause, the agent asked for the `AI error` line from the server log and listed the likely causes.
+
+---
+
+## Prompt 24: Server log for the 502 error
+
+```
+2026-11-29 17:57:02,904 INFO httpx: HTTP Request: POST https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash:generateContent "HTTP/1.1 404 Not Found"
+2026-11-29 17:57:02,905 WARNING ecohabit: AI error AI_ERROR: Gemini returned HTTP 404: {
+  "error": {
+    "code": 404,
+    "message": "This model models/gemini-2.5-flash is no longer available to new users. Please update your code to use models/gemini-3.8-flash for the latest features and improvements. We recommend you to use the Interactions API (https://aistudio.google.com/docs/get-
+←[32mINFO←[0m:     127.0.0.1:57336 - "←[1mPOST /api/v1/analyze HTTP/1.1←[0m" ←[91m502 Bad Gateway←[0m
+```
+
+**Result:** Cause: the default model `gemini-2.5-flash` is no longer available to new API keys. Fix: the user sets `GEMINI_MODEL=gemini-3.8-flash` in `.env`; the agent changed the default model in `config.py`, `.env.example` and `docs/api-spec.md`.
+
+---
+
+## Prompt 25: gemini-3.8-flash gives timeouts and 503 "high demand"
+
+```
+i changed gemini vodel to 3.8 in .env, restarted server and reloaded swagger page. when i executed it, it was loading for a long time, then i got this in swagger response:
+
+Code	Details
+504	
+Error: Gateway Timeout
+
+Response body
+Download
+{
+  "error": {
+    "code": "AI_TIMEOUT",
+    "message": "AI service did not respond in time. Please try again.",
+    "details": null
+  }
+}
+Response headers
+ content-length: 112 
+ content-type: application/json 
+ date: Sun,29 Nov 2026 16:04:08 GMT 
+ server: uvicorn 
+
+ and in cmd i got:
+(.venv) PS C:\Users\<user>\Documents\GitHub\eco-habit-tracker-android\backend> python -m app
+INFO:     Started server process [21360]
+INFO:     Waiting for application startup.
+INFO:     Application startup complete.
+INFO:     Uvicorn running on http://0.0.0.0:8000 (Press CTRL+C to quit)
+INFO:     127.0.0.1:57364 - "GET /docs HTTP/1.1" 200 OK
+INFO:     127.0.0.1:57364 - "GET /openapi.json HTTP/1.1" 200 OK
+2026-11-29 18:00:49,662 WARNING ecohabit: AI error AI_TIMEOUT: Gemini timeout after 20.0s
+INFO:     127.0.0.1:57365 - "POST /api/v1/analyze HTTP/1.1" 504 Gateway Timeout
+2026-11-29 18:03:35,606 INFO httpx: HTTP Request: POST https://generativelanguage.googleapis.com/v1beta/models/gemini-3.8-flash:generateContent "HTTP/1.1 503 Service Unavailable"
+2026-11-29 18:03:35,608 WARNING ecohabit: AI error AI_ERROR: Gemini returned HTTP 503: {
+  "error": {
+    "code": 503,
+    "message": "This model is currently experiencing high demand. Spikes in demand are usually temporary. Please try again later.",
+    "status": "UNAVAILABLE"
+  }
+}
+
+INFO:     127.0.0.1:57389 - "POST /api/v1/analyze HTTP/1.1" 502 Bad Gateway
+2026-11-29 18:04:28,898 WARNING ecohabit: AI error AI_TIMEOUT: Gemini timeout after 20.0s
+INFO:     127.0.0.1:57394 - "POST /api/v1/analyze HTTP/1.1" 504 Gateway Timeout
+```
+
+*(Terminal colour codes removed and the Windows user name replaced with `<user>` for readability.)*
+
+**Result:** Diagnosis: the model name is correct (no 404), but Google's free tier for this model is overloaded (503 "high demand"), and the other requests ran over the 20 s timeout. The agent proposed a different model plus small backend improvements, and asked the user to choose.
+
+**Decisions (agent's questions):**
+
+| Question | Answer |
+|---|---|
+| How to proceed with the overloaded model | Try a lighter model first (a "Flash-Lite" model from AI Studio, set in `GEMINI_MODEL`) |
+| Backend improvements | Map Gemini 503 to our `503 AI_BUSY`; one automatic retry on 503 (within the same 20 s budget) |
+
+**Result:** Added `AIBusyError` → `503 AI_BUSY` and one retry after 1 s on Gemini 503, done only if at least 3 s of the time budget is left. Added 6 tests (57 in total) and updated `docs/api-spec.md` and `backend/README.md`.
+
+---
+
+## Prompt 26: What to change in .env, where the model selector is
+
+```
+1. do i have to change anything else beside GEMINI_MODEL=<that name> and api key in .env file?
+2. where model selector? i cant find
+```
+
+**Result:** Only `GEMINI_MODEL` needs to change. Because the AI Studio interface changes often, the agent added `backend/list_models.py`, which asks the Gemini API which models the user's key can use (the key comes from `.env`, is sent in a header and is never printed).
+
+---
+
+## Prompt 27: Push the Gemini fixes
+
+```
+push and wait
+```
+
+**Result:** Pushed: new default model `gemini-3.8-flash`, `503 AI_BUSY` with one retry, and `list_models.py`. The agent waits for the user's model test.

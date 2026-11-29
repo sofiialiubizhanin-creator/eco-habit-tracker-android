@@ -5,6 +5,7 @@ import time
 
 from app.ai.base import (
     AIBadResponseError,
+    AIBusyError,
     AIClient,
     AINotConfiguredError,
     AIRateLimitedError,
@@ -20,6 +21,7 @@ logger = logging.getLogger("ecohabit")
 _AI_ERRORS: dict[type, tuple[int, str, str]] = {
     AINotConfiguredError: (503, "AI_NOT_CONFIGURED", "AI service is not configured on the server."),
     AIRateLimitedError: (503, "AI_RATE_LIMITED", "AI service limit reached. Please try again later."),
+    AIBusyError: (503, "AI_BUSY", "AI service is busy right now. Please try again in a minute."),
     AITimeoutError: (504, "AI_TIMEOUT", "AI service did not respond in time. Please try again."),
     AIBadResponseError: (502, "AI_BAD_RESPONSE", "AI service returned an unexpected answer. Please try again."),
     AIServiceError: (502, "AI_ERROR", "AI service is temporarily unavailable. Please try again."),
