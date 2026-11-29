@@ -571,3 +571,13 @@ push and wait
 ```
 
 **Result:** Step 7 and the new default model pushed. The agent waits for the user's build and phone test.
+
+---
+
+## Prompt 36: Phone test of the main screen
+
+```
+all tests passed, on the device i see error "The server took too long to respond" and button retry work, returning same error. when sending empty field error shows proper message immediately. where should i run this command "python -m app"?
+```
+
+**Result:** All 18 Android tests pass and the screen works on the device (loading → error → Retry; empty input rejected immediately). The agent explained that with the backend off the phone gets a *connect* timeout, because Windows Firewall silently drops the connection. It proposed showing that case as "Can't reach the server" instead of "took too long", and explained where to run `python -m app`.
