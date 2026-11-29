@@ -488,3 +488,23 @@ push and wait
 ```
 
 **Result:** Pushed: new default model `gemini-3.8-flash`, `503 AI_BUSY` with one retry, and `list_models.py`. The agent waits for the user's model test.
+
+---
+
+## Prompt 28: Phase 2, Step 5 (Android network setup)
+
+```
+it works with flash-lite, start step 5
+```
+
+**Result:** Gemini works with a Flash-Lite model. Step 5 adds Retrofit 3, OkHttp, kotlinx.serialization and Lifecycle ViewModel/Compose to the Android app; the `INTERNET` permission; plain HTTP allowed only in debug builds (network security config); and the backend address read from `local.properties` (`backend.url`) into `BuildConfig.BACKEND_URL`. The temporary screen shows the configured address.
+
+---
+
+## Prompt 29: Push step 5
+
+```
+push and wait
+```
+
+**Result:** Step 5 pushed. The agent waits for the user's Gradle sync and run on the phone.

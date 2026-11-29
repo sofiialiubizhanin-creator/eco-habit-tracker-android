@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!--
+    Debug builds only: allow plain HTTP, because the local FastAPI backend
+    on the PC (http://<PC LAN IP>:8000) has no HTTPS certificate.
+    This file replaces the main (HTTPS-only) one in debug builds.
+-->
+<network-security-config>
+    <base-config cleartextTrafficPermitted="true" />
+</network-security-config>

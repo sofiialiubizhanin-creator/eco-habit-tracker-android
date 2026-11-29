@@ -20,8 +20,10 @@ class MainActivity : ComponentActivity() {
         setContent {
             EcoHabitTheme {
                 Scaffold(modifier = Modifier.fillMaxSize()) { innerPadding ->
+                    // Temporary (step 5): shows the backend address from local.properties.
+                    // Replaced by the main screen in step 7.
                     Greeting(
-                        name = "Android",
+                        name = "EcoHabit\nBackend: ${BuildConfig.BACKEND_URL}",
                         modifier = Modifier.padding(innerPadding)
                     )
                 }
