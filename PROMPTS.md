@@ -649,3 +649,23 @@ i didn't rebuild after step 8, about 10 s; now i rebuilt it and it also - as exp
 ```
 
 **Result:** Cause: the phone still had the app built before the step 8 fix. After rebuilding, check 3 passes. All 6 mandatory checks pass; `docs/test-report.md` is updated.
+
+---
+
+## Prompt 43: Push the test report, prepare the AI evaluation script
+
+```
+push and prepare the script for step 10
+```
+
+**Result:** Test report pushed. Added `backend/evaluate_ai.py`: sends 9 test inputs to the running backend (the 5 categories, a non-eco action, Ukrainian input, a prompt-injection attempt and a small action), 5 s apart; checks category, is_eco_action, a plausible CO₂ range and the tip language; measures server and total time; and writes `docs/ai-evaluation.md` with a results table. Tested by the agent against the backend in fake mode.
+
+---
+
+## Prompt 44: Push the evaluation script
+
+```
+push and wait
+```
+
+**Result:** `evaluate_ai.py` pushed. The agent waits for the user's evaluation run.

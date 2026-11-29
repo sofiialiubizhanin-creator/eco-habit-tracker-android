@@ -21,6 +21,7 @@ backend/
   tests/             automated tests (pytest)
   .env.example       settings template (copy it to .env)
   list_models.py     prints the Gemini models your key can use
+  evaluate_ai.py     AI evaluation: runs test inputs, writes docs/ai-evaluation.md
   requirements.txt   packages needed to run
   requirements-dev.txt  + packages for tests
 ```
@@ -126,6 +127,19 @@ real reason (the user only gets a safe message). Typical cases:
 | `invalid_json` | `POST /api/v1/analyze` returns status 200 with a broken JSON body. |
 
 **Set it back to `none` after testing.**
+
+## AI evaluation
+
+With the server running (`AI_MODE=gemini`, `TEST_SCENARIO=none`), open a **second** `cmd` window:
+
+```bat
+cd %USERPROFILE%\Documents\GitHub\eco-habit-tracker-android\backend
+.venv\Scripts\activate
+python evaluate_ai.py
+```
+
+It sends 9 test inputs (5 s apart, about 1 minute in total), compares each answer with the
+expected result and writes `docs/ai-evaluation.md`.
 
 ## Settings
 
