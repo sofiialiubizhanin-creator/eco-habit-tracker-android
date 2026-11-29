@@ -312,3 +312,13 @@ push and wait for me to review
 ```
 
 **Result:** Step 3 pushed. The agent waits for the user's review.
+
+---
+
+## Prompt 18: Where to set AI_MODE
+
+```
+tests passed; do i have to set AI_MODE=fake manually somewhere?
+```
+
+**Result:** No. `.env` was copied from `.env.example`, which already contains `AI_MODE=fake`. The agent explained how to check it and how to change it.
