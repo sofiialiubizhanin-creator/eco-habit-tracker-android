@@ -550,3 +550,24 @@ WARNING: MockWebServer[57794] connection from /127.0.0.1 didn't make a request
 ```
 
 **Result:** All 12 Android unit tests pass on the user's PC. The agent explained that the warning is a harmless log from the fake test server, caused by the timeout test (the client deliberately gives up and drops a connection).
+
+---
+
+## Prompt 34: Default model name, Phase 2, Step 7 (main screen)
+
+```
+model name: GEMINI_MODEL=gemini-3.5-flash-lite
+let's move on to next step
+```
+
+**Result:** The backend's default model is now `gemini-3.5-flash-lite` (`config.py`, `.env.example`, `docs/api-spec.md`). Step 7 adds the main screen: `AnalyzeUiState` with 4 states (Idle, Loading, Success, Error), `AnalyzeViewModel` (Analyze and Retry use the same call, double taps are ignored), the Compose `AnalyzeScreen` (text field with counter, Analyze button, loading indicator, result card, error card with Retry), all texts in `strings.xml`, and Compose previews. 6 ViewModel tests were added; the agent ran them together with the 12 repository tests on the JVM (all passed).
+
+---
+
+## Prompt 35: Push step 7
+
+```
+push and wait
+```
+
+**Result:** Step 7 and the new default model pushed. The agent waits for the user's build and phone test.

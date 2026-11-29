@@ -1,3 +1,37 @@
 <resources>
     <string name="app_name">EcoHabit</string>
+
+    <!-- Main screen -->
+    <string name="analyze_title">What eco action did you do today?</string>
+    <string name="analyze_subtitle">Describe it in your own words. AI will find its category, estimate the CO₂ you saved and give you a tip.</string>
+    <string name="analyze_input_label">Your eco action</string>
+    <string name="analyze_input_placeholder">e.g. Cycled 5 km to university instead of taking the bus</string>
+    <string name="analyze_counter">%1$d / %2$d</string>
+    <string name="analyze_button">Analyze</string>
+    <string name="analyze_idle_hint">Your result will appear here.</string>
+    <string name="analyze_loading">Analyzing…</string>
+    <string name="retry_button">Retry</string>
+
+    <!-- Result -->
+    <string name="result_co2">≈ %1$s kg CO₂ saved</string>
+    <string name="result_not_eco">This doesn\'t look like an eco action. Try describing something you did to help the environment.</string>
+    <string name="result_tip">Tip: %1$s</string>
+    <string name="result_time">Analyzed in %1$s s</string>
+
+    <!-- Categories -->
+    <string name="category_transport">Transport</string>
+    <string name="category_waste">Waste</string>
+    <string name="category_water">Water</string>
+    <string name="category_energy">Energy</string>
+    <string name="category_food">Food</string>
+    <string name="category_other">Other</string>
+
+    <!-- Errors (docs/api-spec.md, section 3.3) -->
+    <string name="error_empty_input">Please describe your eco action (at least %1$d characters).</string>
+    <string name="error_too_long">Description is too long (max %1$d characters).</string>
+    <string name="error_no_connection">Can\'t reach the server. Check that it is running and you are on the same Wi-Fi.</string>
+    <string name="error_timeout">The server took too long to respond.</string>
+    <string name="error_invalid_response">Received an unexpected response from the server.</string>
+    <string name="error_server_generic">Server error (HTTP %1$d). Please try again.</string>
+    <string name="error_unknown">Something went wrong. Please try again.</string>
 </resources>

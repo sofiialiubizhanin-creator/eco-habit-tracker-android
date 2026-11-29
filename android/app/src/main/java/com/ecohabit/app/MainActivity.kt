@@ -4,46 +4,39 @@ import android.os.Bundle
 import androidx.activity.ComponentActivity
 import androidx.activity.compose.setContent
 import androidx.activity.enableEdgeToEdge
+import androidx.activity.viewModels
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.padding
 import androidx.compose.material3.Scaffold
-import androidx.compose.material3.Text
-import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.tooling.preview.Preview
+import androidx.lifecycle.viewmodel.initializer
+import androidx.lifecycle.viewmodel.viewModelFactory
+import com.ecohabit.app.data.NetworkEcoRepository
+import com.ecohabit.app.data.remote.createEcoApi
+import com.ecohabit.app.ui.analyze.AnalyzeScreen
+import com.ecohabit.app.ui.analyze.AnalyzeViewModel
 import com.ecohabit.app.ui.theme.EcoHabitTheme
 
 class MainActivity : ComponentActivity() {
+
+    // Creates the ViewModel with its dependencies. The backend address comes from local.properties.
+    private val viewModel: AnalyzeViewModel by viewModels {
+        viewModelFactory {
+            initializer {
+                AnalyzeViewModel(NetworkEcoRepository(createEcoApi(BuildConfig.BACKEND_URL)))
+            }
+        }
+    }
+
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
         enableEdgeToEdge()
         setContent {
             EcoHabitTheme {
                 Scaffold(modifier = Modifier.fillMaxSize()) { innerPadding ->
-                    // Temporary (step 5): shows the backend address from local.properties.
-                    // Replaced by the main screen in step 7.
-                    Greeting(
-                        name = "EcoHabit\nBackend: ${BuildConfig.BACKEND_URL}",
-                        modifier = Modifier.padding(innerPadding)
-                    )
+                    AnalyzeScreen(viewModel = viewModel, modifier = Modifier.padding(innerPadding))
                 }
             }
         }
-    }
-}
-
-@Composable
-fun Greeting(name: String, modifier: Modifier = Modifier) {
-    Text(
-        text = "Hello $name!",
-        modifier = modifier
-    )
-}
-
-@Preview(showBackground = true)
-@Composable
-fun GreetingPreview() {
-    EcoHabitTheme {
-        Greeting("Android")
     }
 }

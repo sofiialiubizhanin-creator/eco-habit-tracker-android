@@ -183,7 +183,7 @@ Response `422 Unprocessable Entity`:
 | Variable | Required | Default | Description |
 |---|---|---|---|
 | `GEMINI_API_KEY` | yes (for real AI) | – | Free key from Google AI Studio. Never committed. |
-| `GEMINI_MODEL` | no | `gemini-3.8-flash` | Gemini model name. |
+| `GEMINI_MODEL` | no | `gemini-3.5-flash-lite` | Gemini model name. |
 | `AI_TIMEOUT_SECONDS` | no | `20` | Timeout for one AI call. |
 | `AI_MODE` | no | `gemini` | `gemini` = real AI, `fake` = fixed test answer (no key needed). |
 | `HOST` / `PORT` | no | `0.0.0.0` / `8000` | Address the server listens on. |
