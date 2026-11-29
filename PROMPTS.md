@@ -845,3 +845,21 @@ wait, list me steps planned for phase 3
 ```
 
 **Result:** The agent listed the remaining Phase 3 steps: Plan B steps 2–9, plus `ai-instructions.md` and the final README update.
+
+---
+
+## Prompt 57: Implement Plan B steps 2–7 until the feature is visible in the app
+
+```
+tests passed, swagger works, start step 2 and probably just move on until i can see implemented result in app on device
+```
+
+**Result:** Plan B steps 2–7 implemented, one commit per step, with tests run after each:
+- Step 2: distance passed through the service to every AI client; the fake AI uses 0.15 kg × km for transport (77 backend tests).
+- Step 3: Gemini gets the distance as a separate, validated part, and the system prompt says to use it (80 backend tests).
+- Step 4: `docs/api-spec.md` and `backend/README.md` updated; the Swagger rows were checked on a live server.
+- Step 5: app data layer (`distance_km` in the request, parsing with comma or dot, `InvalidDistance` error) (27 Android tests).
+- Step 6: ViewModel keeps the distance and reuses it on Retry (30 Android tests).
+- Step 7: an optional "Distance, km" field with a decimal keyboard on the screen; previews updated.
+
+While doing this, the agent noticed that step 5 alone would break the Android build: the screen's error-message `when` must cover the new error type. It amended the (not yet pushed) step 5 commit, so every commit builds. The Compose screen itself can only be compiled in Android Studio.
