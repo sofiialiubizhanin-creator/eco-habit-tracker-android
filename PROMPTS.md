@@ -921,3 +921,76 @@ I think we should implement something more. maybe another screen or something? s
 ```
 
 **Result:** The agent proposed ideas without implementing anything (see the next prompt for the decision).
+
+---
+
+# Phase 4: Local history
+
+## Prompt 64: Phase 4 definition
+
+```
+actually, no. let's proceed to phase 4:
+## Phase 4:
+
+# Main goal:
+Add to you app local saving of requests and responses. Must be implemented ability to review previous results after app restart; must be verified, that the new behavior doesn't degrade main scenario.
+
+# Expected outcome:
+- After successful request, mobile app save input data, result and date/time of receiving them
+- User is able to see list of requests and to open details of choosen result
+- Records stays available after closing and repeated start of app
+- Current scenario must work as successful as it used to
+
+# Additional task, must pick at least one:
+(Basic) Save completed requests and results locally, show history and details; check data after restart..
+(Advanced) Additionally save request without network and with status "waiting" and provide an ability to send request manually when connection restored.
+
+# Technical requirements:
+For basic level:
+- save records in local storage of mobile app; for android recommended Room
+- record contains local ID, date and time, short demonstration of input data, result, status "complete"; additional fields are allowed
+- only successful result must be saved; backend failures and incomplete responses shouldn't be shown as completed results
+- show list in reversed chronological sequence too; predict the state of empty history too
+- show input data and output in details; long textes must be shortened and mentioned in reports
+- allow deleting records or clearing history with mandatory confirmation of action
+
+For advanced level:
+- Student implement ability to prepare request without access to backend. Duch request is saved locally with status "waiting"; after reconnecting to network, user click button to send, time of processing changes and successful response added to records list
+- must be a defensive mechanism to prevent accidental repeated sending of the same request simultaniously
+- without network request must be saved as "waiting", not as complete result
+- after network recovery new request receive result and ipdate its status
+- the error of repeated sending saves request and ability of one more try (prevent milti sending requests until network recovered)
+
+# Steps:
+1. analyze current scenario and determine place from where history can be read
+2. design local record: which fields needed for list and details, what data shouldn't be saved, what result considered successful
+3. create local storage and operation of addition list, getting list, read one record, deleting record; separate those operations from interface
+4. after successful response, backend must save record; do not create record "done" for network failure or bad AI answer (all invalid data must be rejected)
+5. add a screen of history and view details; process empty list, loading of data and deleting
+6. check behavior after restart, repeated requests, deleted records; make sure main scenario works
+7. update readme and relevant documents in Knowledge base (architecture, requirements, testing, known-limitations etc)
+
+# Rules for data and AI:
+- Use synthetic or anonymized data for demonstrations; do not record API keys, tokens, or full technical error messages in the local history.
+- For sensible scenarios, describe what exactly will be saved on device and how user can delete records
+- Saved result must be shown as historic; new AI start shouldn't secretly change record
+```
+
+**Clarifying questions from the agent and the user's answers:**
+
+| Question | Answer |
+|---|---|
+| Level | Basic first, Advanced later |
+| Storage | Room database (assignment's recommendation) |
+| Navigation | Bottom tabs: Analyze / History (no navigation library) |
+| Unfinished Phase 3 steps (AI evaluation run, docs, `ai-instructions.md`, README) | Finish them at the end, in one documentation round |
+
+**Result:** Phase 4 steps 1–2 (analysis and record design) written as `docs/plans/phase4-history-plan.md`: where records are saved (only on `AnalysisOutcome.Success` in `AnalyzeViewModel`), the record fields, what is not saved, how long texts are shortened, the architecture of the new parts, the new dependencies (Room + KSP 2.3.12, the line that supports AGP 9), 7 implementation steps, definition of done, and risks. Sent for the student's review.
+
+## Prompt 65: Approve the Phase 4 plan, start step 1
+
+```
+push and start step 1
+```
+
+**Result:** Phase 4 plan approved without changes and pushed. Step 1 (Room setup) started.
