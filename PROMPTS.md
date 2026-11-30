@@ -1652,3 +1652,28 @@ R3 works with real Gemini, push
 ```
 
 **Result:** Check R3 (main scenario from the phone with real Gemini after the refactoring) marked ✅. Step 7 pushed. Phase 5 complete.
+
+---
+
+## Prompt 109: Text for the report, stages 3–10
+
+```
+Right now i need to do report for a brief, and i'm not sure what exactly i should fill under each bullet. There must be some information, that answer to each point of stages i sent you.
+3. Записати поточну поведінку сценарію і додати мінімальний regression-тест або контрольний приклад (опційно) 
+
+4. Сформувати короткий план рефакторингу з переліком файлів. 
+
+5. Виділити моделі та інтерфейс зовнішньої залежності. 
+
+6. Перенести логіку невеликими кроками, перевіряючи застосунок після кожного кроку. 
+
+7. Додати fake або mock реалізацію для успіху та контрольованої помилки (опційно). 
+
+8. Додати автоматизовані тести. 
+
+9. Реалізувати одне невелике контрольне розширення через нову структуру. 
+
+10. Запустити повний сценарій, перевірити git diff і оновити документацію.
+```
+
+**Result:** The agent wrote short report texts (in Ukrainian) for stages 3–10, each with evidence: files, commits, test counts and checks.
