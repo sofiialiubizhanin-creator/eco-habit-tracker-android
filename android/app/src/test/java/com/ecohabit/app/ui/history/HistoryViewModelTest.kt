@@ -51,7 +51,7 @@ class HistoryViewModelTest {
     private val history = FakeHistory()
 
     private fun record(id: Long, text: String) = HistoryRecord(
-        id, receivedAt = id * 1000, inputText = text, distanceKm = null,
+        id, time = id * 1000, inputText = text, distanceKm = null,
         analysis = EcoAnalysis(EcoCategory.WATER, true, 0.1, "Tip", 10), status = RecordStatus.COMPLETE,
     )
 

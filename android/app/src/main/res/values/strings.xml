@@ -33,6 +33,11 @@
     <string name="history_not_eco">not eco</string>
     <string name="history_status_complete">Complete</string>
     <string name="history_clear_all">Clear all</string>
+    <string name="history_status_waiting">Waiting</string>
+    <string name="history_waiting_title">⏳ Waiting</string>
+    <string name="history_not_sent">not sent yet</string>
+    <string name="detail_waiting_since">Saved %1$s · %2$s</string>
+    <string name="detail_waiting_note">This request was saved without a connection to the server and has not been sent yet. There is no result until it is sent.</string>
 
     <!-- History details -->
     <string name="detail_back">← Back to history</string>

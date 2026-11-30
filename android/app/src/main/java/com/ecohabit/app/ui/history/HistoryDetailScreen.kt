@@ -8,6 +8,7 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.ButtonDefaults
+import androidx.compose.material3.CardDefaults
 import androidx.compose.material3.Card
 import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.MaterialTheme
@@ -49,12 +50,20 @@ fun HistoryDetailScreen(
         TextButton(onClick = onBack) { Text(stringResource(R.string.detail_back)) }
 
         Text(
-            "${categoryEmoji(analysis.category)} ${stringResource(categoryName(analysis.category))}",
+            if (analysis == null) {
+                stringResource(R.string.history_waiting_title)
+            } else {
+                "${categoryEmoji(analysis.category)} ${stringResource(categoryName(analysis.category))}"
+            },
             style = MaterialTheme.typography.headlineSmall,
             fontWeight = FontWeight.Bold,
         )
         Text(
-            stringResource(R.string.detail_saved_at, formatDateTime(record.receivedAt), stringResource(R.string.history_status_complete)),
+            stringResource(
+                if (analysis == null) R.string.detail_waiting_since else R.string.detail_saved_at,
+                formatDateTime(record.time),
+                stringResource(statusName(record.status)),
+            ),
             style = MaterialTheme.typography.bodySmall,
             color = MaterialTheme.colorScheme.onSurfaceVariant,
         )
@@ -71,7 +80,15 @@ fun HistoryDetailScreen(
             }
         }
 
-        Card(Modifier.fillMaxWidth()) {
+        if (analysis == null) {
+            // WAITING: no result yet, nothing that could look like a completed analysis.
+            Card(
+                Modifier.fillMaxWidth(),
+                colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.secondaryContainer),
+            ) {
+                Text(stringResource(R.string.detail_waiting_note), Modifier.padding(16.dp), style = MaterialTheme.typography.bodyLarge)
+            }
+        } else Card(Modifier.fillMaxWidth()) {
             Column(Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(6.dp)) {
                 Text(stringResource(R.string.detail_result), style = MaterialTheme.typography.titleSmall)
                 Text(
@@ -90,11 +107,13 @@ fun HistoryDetailScreen(
             }
         }
 
-        Text(
-            stringResource(R.string.detail_historic_note),
-            style = MaterialTheme.typography.bodySmall,
-            color = MaterialTheme.colorScheme.onSurfaceVariant,
-        )
+        if (analysis != null) {
+            Text(
+                stringResource(R.string.detail_historic_note),
+                style = MaterialTheme.typography.bodySmall,
+                color = MaterialTheme.colorScheme.onSurfaceVariant,
+            )
+        }
         HorizontalDivider()
         OutlinedButton(
             onClick = onDelete,

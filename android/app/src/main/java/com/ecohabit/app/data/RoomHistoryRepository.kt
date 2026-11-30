@@ -10,8 +10,6 @@ import com.ecohabit.app.domain.RecordStatus
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.map
 
-// Phase 4 Advanced, step 1: the table can now hold WAITING rows (no result yet). They are created and shown
-// from steps 2–3; until then toDomain() returns null for them and they are skipped.
 
 /** [HistoryRepository] backed by the Room database. Converts between table rows and domain records. */
 class RoomHistoryRepository(private val dao: HistoryDao) : HistoryRepository {
@@ -20,7 +18,7 @@ class RoomHistoryRepository(private val dao: HistoryDao) : HistoryRepository {
         dao.insert(newEntity(inputText, distanceKm, analysis, receivedAt))
 
     override fun observeAll(): Flow<List<HistoryRecord>> =
-        dao.observeAll().map { rows -> rows.mapNotNull { it.toDomain() } }
+        dao.observeAll().map { rows -> rows.map { it.toDomain() } }
 
     override suspend fun get(id: Long): HistoryRecord? = dao.getById(id)?.toDomain()
 
@@ -48,24 +46,30 @@ internal fun newEntity(inputText: String, distanceKm: Double?, analysis: EcoAnal
 
 /**
  * Row -> domain. Values were validated before saving; unknown ones fall back safely instead of crashing.
- * Returns null for a row without a result (a WAITING request).
+ * A row is shown as COMPLETE only if it says so **and** has a full result; anything else is WAITING
+ * (never shown as a completed result).
  */
-internal fun HistoryEntity.toDomain(): HistoryRecord? {
-    if (category == null || isEcoAction == null || co2SavedKg == null || tip == null || processingTimeMs == null) {
-        return null
-    }
-    return HistoryRecord(
-        id = id,
-        receivedAt = completedAt ?: createdAt,
-        inputText = inputText,
-        distanceKm = distanceKm,
-        analysis = EcoAnalysis(
+internal fun HistoryEntity.toDomain(): HistoryRecord {
+    val analysis = if (
+        status == RecordStatus.COMPLETE.name && category != null && isEcoAction != null &&
+        co2SavedKg != null && tip != null && processingTimeMs != null
+    ) {
+        EcoAnalysis(
             category = EcoCategory.fromApi(category) ?: EcoCategory.OTHER,
             isEcoAction = isEcoAction,
             co2SavedKg = co2SavedKg,
             tip = tip,
             processingTimeMs = processingTimeMs,
-        ),
-        status = RecordStatus.entries.firstOrNull { it.name == status } ?: RecordStatus.COMPLETE,
+        )
+    } else {
+        null
+    }
+    return HistoryRecord(
+        id = id,
+        time = completedAt ?: createdAt,
+        inputText = inputText,
+        distanceKm = distanceKm,
+        analysis = analysis,
+        status = if (analysis != null) RecordStatus.COMPLETE else RecordStatus.WAITING,
     )
 }

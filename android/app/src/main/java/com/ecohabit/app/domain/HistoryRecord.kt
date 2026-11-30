@@ -3,22 +3,26 @@ package com.ecohabit.app.domain
 import kotlinx.coroutines.flow.Flow
 
 /**
- * One saved analysis, as shown in the history. Historic: it keeps the result exactly as it was
- * received and is never re-analyzed or updated.
+ * One saved request, as shown in the history.
+ * COMPLETE: historic, keeps the result exactly as it was received, never re-analyzed or changed.
+ * WAITING: saved without a backend connection; no result yet ([analysis] is null) until it is sent.
  */
 data class HistoryRecord(
     val id: Long,
-    /** Time the result was received, epoch milliseconds. */
-    val receivedAt: Long,
+    /** COMPLETE: time the result was received. WAITING: time the request was saved. Epoch milliseconds. */
+    val time: Long,
     val inputText: String,
     val distanceKm: Double?,
-    val analysis: EcoAnalysis,
+    val analysis: EcoAnalysis?,
     val status: RecordStatus,
 )
 
 enum class RecordStatus {
-    /** A successful, complete result. The only status at the Basic level. */
+    /** A successful, complete result. */
     COMPLETE,
+
+    /** Saved without a backend connection; waits to be sent manually (Phase 4, Advanced). */
+    WAITING,
 }
 
 /** Local history storage. The UI uses only this interface, never the database directly. */

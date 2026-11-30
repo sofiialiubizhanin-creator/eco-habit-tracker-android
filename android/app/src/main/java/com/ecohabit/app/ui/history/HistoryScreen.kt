@@ -1,5 +1,6 @@
 package com.ecohabit.app.ui.history
 
+import androidx.annotation.StringRes
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
@@ -13,6 +14,7 @@ import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
 import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.Card
+import androidx.compose.material3.CardDefaults
 import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
@@ -130,7 +132,15 @@ fun HistoryContent(
 @Composable
 private fun HistoryItem(record: HistoryRecord, onClick: () -> Unit) {
     val analysis = record.analysis
-    Card(modifier = Modifier.fillMaxWidth().clickable(onClick = onClick)) {
+    val waiting = analysis == null
+    Card(
+        modifier = Modifier.fillMaxWidth().clickable(onClick = onClick),
+        colors = if (waiting) {
+            CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.secondaryContainer)
+        } else {
+            CardDefaults.cardColors()
+        },
+    ) {
         Column(Modifier.padding(12.dp), verticalArrangement = Arrangement.spacedBy(4.dp)) {
             Row(
                 modifier = Modifier.fillMaxWidth(),
@@ -138,15 +148,20 @@ private fun HistoryItem(record: HistoryRecord, onClick: () -> Unit) {
                 verticalAlignment = Alignment.CenterVertically,
             ) {
                 Text(
-                    "${categoryEmoji(analysis.category)} ${stringResource(categoryName(analysis.category))}",
+                    if (analysis == null) {
+                        stringResource(R.string.history_waiting_title)
+                    } else {
+                        "${categoryEmoji(analysis.category)} ${stringResource(categoryName(analysis.category))}"
+                    },
                     style = MaterialTheme.typography.titleMedium,
                     fontWeight = FontWeight.Bold,
                 )
                 Text(
-                    if (analysis.isEcoAction) {
-                        stringResource(R.string.history_co2, String.format(Locale.US, "%.2f", analysis.co2SavedKg))
-                    } else {
-                        stringResource(R.string.history_not_eco)
+                    when {
+                        analysis == null -> stringResource(R.string.history_not_sent)
+                        analysis.isEcoAction ->
+                            stringResource(R.string.history_co2, String.format(Locale.US, "%.2f", analysis.co2SavedKg))
+                        else -> stringResource(R.string.history_not_eco)
                     },
                     style = MaterialTheme.typography.bodyMedium,
                 )
@@ -158,12 +173,18 @@ private fun HistoryItem(record: HistoryRecord, onClick: () -> Unit) {
                 overflow = TextOverflow.Ellipsis,
             )
             Text(
-                "${formatDateTime(record.receivedAt)} · ${stringResource(R.string.history_status_complete)}",
+                "${formatDateTime(record.time)} · ${stringResource(statusName(record.status))}",
                 style = MaterialTheme.typography.bodySmall,
                 color = MaterialTheme.colorScheme.onSurfaceVariant,
             )
         }
     }
+}
+
+@StringRes
+internal fun statusName(status: RecordStatus): Int = when (status) {
+    RecordStatus.COMPLETE -> R.string.history_status_complete
+    RecordStatus.WAITING -> R.string.history_status_waiting
 }
 
 /** Date and time in the phone's language and format, e.g. "11/30/26, 2:05 PM". */
@@ -182,6 +203,7 @@ private val previewRecords = listOf(
         "Took a 5-minute shower instead of a bath and also turned off the water while soaping, which saves a lot",
         null, EcoAnalysis(EcoCategory.WATER, true, 0.4, "Try a low-flow showerhead.", 1000), RecordStatus.COMPLETE,
     ),
+    HistoryRecord(3, 1_764_300_000_000, "Cycled to work instead of driving", 8.0, null, RecordStatus.WAITING),
 )
 
 @Preview(showBackground = true, name = "History: list")

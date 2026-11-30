@@ -1254,3 +1254,26 @@ push and wait
 ```
 
 **Result:** Advanced step 1 pushed as its own commit. The agent waits for the migration check on the phone.
+
+---
+
+## Prompt 87: Advanced step 2 (show waiting records)
+
+```
+56 tests passed, history kept after update, start step 2
+```
+
+**Result:** The migration was confirmed on the phone (existing history kept after the update). Step 2:
+- `HistoryRecord.analysis` is nullable, `RecordStatus.WAITING` was added, and `receivedAt` was renamed to `time` (received time for COMPLETE, saved time for WAITING).
+- Mapping rule: a row is shown as COMPLETE only if its status is `COMPLETE` **and** it has a full result; anything else is shown as WAITING, never as a completed result.
+- History list: waiting records get a different colour, "⏳ Waiting", "not sent yet" and the status "Waiting". Details: a note that the request hasn't been sent and has no result; no result card. Preview with a waiting item.
+
+57 Android unit tests (one older test was split: an unknown status is no longer shown as COMPLETE). Waiting records can't be created yet (step 3).
+
+## Prompt 88: Push Advanced step 2
+
+```
+push and wait
+```
+
+**Result:** Advanced step 2 pushed as its own commit.

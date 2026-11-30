@@ -89,7 +89,7 @@ class RoomHistoryRepositoryTest {
 
         val record = repository.get(id)!!
         assertEquals(id, record.id)
-        assertEquals(42L, record.receivedAt)
+        assertEquals(42L, record.time)
         assertEquals("Short shower", record.inputText)
         assertNull(record.distanceKm)
         assertEquals(analysis, record.analysis)
@@ -130,25 +130,44 @@ class RoomHistoryRepositoryTest {
 
     @Test
     fun unknownValuesInDatabase_fallBackSafely() {
-        val row = newEntity("x", null, analysis, 1).copy(category = "space", status = "SOMETHING")
-        val record = row.toDomain()!!
-        assertEquals(EcoCategory.OTHER, record.analysis.category)
-        assertEquals(RecordStatus.COMPLETE, record.status)
+        // unknown category in a complete row -> shown as "Other"
+        val unknownCategory = newEntity("x", null, analysis, 1).copy(category = "space").toDomain()
+        assertEquals(EcoCategory.OTHER, unknownCategory.analysis!!.category)
+        assertEquals(RecordStatus.COMPLETE, unknownCategory.status)
+        // unknown status -> never shown as a completed result
+        val unknownStatus = newEntity("x", null, analysis, 1).copy(status = "SOMETHING").toDomain()
+        assertEquals(RecordStatus.WAITING, unknownStatus.status)
+        assertNull(unknownStatus.analysis)
     }
 
     // --- schema v2 (Phase 4 Advanced, step 1) ------------------------------------------------
 
     @Test
-    fun rowWithoutResult_isNotShownYet() = runTest {
-        dao.insert(waitingRow("Cycled to work", createdAt = 5))
+    fun waitingRow_isShownAsWaiting_withoutResult() = runTest {
+        dao.insert(waitingRow("Cycled to work", createdAt = 5, distance = 8.0))
         repository.add("Short shower", null, analysis, receivedAt = 1)
-        assertEquals(listOf("Short shower"), repository.observeAll().first().map { it.inputText })
+
+        val records = repository.observeAll().first()
+        assertEquals(listOf("Cycled to work", "Short shower"), records.map { it.inputText })
+        val waiting = records.first()
+        assertEquals(RecordStatus.WAITING, waiting.status)
+        assertNull(waiting.analysis)
+        assertEquals(5L, waiting.time)
+        assertEquals(8.0, waiting.distanceKm!!, 0.0)
     }
 
     @Test
-    fun receivedAt_usesCompletedAt() {
+    fun completeStatusWithoutResult_isNeverShownAsComplete() {
+        val broken = waitingRow("x", createdAt = 1).copy(status = "COMPLETE")
+        val record = broken.toDomain()
+        assertEquals(RecordStatus.WAITING, record.status)
+        assertNull(record.analysis)
+    }
+
+    @Test
+    fun time_usesCompletedAt() {
         val row = newEntity("x", null, analysis, receivedAt = 10).copy(createdAt = 3, completedAt = 10)
-        assertEquals(10L, row.toDomain()!!.receivedAt)
+        assertEquals(10L, row.toDomain().time)
     }
 
     @Test
