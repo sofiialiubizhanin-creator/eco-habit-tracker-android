@@ -1345,3 +1345,165 @@ everything in checklist works, no need for it; review docs, update, clean up for
 - `docs/architecture.md`: a new "Local database (schema version 2)" section with every column.
 - `docs/plans/phase4-history-plan.md`: a note that the record was later extended (schema v2); both Phase 4 plans marked as fully implemented with their checks.
 - All Markdown links and anchors checked: 0 broken.
+
+---
+
+# Phase 5: Architecture refactoring
+
+## Prompt 95: Phase 5 definition, analyze what already exists
+
+```
+Ok, i'll send you phase 5 information, you have to analyze and see if we already did anything from it.
+## Phase 5:
+
+# Main goal:
+Practically upgrade architecture of the one completed scenario. Pick mpbile client or backend on FastAPI (one option to choose, if want, can pick both), separate responsibility of the components, outline external dependencies by interfaces, add dependency injection, proof testability of the soluion by fake/mock implementation.
+
+# Expected result:
+- one existing scenario is reorganized without changing its purpose and without regression
+- platform code, application logic, and external dependencies have distinct responsibilities
+- created at least one interface and two exchangable implementations
+- main logic is checked without real backend, external AI API or another network dependency
+- after refactoring, one small comtrol extension was added via new structure
+- knowledge base and README following all updated stuff
+
+# Liitations:
+No need to create new app/rewrite whole project/implement Clean Architecture.
+
+# Requirements for both options:
+- pick one existing scenario
+- fixate it's current behavior before refacroting (some control examples or regression)
+- separate platform code, application logic and external dependencies
+- create at least one interface nad two of its implementation
+- transmit dependencies externally through construction injection and DI mechanism
+- add controlled error processing
+- write automated tests without real external dependency
+- after completing refactoring, add one small controlled solution through new architecture
+- update docs
+
+# Option A: architecture of mobile client.
+Student reorganize one app, so UI doesn't depend directly on http-client, on json format or specific data source (code separation)
+
+# Typical problems in structure:
+- The Screen or ViewModel creates an HTTP client and constructs the request itself.
+- A single class handles input validation, API calls, JSON parsing, and the preparation of messages for the UI.
+- The API is used directly as the screen's model.
+- Errors are represented by arbitrary strings or raw exceptions.
+- Testing the ViewModel requires a running backend.
+
+# Targeted flow:
+Screen (user action) -> View model -> use case -> repository interface -> repository implementation -> remote and local data source
+
+# Mandatory changes:
+1. Define a UI state with `Idle`, `Loading`, `Success`, and `Error` states. Retrying a request should be a separate action.
+2. Decouple the API from the domain model. Perform conversions using a mapper or a dedicated function.
+3. Create a repository interface in a part of the project independent of the UI.
+4. Move the validation and execution of a scenario into a use case or another distinct application component.
+5. Inject the use case or repository into the `ViewModel` using dependency injection.
+6. Map technical errors into defined categories that the mobile UI can understand.
+
+# Minimal interface (example):
+interface PredictionRepository {
+ suspend fun predict(
+ input: PredictionInput
+ ): Result<Prediction>
+}
+
+# Possible structure:
+feature/presentation/feature_screen, feature_viewModel, feature_UiState
+feature/domain/model/, repository/, usecase/
+feature/date/remote/, mapper/, repository/
+
+# Functional extension for option A:
+after finishing refactoring and checking app works fine, implement one small additional function by choice; it has to use created architecture edges and has to have at least one automated test:
+- repeating last unsuccessful request without losing input data
+- local saving of last insensible result
+- cancel active request
+- history of results of current session
+- clearing current result and satrt new scenario
+
+# Option B: architecture of backend on FastAPI
+Student reorganize backend, so HTTP router doesn't contain main business logic and desn't depend on specific AI SDK, model or external api.
+
+# Typical starter probles:
+- endpoint form a prompt, create AI client, process errors and form arbitrary dictionary of response
+- application logic depends on fastAPI HTTPexception
+- specific AI SDK used directly in router
+- configuration and API keys are read in different parts of code
+- for testing application logic, real external AI API required
+
+# Targeted flow:
+fastAPI router -> application service -> domain interface -> infrastructure adapter/mock provider, real provider
+
+# Mandatory changes
+1. Keep request handling, service invocation, and response model returning within the router.
+2. Separate Pydantic request and response schemas from domain models.
+3. Move the application use case into a separate service.
+4. Create a Protocol or abstract interface for the AI provider (or any other external dependency).
+5. Implement `MockProvider` and `RealProvider` sharing a common contract.
+6. Instantiate services and providers using FastAPI's `Depends` or a dedicated composition root.
+7. Define domain errors and map them to HTTP responses in a centralized way.
+8. Store the provider, model, timeout, and secrets in a centralized configuration.
+
+# Minimal interface
+class ReplyProvider(Protocol):
+ async def generate(
+ self,
+ message: str,
+ locale: str,
+ ) -> ReplyResult:
+ ...
+
+Specific external SDK used only in real provider. Service works with interfcae and can get MockProvider during testing.
+
+# Possible structure:
+app/main.py
+app/api/dependencies.py, error_handlers.py,  routes/
+app/schemas/
+app/domain/models.py, errors.py, interfaces.py
+app/services/
+app/infrastructure/providers/
+app/core/config.py, logging.py
+
+# Functional extension for option B:
+After finishing refactoring. Function must use created service and provider boundaries and have at least one automated test:
+- a fallback provider for a controlled response in the event of a primary AI failure;
+- an end-to-end `request_id` included in the response and logs;
+- a timeout for the external provider;
+- a health check for the external dependency;
+- a second endpoint that reuses the existing service;
+- persistence of non-sensitive results via a repository interface.
+
+# Steps:
+1. FIxate option A or B and chosen scenario in README
+2. Find at least three mixed responsibilities in current code, or strict dependencies
+3. Write down current behavior of scenario and add minimal regression test or control example (optional)
+4. Formulate short refactoring plan with list of files
+5. Separate models and external dependency interface
+6. Move logic in small steps, checking app after each one
+7. Add face and mock implementation for success and controlled error (optional)
+8. Add automated tests
+9. Implement one small control extension via new structure
+10. Start full scenario, check git diff and update docs
+```
+
+**Result:** Gap analysis of both options:
+- **Option A (mobile):** already has the 4 UI states, separate Retry, the DTO → domain mapper, ViewModel DI and error categories. Missing: use cases (validation and orchestration are in the repository and the ViewModels), a separate remote data source, and the `EcoRepository` interface in the domain layer.
+- **Option B (backend):** already has a service, a provider Protocol, Fake + Gemini providers, `Depends` and central config. Missing: schemas separated from domain models, central domain-error → HTTP mapping (the service uses HTTP status codes), and a structured `main.py`.
+
+**Decisions:**
+
+| Question | Answer |
+|---|---|
+| Option | B: FastAPI backend |
+| Extension | Fallback provider |
+
+The plan was written as `docs/plans/phase5-backend-refactoring-plan.md` (problems found, target structure, decisions, 7 steps, files, definition of done, risks) for review.
+
+## Prompt 96: Approve the Phase 5 plan, start step 1
+
+```
+push and start step 1
+```
+
+**Result:** The Phase 5 plan was approved without changes and pushed. Step 1 (contract tests) started.
