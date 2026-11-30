@@ -1295,3 +1295,26 @@ push and wait
 ```
 
 **Result:** Advanced step 3 pushed as its own commit.
+
+---
+
+## Prompt 91: Advanced step 4 (send waiting requests)
+
+```
+63 tests passed, save for later works, start step 4
+```
+
+**Result:** "Save for later" was confirmed on the phone. Step 4:
+- `HistoryRepository.completeWaiting` (conditional DB update; returns false if the record is gone or no longer WAITING).
+- `HistoryViewModel.send(id)`: sends the saved text and distance through the shared `EcoRepository` (now created once in `EcoHabitApp`). On success the record becomes COMPLETE with the receive time as its time and moves to the top; on failure it stays WAITING, a message explains why, and it can be sent again. Double-send protection: IDs in flight are ignored and the button is disabled; the database completes a record only once.
+- UI: a "Send now" button (spinner "Sending…" while in flight) on waiting records in the list and in the details, plus a feedback banner ("✓ Sent…" or "Not sent: <reason>…"). `errorMessage` moved to `ui/common/ErrorUi.kt` so both tabs use the same texts.
+
+6 new tests (69 Android unit tests in total).
+
+## Prompt 92: Push Advanced step 4
+
+```
+push and wait
+```
+
+**Result:** Advanced step 4 pushed as its own commit.

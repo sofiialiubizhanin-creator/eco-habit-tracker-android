@@ -47,6 +47,8 @@ fun HistoryScreen(viewModel: HistoryViewModel, modifier: Modifier = Modifier) {
     val state by viewModel.uiState.collectAsStateWithLifecycle()
     val openRecord by viewModel.openRecord.collectAsStateWithLifecycle()
     val pending by viewModel.pendingConfirmation.collectAsStateWithLifecycle()
+    val sending by viewModel.sending.collectAsStateWithLifecycle()
+    val feedback by viewModel.sendFeedback.collectAsStateWithLifecycle()
 
     val record = openRecord
     if (record != null) {
@@ -54,10 +56,23 @@ fun HistoryScreen(viewModel: HistoryViewModel, modifier: Modifier = Modifier) {
             record = record,
             onBack = viewModel::closeDetails,
             onDelete = { viewModel.requestDelete(record.id) },
+            sending = record.id in sending,
+            feedback = feedback?.takeIf { it.recordId == record.id },
+            onSend = { viewModel.send(record.id) },
+            onDismissFeedback = viewModel::dismissSendFeedback,
             modifier = modifier,
         )
     } else {
-        HistoryContent(state, onOpenRecord = viewModel::open, onClearAll = viewModel::requestClearAll, modifier = modifier)
+        HistoryContent(
+            state,
+            onOpenRecord = viewModel::open,
+            onClearAll = viewModel::requestClearAll,
+            sending = sending,
+            feedback = feedback,
+            onSend = viewModel::send,
+            onDismissFeedback = viewModel::dismissSendFeedback,
+            modifier = modifier,
+        )
     }
 
     pending?.let { action ->
@@ -91,6 +106,10 @@ fun HistoryContent(
     state: HistoryUiState,
     onOpenRecord: (Long) -> Unit,
     onClearAll: () -> Unit,
+    sending: Set<Long> = emptySet(),
+    feedback: SendFeedback? = null,
+    onSend: (Long) -> Unit = {},
+    onDismissFeedback: () -> Unit = {},
     modifier: Modifier = Modifier,
 ) {
     when (state) {
@@ -122,15 +141,21 @@ fun HistoryContent(
                     }
                 }
             }
+            feedback?.let { item { SendFeedbackBanner(it, onDismiss = onDismissFeedback) } }
             items(state.records, key = { it.id }) { record ->
-                HistoryItem(record, onClick = { onOpenRecord(record.id) })
+                HistoryItem(
+                    record,
+                    onClick = { onOpenRecord(record.id) },
+                    sending = record.id in sending,
+                    onSend = { onSend(record.id) },
+                )
             }
         }
     }
 }
 
 @Composable
-private fun HistoryItem(record: HistoryRecord, onClick: () -> Unit) {
+private fun HistoryItem(record: HistoryRecord, onClick: () -> Unit, sending: Boolean, onSend: () -> Unit) {
     val analysis = record.analysis
     val waiting = analysis == null
     Card(
@@ -177,6 +202,9 @@ private fun HistoryItem(record: HistoryRecord, onClick: () -> Unit) {
                 style = MaterialTheme.typography.bodySmall,
                 color = MaterialTheme.colorScheme.onSurfaceVariant,
             )
+            if (waiting) {
+                SendButton(sending = sending, onSend = onSend, modifier = Modifier.align(Alignment.End))
+            }
         }
     }
 }

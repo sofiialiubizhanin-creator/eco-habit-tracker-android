@@ -21,8 +21,6 @@ import androidx.compose.ui.res.stringResource
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.lifecycle.viewmodel.initializer
 import androidx.lifecycle.viewmodel.viewModelFactory
-import com.ecohabit.app.data.NetworkEcoRepository
-import com.ecohabit.app.data.remote.createEcoApi
 import com.ecohabit.app.ui.analyze.AnalyzeScreen
 import com.ecohabit.app.ui.analyze.AnalyzeViewModel
 import com.ecohabit.app.ui.history.HistoryScreen
@@ -41,7 +39,7 @@ class MainActivity : ComponentActivity() {
         viewModelFactory {
             initializer {
                 AnalyzeViewModel(
-                    repository = NetworkEcoRepository(createEcoApi(BuildConfig.BACKEND_URL)),
+                    repository = app.ecoRepository,
                     history = app.historyRepository,
                 )
             }
@@ -49,7 +47,7 @@ class MainActivity : ComponentActivity() {
     }
 
     private val historyViewModel: HistoryViewModel by viewModels {
-        viewModelFactory { initializer { HistoryViewModel(app.historyRepository) } }
+        viewModelFactory { initializer { HistoryViewModel(app.historyRepository, app.ecoRepository) } }
     }
 
     override fun onCreate(savedInstanceState: Bundle?) {

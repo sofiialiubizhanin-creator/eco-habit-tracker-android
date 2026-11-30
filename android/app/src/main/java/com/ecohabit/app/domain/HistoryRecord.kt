@@ -42,6 +42,12 @@ interface HistoryRepository {
      */
     suspend fun addWaiting(inputText: String, distanceKm: Double?, savedAt: Long): WaitingSave
 
+    /**
+     * Stores the result of a sent WAITING request: it becomes COMPLETE with [receivedAt] as its time.
+     * Returns false if the record is gone or no longer WAITING (a completed record is never overwritten).
+     */
+    suspend fun completeWaiting(id: Long, analysis: EcoAnalysis, receivedAt: Long): Boolean
+
     /** All records, newest first; emits again after every change. */
     fun observeAll(): Flow<List<HistoryRecord>>
 

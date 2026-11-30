@@ -23,6 +23,17 @@ class RoomHistoryRepository(private val dao: HistoryDao) : HistoryRepository {
         return WaitingSave.Saved(dao.insert(newWaitingEntity(inputText, distanceKm, savedAt)))
     }
 
+    override suspend fun completeWaiting(id: Long, analysis: EcoAnalysis, receivedAt: Long): Boolean =
+        dao.completeWaiting(
+            id = id,
+            category = analysis.category.apiValue,
+            isEcoAction = analysis.isEcoAction,
+            co2SavedKg = analysis.co2SavedKg,
+            tip = analysis.tip,
+            processingTimeMs = analysis.processingTimeMs,
+            completedAt = receivedAt,
+        ) == 1
+
     override fun observeAll(): Flow<List<HistoryRecord>> =
         dao.observeAll().map { rows -> rows.map { it.toDomain() } }
 

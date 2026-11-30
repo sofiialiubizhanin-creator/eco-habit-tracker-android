@@ -208,4 +208,18 @@ class RoomHistoryRepositoryTest {
         assertEquals(7L, row.createdAt)
         assertEquals(2, repository.observeAll().first().count { it.status == RecordStatus.WAITING })
     }
+
+    @Test
+    fun completeWaiting_turnsWaitingIntoComplete_onlyOnce() = runTest {
+        val id = (repository.addWaiting("Cycled to work", 8.0, savedAt = 7) as WaitingSave.Saved).id
+
+        assertTrue(repository.completeWaiting(id, analysis, receivedAt = 50))
+        assertFalse(repository.completeWaiting(id, analysis.copy(co2SavedKg = 9.9), receivedAt = 60))
+
+        val record = repository.get(id)!!
+        assertEquals(RecordStatus.COMPLETE, record.status)
+        assertEquals(analysis, record.analysis)
+        assertEquals(50L, record.time) // time = when the result was received
+        assertEquals(id, repository.observeAll().first().first().id) // moved to the top
+    }
 }

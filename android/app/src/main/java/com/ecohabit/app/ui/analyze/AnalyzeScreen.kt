@@ -39,6 +39,7 @@ import com.ecohabit.app.domain.EcoCategory
 import com.ecohabit.app.domain.InputRules
 import com.ecohabit.app.ui.common.categoryEmoji
 import com.ecohabit.app.ui.common.categoryName
+import com.ecohabit.app.ui.common.errorMessage
 import com.ecohabit.app.ui.theme.EcoHabitTheme
 import java.util.Locale
 
@@ -201,19 +202,6 @@ private fun SaveForLaterText(@StringRes text: Int) {
     Text(stringResource(text), color = MaterialTheme.colorScheme.onErrorContainer, style = MaterialTheme.typography.bodyMedium)
 }
 
-/** User-friendly text for every app error (docs/api-spec.md, section 3.3). */
-@Composable
-private fun errorMessage(error: AnalysisError): String = when (error) {
-    AnalysisError.EmptyInput -> stringResource(R.string.error_empty_input, InputRules.MIN_LENGTH)
-    AnalysisError.TooLong -> stringResource(R.string.error_too_long, InputRules.MAX_LENGTH)
-    AnalysisError.InvalidDistance -> stringResource(R.string.error_invalid_distance, InputRules.MAX_DISTANCE_KM)
-    AnalysisError.NoConnection -> stringResource(R.string.error_no_connection)
-    AnalysisError.Timeout -> stringResource(R.string.error_timeout)
-    AnalysisError.InvalidResponse -> stringResource(R.string.error_invalid_response)
-    AnalysisError.Unknown -> stringResource(R.string.error_unknown)
-    is AnalysisError.Server -> error.message?.takeIf { it.isNotBlank() }
-        ?: stringResource(R.string.error_server_generic, error.httpStatus)
-}
 
 // --- Previews: visible in Android Studio's Split/Design view, no phone needed ---
 

@@ -74,6 +74,7 @@ class AnalyzeViewModelTest {
             return WaitingSave.Saved(waiting.size.toLong())
         }
 
+        override suspend fun completeWaiting(id: Long, analysis: EcoAnalysis, receivedAt: Long) = false
         override fun observeAll(): Flow<List<HistoryRecord>> = flowOf(emptyList())
         override suspend fun get(id: Long): HistoryRecord? = null
         override suspend fun delete(id: Long) = false

@@ -40,6 +40,11 @@
     <string name="history_status_waiting">Waiting</string>
     <string name="history_waiting_title">⏳ Waiting</string>
     <string name="history_not_sent">not sent yet</string>
+    <string name="send_button">Send now</string>
+    <string name="send_sending">Sending…</string>
+    <string name="send_success">✓ Sent. The result is saved and the request is complete.</string>
+    <string name="send_failed">Not sent: %1$s The request is still waiting; you can send it again.</string>
+    <string name="send_dismiss">OK</string>
     <string name="detail_waiting_since">Saved %1$s · %2$s</string>
     <string name="detail_waiting_note">This request was saved without a connection to the server and has not been sent yet. There is no result until it is sent.</string>
 

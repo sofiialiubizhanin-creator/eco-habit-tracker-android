@@ -37,6 +37,10 @@ fun HistoryDetailScreen(
     record: HistoryRecord,
     onBack: () -> Unit,
     onDelete: () -> Unit,
+    sending: Boolean = false,
+    feedback: SendFeedback? = null,
+    onSend: () -> Unit = {},
+    onDismissFeedback: () -> Unit = {},
     modifier: Modifier = Modifier,
 ) {
     val analysis = record.analysis
@@ -48,6 +52,7 @@ fun HistoryDetailScreen(
         verticalArrangement = Arrangement.spacedBy(12.dp),
     ) {
         TextButton(onClick = onBack) { Text(stringResource(R.string.detail_back)) }
+        feedback?.let { SendFeedbackBanner(it, onDismiss = onDismissFeedback) }
 
         Text(
             if (analysis == null) {
@@ -86,7 +91,10 @@ fun HistoryDetailScreen(
                 Modifier.fillMaxWidth(),
                 colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.secondaryContainer),
             ) {
-                Text(stringResource(R.string.detail_waiting_note), Modifier.padding(16.dp), style = MaterialTheme.typography.bodyLarge)
+                Column(Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(12.dp)) {
+                    Text(stringResource(R.string.detail_waiting_note), style = MaterialTheme.typography.bodyLarge)
+                    SendButton(sending = sending, onSend = onSend, modifier = Modifier.fillMaxWidth())
+                }
             }
         } else Card(Modifier.fillMaxWidth()) {
             Column(Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(6.dp)) {
