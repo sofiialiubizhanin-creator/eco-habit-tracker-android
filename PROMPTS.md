@@ -1946,3 +1946,13 @@ all tests passed, coach evaluation pushed, phone checks work
 - The plan status.
 
 All links, paths and identifiers checked: 0 problems.
+
+---
+
+## Prompt 124: Regression results pushed
+
+```
+regression results pushed
+```
+
+**Result:** Comparison of `docs/phase6-regression-results.md` with the baseline: 11/13 as at the baseline, the same deviations (cases 6 and 8), identical category and eco yes/no in 13/13 cases, distance scaling and the field override unchanged; only CO₂ values varied in 3 cases (normal model variation), and the median time was 1054 vs 993 ms. **No regression.** The comparison table is in `docs/baseline-phase6.md`, and check C8 is ✅ in the test report. Phase 6 complete.

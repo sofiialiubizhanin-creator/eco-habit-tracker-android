@@ -250,6 +250,6 @@ AI quality: [coach-evaluation.md](coach-evaluation.md) (**all 7 acceptance crite
 | C5 | **AI failure** | `TEST_SCENARIO=ai_error`; fallback off / on | `502 AI_ERROR` (error card + Retry) / `200` rough plan with the note | ✅ automated: `test_coach_ai_errors_are_controlled`, `test_coach_fallback`, `test_fallback_coach_on_any_provider_error` |
 | C6 | **Invalid input** | Missing/duplicate goal, negative value, string number, unknown language or field | `422 VALIDATION_ERROR` with a clear message | ✅ automated: `test_coach_validation_errors` (6 cases) |
 | C7 | **Timeouts** | Gemini slow; app read timeout | `504 AI_TIMEOUT` (20 s budget incl. one retry); app `Timeout` after 30 s | ✅ automated: `test_timeout_is_domain_error`, `errors_useTheSameCategories` |
-| C8 | **Regression of the analysis scenario** | Re-run `evaluate_ai.py` after Phase 6 and compare with the baseline | Same quality as [baseline-phase6.md](baseline-phase6.md) | *(to run)* |
+| C8 | **Regression of the analysis scenario** | Re-run `evaluate_ai.py` after Phase 6 and compare with the baseline | Same quality as [baseline-phase6.md](baseline-phase6.md) | ✅ 11/13 as at the baseline, same categories in 13/13; only CO₂ run-to-run variation ([comparison](baseline-phase6.md#comparison-after-phase-6-regression-check)) |
 
 Totals after Phase 6: backend **189** tests (40 contract), Android **93** unit tests (+ template example test, + 5 instrumented).

@@ -37,6 +37,24 @@ actual result, times, automatic verdict per case). Summary:
 | Server time | median 993 ms (min 946, max 1481) |
 | Compared with the earlier evaluation | 12/13 before → 11/13 now; the only new deviation is case 6, which shows that answers for non-eco actions vary between runs |
 
+## Comparison after Phase 6 (regression check)
+
+The same 13 inputs were run again after the Weekly Eco Coach was added (including the refactoring of the shared
+Gemini call): [phase6-regression-results.md](phase6-regression-results.md) (2026-11-30 18:32).
+
+| Item | Baseline (`6b6f781`) | After Phase 6 | Change |
+|---|---|---|---|
+| As expected | 11 / 13 | 11 / 13 | none |
+| Deviations | cases 6, 8 (category of a non-eco action) | the same cases 6, 8, same categories | none |
+| Category and eco yes/no | – | identical in **13 / 13** cases | none |
+| CO₂ values | – | identical in 10 / 13; case 1: 0.8 → 0.65 kg, case 7: 2.5 → 2.1 kg, case 12: 0.5 → 1.5 kg | normal run-to-run variation of the model (all within the expected ranges) |
+| Distance scaling (2 → 20 km) | 0.5 → 4.2 kg (×8.4) | 0.5 → 4.2 kg (×8.4) | none |
+| Field overrides the text (case 13) | 3.4 kg | 3.4 kg | none |
+| Median server time | 993 ms | 1054 ms | +6 % (network/model variation) |
+
+**Conclusion: no regression.** The analysis scenario behaves as at the baseline; the only differences are the CO₂
+values the model estimates differently from run to run, which the baseline already lists as a known limitation.
+
 ## Known limitations at baseline
 
 | Limitation | Effect |
