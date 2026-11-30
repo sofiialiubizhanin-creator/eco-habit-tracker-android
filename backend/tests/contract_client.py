@@ -14,8 +14,9 @@ from app.domain.errors import (
     AITimeoutError,
 )
 from app.domain.models import ProviderResult
-from app.config import Settings, get_settings
-from app.main import app, get_ai_client
+from app.core.config import Settings, get_settings
+from app.api.dependencies import get_provider
+from app.main import app
 
 
 class _StubProvider:
@@ -47,7 +48,7 @@ def make_contract_client(provider: str | None = None, **settings) -> TestClient:
     app.dependency_overrides.clear()
     app.dependency_overrides[get_settings] = lambda: Settings(_env_file=None, **settings)
     if provider is not None:
-        app.dependency_overrides[get_ai_client] = lambda: _StubProvider(provider)
+        app.dependency_overrides[get_provider] = lambda: _StubProvider(provider)
     return TestClient(app, raise_server_exceptions=False)
 
 

@@ -1574,3 +1574,29 @@ push and wait
 ```
 
 **Result:** Step 4 pushed as its own commit.
+
+---
+
+## Prompt 103: Phase 5 step 5 (API layer, composition root, core)
+
+```
+131 tests passed, start step 5
+```
+
+**Result:** New structure:
+- `app/core/config.py` (moved from `app/config.py`) and a new `app/core/logging.py`.
+- `app/api/dependencies.py`: the composition root; `get_provider` (was `get_ai_client` in `main.py`) and `get_analysis_service` (constructor injection).
+- `app/api/error_handlers.py` (moved from `app/errors.py`): the single domain-error → HTTP table.
+- `app/api/routes/health.py` and `app/api/routes/analyze.py`: thin routers.
+- `app/api/test_scenarios.py`: the `invalid_json` test aid.
+- `app/main.py`: only `create_app()` (logging, routers, error handlers).
+
+The tests and the contract adapter use the new names (`get_provider`, `app.api.dependencies`). Checked: configuration and keys are read only in `core/config.py`. 131 tests pass; the contract file is unchanged; `pyflakes` is clean; a live smoke test works (health, analyze, OpenAPI paths unchanged); `evaluate_ai.py` and `list_models.py` import fine.
+
+## Prompt 104: Push step 5
+
+```
+push and wait
+```
+
+**Result:** Step 5 pushed as its own commit.

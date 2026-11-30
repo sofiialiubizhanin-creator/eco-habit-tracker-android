@@ -8,7 +8,7 @@ import sys
 
 import httpx
 
-from app.config import get_settings
+from app.core.config import get_settings
 
 URL = "https://generativelanguage.googleapis.com/v1beta/models"
 

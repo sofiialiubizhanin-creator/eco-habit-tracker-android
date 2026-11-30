@@ -1,81 +1,29 @@
-"""FastAPI application: creates the app and registers the endpoints."""
+"""Creates the FastAPI application: logging, routers, error handlers. Nothing else."""
 
-import logging
-
-from fastapi import Depends, FastAPI
-from fastapi.responses import Response
+from fastapi import FastAPI
 
 from app import __version__
-from app.domain.interfaces import AnalysisProvider
-from app.infrastructure.providers.mock import MockProvider
-from app.infrastructure.providers.unavailable import FailingProvider, NotConfiguredProvider
-from app.infrastructure.providers.gemini import GeminiProvider
-from app.config import Settings, get_settings
-from app.errors import register_error_handlers
-from app.schemas.analyze import AnalyzeRequest, AnalyzeResponse, ErrorResponse, HealthResponse, to_response
-from app.services.analysis_service import AnalysisService
-
-logging.basicConfig(level=logging.INFO, format="%(asctime)s %(levelname)s %(name)s: %(message)s")
-logger = logging.getLogger("ecohabit")
-
-if get_settings().test_scenario != "none":
-    logger.warning("TEST_SCENARIO=%s is active: the API is deliberately broken for testing!",
-                   get_settings().test_scenario)
-
-app = FastAPI(
-    title="EcoHabit API",
-    version=__version__,
-    description="Backend for the EcoHabit Android app: analyzes eco-friendly actions with AI.",
-)
-register_error_handlers(app)
+from app.api.error_handlers import register_error_handlers
+from app.api.routes import analyze, health
+from app.core.config import get_settings
+from app.core.logging import get_logger, setup_logging
 
 
+def create_app() -> FastAPI:
+    setup_logging()
+    scenario = get_settings().test_scenario
+    if scenario != "none":
+        get_logger().warning("TEST_SCENARIO=%s is active: the API is deliberately broken for testing!", scenario)
 
-def get_ai_client(settings: Settings = Depends(get_settings)) -> AnalysisProvider:
-    if settings.test_scenario == "ai_error":
-        return FailingProvider()
-    if settings.ai_mode == "fake":
-        return MockProvider()
-    if not settings.ai_configured:
-        return NotConfiguredProvider()
-    return GeminiProvider(
-        api_key=settings.gemini_api_key.get_secret_value(),
-        model=settings.gemini_model,
-        timeout_seconds=settings.ai_timeout_seconds,
+    application = FastAPI(
+        title="EcoHabit API",
+        version=__version__,
+        description="Backend for the EcoHabit Android app: analyzes eco-friendly actions with AI.",
     )
+    register_error_handlers(application)
+    application.include_router(health.router)
+    application.include_router(analyze.router)
+    return application
 
 
-def get_analysis_service(ai_client: AnalysisProvider = Depends(get_ai_client)) -> AnalysisService:
-    return AnalysisService(ai_client)
-
-
-@app.get("/health", response_model=HealthResponse, tags=["service"])
-def health(settings: Settings = Depends(get_settings)) -> HealthResponse:
-    """Checks that the service is running."""
-    return HealthResponse(status="ok", version=__version__, ai_configured=settings.ai_configured)
-
-
-_ERROR_RESPONSES = {
-    status: {"model": ErrorResponse, "description": description}
-    for status, description in {
-        400: "Body is not valid JSON",
-        422: "Validation error (missing, too short/long text, invalid distance_km, unknown fields)",
-        500: "Unexpected server error",
-        502: "AI error or unexpected AI answer",
-        503: "AI not configured or rate limited",
-        504: "AI timeout",
-    }.items()
-}
-
-
-@app.post("/api/v1/analyze", response_model=AnalyzeResponse, responses=_ERROR_RESPONSES, tags=["analysis"])
-def analyze(
-    request: AnalyzeRequest,
-    service: AnalysisService = Depends(get_analysis_service),
-    settings: Settings = Depends(get_settings),
-) -> AnalyzeResponse | Response:
-    """Analyzes a described eco action: category, estimated CO₂ saved and a tip."""
-    if settings.test_scenario == "invalid_json":
-        # Deliberately broken body with status 200, to check that the app does not crash.
-        return Response(content='{"category": "transport", "is_eco', media_type="application/json")
-    return to_response(service.analyze(request.text, request.distance_km))
+app = create_app()

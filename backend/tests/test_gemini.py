@@ -176,7 +176,7 @@ def test_endpoint_gemini_bad_key_is_controlled(make_client_fixture):
 
 
 def test_endpoint_uses_gemini_when_key_set(make_client_fixture, monkeypatch):
-    import app.main
+    import app.api.dependencies
 
     created = {}
 
@@ -188,7 +188,7 @@ def test_endpoint_uses_gemini_when_key_set(make_client_fixture, monkeypatch):
             from app.domain.models import ProviderResult
             return ProviderResult("water", True, 0.1, "Nice")
 
-    monkeypatch.setattr(app.main, "GeminiProvider", FakeGemini)
+    monkeypatch.setattr(app.api.dependencies, "GeminiProvider", FakeGemini)
     response = make_client_fixture(ai_mode="gemini", gemini_api_key="k123", gemini_model="m1").post(
         "/api/v1/analyze", json={"text": "Short shower"}
     )

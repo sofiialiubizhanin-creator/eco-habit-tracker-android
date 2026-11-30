@@ -1,12 +1,11 @@
 """Error handling: every error becomes the common JSON format, with no internal details."""
 
-import logging
-
 from fastapi import FastAPI, Request
 from fastapi.exceptions import RequestValidationError
 from fastapi.responses import JSONResponse
 from starlette.exceptions import HTTPException as StarletteHTTPException
 
+from app.core.logging import get_logger
 from app.domain.errors import (
     AIBadResponseError,
     AIBusyError,
@@ -19,7 +18,7 @@ from app.domain.errors import (
 from app.domain.models import DISTANCE_MAX_KM, TEXT_MAX_LENGTH, TEXT_MIN_LENGTH
 from app.schemas.analyze import ErrorBody, ErrorDetail, ErrorResponse
 
-logger = logging.getLogger("ecohabit")
+logger = get_logger()
 
 
 def error_response(

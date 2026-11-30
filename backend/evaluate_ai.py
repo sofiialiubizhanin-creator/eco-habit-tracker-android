@@ -20,7 +20,7 @@ from pathlib import Path
 
 import httpx
 
-from app.config import get_settings
+from app.core.config import get_settings
 
 OUTPUT = Path(__file__).resolve().parent.parent / "docs" / "ai-evaluation.md"
 PAUSE_SECONDS = 5  # pause between requests: stays within the free-tier rate limit
