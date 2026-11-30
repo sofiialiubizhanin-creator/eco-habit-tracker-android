@@ -25,10 +25,12 @@ import com.ecohabit.app.ui.analyze.AnalyzeScreen
 import com.ecohabit.app.ui.analyze.AnalyzeViewModel
 import com.ecohabit.app.ui.history.HistoryScreen
 import com.ecohabit.app.ui.history.HistoryViewModel
+import com.ecohabit.app.ui.progress.ProgressScreen
+import com.ecohabit.app.ui.progress.ProgressViewModel
 import com.ecohabit.app.ui.theme.EcoHabitTheme
 
 /** The two tabs of the bottom bar. */
-private enum class Tab { ANALYZE, HISTORY }
+private enum class Tab { ANALYZE, HISTORY, PROGRESS }
 
 class MainActivity : ComponentActivity() {
 
@@ -48,6 +50,10 @@ class MainActivity : ComponentActivity() {
 
     private val historyViewModel: HistoryViewModel by viewModels {
         viewModelFactory { initializer { HistoryViewModel(app.historyRepository, app.ecoRepository) } }
+    }
+
+    private val progressViewModel: ProgressViewModel by viewModels {
+        viewModelFactory { initializer { ProgressViewModel(app.historyRepository) } }
     }
 
     override fun onCreate(savedInstanceState: Bundle?) {
@@ -76,6 +82,12 @@ class MainActivity : ComponentActivity() {
                                 icon = { Text("🕘") },
                                 label = { Text(stringResource(R.string.tab_history)) },
                             )
+                            NavigationBarItem(
+                                selected = tab == Tab.PROGRESS,
+                                onClick = { tab = Tab.PROGRESS },
+                                icon = { Text("🏆") },
+                                label = { Text(stringResource(R.string.tab_progress)) },
+                            )
                         }
                     },
                 ) { innerPadding ->
@@ -83,6 +95,7 @@ class MainActivity : ComponentActivity() {
                     when (tab) {
                         Tab.ANALYZE -> AnalyzeScreen(viewModel = analyzeViewModel, modifier = content)
                         Tab.HISTORY -> HistoryScreen(viewModel = historyViewModel, modifier = content)
+                        Tab.PROGRESS -> ProgressScreen(viewModel = progressViewModel, modifier = content)
                     }
                 }
             }

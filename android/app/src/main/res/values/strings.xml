@@ -29,6 +29,39 @@
     <!-- Tabs -->
     <string name="tab_analyze">Analyze</string>
     <string name="tab_history">History</string>
+    <string name="tab_progress">Progress</string>
+
+    <!-- Progress: weekly checklist and badges -->
+    <string name="progress_week_title">This week</string>
+    <string name="progress_week_range">%1$s – %2$s · resets every Monday</string>
+    <string name="progress_week_complete">🎉 Week complete! All goals done.</string>
+    <string name="progress_badges_title">Badges (%1$d / %2$d)</string>
+    <string name="progress_badge_earned">✓ Earned</string>
+    <string name="progress_note">Calculated from your history: only completed results count, kilometres come from the distance field. Deleting records can lock a badge again.</string>
+    <string name="progress_value_km">%1$s / %2$s km</string>
+    <string name="progress_value_kg">%1$s / %2$s kg</string>
+    <string name="progress_value_count">%1$s / %2$s</string>
+    <string name="goal_cycle_or_walk">Cycle or walk 20 km</string>
+    <string name="goal_plant_meals">3 plant-based meals</string>
+    <string name="goal_recycle">Recycle or reuse 2 times</string>
+    <string name="goal_save_water">Save water 3 times</string>
+    <string name="goal_save_co2">Save 5 kg CO₂</string>
+    <string name="badge_cyclist">Cyclist</string>
+    <string name="badge_cyclist_goal">100 km by bicycle</string>
+    <string name="badge_walker">Walker</string>
+    <string name="badge_walker_goal">50 km on foot</string>
+    <string name="badge_commuter">Commuter</string>
+    <string name="badge_commuter_goal">20 public transport trips</string>
+    <string name="badge_recycler">Recycler</string>
+    <string name="badge_recycler_goal">10 waste actions</string>
+    <string name="badge_green_eater">Green Eater</string>
+    <string name="badge_green_eater_goal">10 plant-based meals</string>
+    <string name="badge_water_saver">Water Saver</string>
+    <string name="badge_water_saver_goal">10 water actions</string>
+    <string name="badge_co2_hero">CO₂ Hero</string>
+    <string name="badge_co2_hero_goal">50 kg CO₂ saved in total</string>
+    <string name="badge_perfect_week">Perfect Week</string>
+    <string name="badge_perfect_week_goal">A week with the whole checklist done</string>
 
     <!-- History -->
     <string name="history_title">History (%1$d)</string>

@@ -1749,3 +1749,10 @@ The agent stops here for the student's phone check (install over the current app
 ```
 
 **Step 3 result (progress logic):** `domain/progress/Progress.kt`, pure Kotlin with no Android. It has the checklist goals (5) and badges (8) as enums with emoji and target; `weekStart`/`nextWeekStart` (Monday 00:00 in the phone's time zone, via `Calendar`, safe around daylight-saving changes); `weeklyChecklist`, `badges` and `perfectWeeks`. Only COMPLETE records count; kilometres come from the distance field and the transport mode. 9 unit tests: week boundaries (Sunday 23:59 / Monday 00:00), only this week, all goals done, waiting/non-eco/other modes ignored, the progress bar cap, Cyclist exactly at 100 km, count badges and CO₂ Hero, Perfect Week, empty history. 82 Android unit tests.
+
+**Step 4 result (Progress tab):**
+- `ui/progress/ProgressViewModel.kt`: recalculates the checklist and badges whenever the history changes.
+- `ui/progress/ProgressScreen.kt`: "This week" with the dates and "resets every Monday", 5 checklist cards with progress bars ("12.5 / 20 km"; ✅ when done), "🎉 Week complete!", a badge grid with 2 per row (big emoji sticker, faded while locked, progress bar, "✓ Earned"), and a note that it's calculated from the history. Preview included.
+- A third tab **🏆 Progress** in `MainActivity`; 36 new strings.
+
+1 ViewModel test (Loading → content → badge earned after a new record → locked again after clearing). 83 Android unit tests. The agent stops here for the student's phone check.
