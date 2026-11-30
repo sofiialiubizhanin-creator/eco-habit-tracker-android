@@ -1739,3 +1739,13 @@ push and proceed to step that would require my manual checking.
 - 4 new Android unit tests (73 in total, all passed on the JVM).
 
 The agent stops here for the student's phone check (install over the current app, history kept).
+
+---
+
+## Prompt 113: Migration check passed, continue to the next manual check
+
+```
+154 and 73 passed, history kept, proceed to next manual check
+```
+
+**Step 3 result (progress logic):** `domain/progress/Progress.kt`, pure Kotlin with no Android. It has the checklist goals (5) and badges (8) as enums with emoji and target; `weekStart`/`nextWeekStart` (Monday 00:00 in the phone's time zone, via `Calendar`, safe around daylight-saving changes); `weeklyChecklist`, `badges` and `perfectWeeks`. Only COMPLETE records count; kilometres come from the distance field and the transport mode. 9 unit tests: week boundaries (Sunday 23:59 / Monday 00:00), only this week, all goals done, waiting/non-eco/other modes ignored, the progress bar cap, Cyclist exactly at 100 km, count badges and CO₂ Hero, Perfect Week, empty history. 82 Android unit tests.
