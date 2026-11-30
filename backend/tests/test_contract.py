@@ -1,0 +1,166 @@
+"""Contract tests: the HTTP behaviour of the scenario "Analyze an eco action", fixed BEFORE the Phase 5 refactoring.
+
+Rules: only HTTP requests and JSON responses are checked; no imports from `app`. All wiring goes through
+tests/contract_client.py. This file must not be edited during the refactoring (Phase 5, steps 2–5): if it stays
+green, the API didn't change.
+"""
+
+import pytest
+
+from tests.contract_client import make_contract_client, reset
+
+URL = "/api/v1/analyze"
+RESULT_KEYS = {"category", "is_eco_action", "co2_saved_kg", "tip", "processing_time_ms"}
+
+
+@pytest.fixture(autouse=True)
+def _cleanup():
+    yield
+    reset()
+
+
+def assert_error(response, status, code, message):
+    assert response.status_code == status
+    body = response.json()
+    assert set(body) == {"error"}
+    assert body["error"]["code"] == code
+    assert body["error"]["message"] == message
+    return body["error"]
+
+
+# --- service endpoints --------------------------------------------------------------------------
+
+def test_health():
+    response = make_contract_client(ai_mode="fake").get("/health")
+    assert response.status_code == 200
+    assert response.json() == {"status": "ok", "version": "0.1.0", "ai_configured": True}
+
+
+def test_health_without_key():
+    assert make_contract_client(ai_mode="gemini").get("/health").json()["ai_configured"] is False
+
+
+# --- success ----------------------------------------------------------------------------------
+
+def test_success_fake_mode():
+    response = make_contract_client(ai_mode="fake").post(URL, json={"text": "  Cycled 5 km instead of the bus  "})
+    assert response.status_code == 200
+    body = response.json()
+    assert set(body) == RESULT_KEYS
+    assert body["category"] == "transport"
+    assert body["is_eco_action"] is True
+    assert body["co2_saved_kg"] == 0.5
+    assert body["tip"] == "[test mode] Nice transport action! Try to repeat it this week."
+    assert isinstance(body["processing_time_ms"], int)
+
+
+def test_success_fake_mode_with_distance():
+    body = make_contract_client(ai_mode="fake").post(
+        URL, json={"text": "Walked to university", "distance_km": 10}
+    ).json()
+    assert body["co2_saved_kg"] == 1.5
+
+
+def test_not_eco_action():
+    body = make_contract_client(ai_mode="fake").post(URL, json={"text": "Watched a movie"}).json()
+    assert (body["category"], body["is_eco_action"], body["co2_saved_kg"]) == ("other", False, 0.0)
+
+
+def test_distance_field_overrides_ai_distance():
+    body = make_contract_client("used_other_distance").post(
+        URL, json={"text": "Cycled 65 km instead of driving", "distance_km": 20}
+    ).json()
+    assert body["co2_saved_kg"] == 3.08
+
+
+# --- request errors ----------------------------------------------------------------------------
+
+def test_empty_text():
+    error = assert_error(
+        make_contract_client(ai_mode="fake").post(URL, json={"text": "   "}),
+        422, "VALIDATION_ERROR", "Text must be between 3 and 500 characters.",
+    )
+    assert error["details"] == [{"field": "text", "issue": "too_short"}]
+
+
+def test_missing_text():
+    error = assert_error(
+        make_contract_client(ai_mode="fake").post(URL, json={}),
+        422, "VALIDATION_ERROR", "Field 'text' is required.",
+    )
+    assert error["details"] == [{"field": "text", "issue": "missing"}]
+
+
+@pytest.mark.parametrize("distance, issue", [(0, "too_small"), (250, "too_large"), ("5", "invalid_type")])
+def test_invalid_distance(distance, issue):
+    error = assert_error(
+        make_contract_client(ai_mode="fake").post(URL, json={"text": "Walked to uni", "distance_km": distance}),
+        422, "VALIDATION_ERROR", "Distance must be a number greater than 0 and at most 200 km.",
+    )
+    assert error["details"] == [{"field": "distance_km", "issue": issue}]
+
+
+def test_unknown_field():
+    error = assert_error(
+        make_contract_client(ai_mode="fake").post(URL, json={"text": "Cycled", "name": "Anna"}),
+        422, "VALIDATION_ERROR", "Request contains unknown fields. Only 'text' and 'distance_km' are allowed.",
+    )
+    assert error["details"] == [{"field": "name", "issue": "unknown_field"}]
+
+
+def test_invalid_json():
+    response = make_contract_client(ai_mode="fake").post(
+        URL, content=b'{"text": "broken', headers={"Content-Type": "application/json"}
+    )
+    error = assert_error(response, 400, "INVALID_JSON", "Request body is not valid JSON.")
+    assert error["details"] is None
+
+
+def test_not_found_and_wrong_method():
+    client = make_contract_client(ai_mode="fake")
+    assert_error(client.get("/nothing"), 404, "NOT_FOUND", "Endpoint not found.")
+    assert_error(client.get(URL), 405, "METHOD_NOT_ALLOWED", "HTTP method not allowed for this endpoint.")
+
+
+# --- AI errors (controlled, no internal details) ---------------------------------------------------
+
+@pytest.mark.parametrize(
+    "provider, status, code, message",
+    [
+        ("timeout", 504, "AI_TIMEOUT", "AI service did not respond in time. Please try again."),
+        ("busy", 503, "AI_BUSY", "AI service is busy right now. Please try again in a minute."),
+        ("rate_limited", 503, "AI_RATE_LIMITED", "AI service limit reached. Please try again later."),
+        ("service_error", 502, "AI_ERROR", "AI service is temporarily unavailable. Please try again."),
+        ("bad_answer", 502, "AI_BAD_RESPONSE", "AI service returned an unexpected answer. Please try again."),
+        ("crash", 500, "INTERNAL_ERROR", "Internal server error. Please try again later."),
+    ],
+)
+def test_ai_errors(provider, status, code, message):
+    response = make_contract_client(provider).post(URL, json={"text": "Cycled to work"})
+    assert_error(response, status, code, message)
+    assert "stub" not in response.text and "secret" not in response.text
+
+
+def test_not_configured():
+    assert_error(
+        make_contract_client(ai_mode="gemini").post(URL, json={"text": "Cycled to work"}),
+        503, "AI_NOT_CONFIGURED", "AI service is not configured on the server.",
+    )
+
+
+# --- test scenarios (used by the mandatory checks) -----------------------------------------------------
+
+def test_scenario_ai_error():
+    assert_error(
+        make_contract_client(ai_mode="fake", test_scenario="ai_error").post(URL, json={"text": "Cycled to work"}),
+        502, "AI_ERROR", "AI service is temporarily unavailable. Please try again.",
+    )
+
+
+def test_scenario_invalid_json():
+    response = make_contract_client(ai_mode="fake", test_scenario="invalid_json").post(
+        URL, json={"text": "Cycled to work"}
+    )
+    assert response.status_code == 200
+    with pytest.raises(ValueError):
+        response.json()

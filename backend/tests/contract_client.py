@@ -1,0 +1,56 @@
+"""Builds a test client for the contract tests (tests/test_contract.py).
+
+This is the ONLY place where the contract tests touch the backend's internals (app wiring, settings,
+provider stubs). During the Phase 5 refactoring this adapter may change with the code; the contract tests
+themselves must stay unchanged, so they prove that the HTTP behaviour didn't change.
+"""
+
+from fastapi.testclient import TestClient
+
+from app.ai.base import (
+    AIBadResponseError,
+    AIBusyError,
+    AIRateLimitedError,
+    AIResult,
+    AIServiceError,
+    AITimeoutError,
+)
+from app.config import Settings, get_settings
+from app.main import app, get_ai_client
+
+
+class _StubProvider:
+    """Provider replacement with a fixed behaviour (no network)."""
+
+    def __init__(self, behaviour: str):
+        self.behaviour = behaviour
+
+    def analyze(self, text, distance_km=None):
+        if self.behaviour == "timeout":
+            raise AITimeoutError("stub timeout")
+        if self.behaviour == "busy":
+            raise AIBusyError("stub 503")
+        if self.behaviour == "rate_limited":
+            raise AIRateLimitedError("stub 429")
+        if self.behaviour == "service_error":
+            raise AIServiceError("stub secret-internal-detail")
+        if self.behaviour == "bad_answer":
+            return AIResult("space travel", True, 1.0, "Tip")
+        if self.behaviour == "crash":
+            raise RuntimeError("stub password=secret")
+        if self.behaviour == "used_other_distance":  # AI used 65 km from the text, 10 kg
+            return AIResult("transport", True, 10.0, "Tip", distance_used_km=65)
+        raise AssertionError(f"unknown behaviour {self.behaviour}")
+
+
+def make_contract_client(provider: str | None = None, **settings) -> TestClient:
+    """provider=None: the provider chosen by the settings (e.g. ai_mode="fake"); otherwise a stub behaviour."""
+    app.dependency_overrides.clear()
+    app.dependency_overrides[get_settings] = lambda: Settings(_env_file=None, **settings)
+    if provider is not None:
+        app.dependency_overrides[get_ai_client] = lambda: _StubProvider(provider)
+    return TestClient(app, raise_server_exceptions=False)
+
+
+def reset() -> None:
+    app.dependency_overrides.clear()

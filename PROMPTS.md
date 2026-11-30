@@ -1507,3 +1507,13 @@ push and start step 1
 ```
 
 **Result:** The Phase 5 plan was approved without changes and pushed. Step 1 (contract tests) started.
+
+**Step 1 result:** Added `backend/tests/test_contract.py`: 23 HTTP-only contract tests for the scenario (health; success in fake mode with exact values; distance; non-eco; distance override; empty/missing text, invalid distance ×3, unknown field, invalid JSON, 404/405 with exact codes and messages; AI timeout, busy, rate limit, service error, bad answer, crash, not configured, with exact messages and no leaked details; test scenarios `ai_error` and `invalid_json`). They import nothing from `app`; all wiring is in the adapter `tests/contract_client.py`, which may change during the refactoring while the contract file must not. README: Phase 5 option B, the scenario and the plan link. 116 backend tests pass.
+
+## Prompt 97: Push Phase 5 step 1
+
+```
+push and wait
+```
+
+**Result:** Step 1 (contract tests) pushed as its own commit.

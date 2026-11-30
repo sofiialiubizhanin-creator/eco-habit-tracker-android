@@ -146,3 +146,6 @@ Connect the phone (USB debugging on) and press **Run ▶**.
 - [x] Phase 3: knowledge base, plans with/without context, optional distance feature
 - [x] Phase 4: local history (Basic level): save, list, details, delete/clear, survives restart
 - [x] Phase 4 Advanced level: "waiting" requests without a connection, manual sending, double-send protection
+- [ ] Phase 5 (in progress): architecture refactoring, **option B: FastAPI backend**, scenario **"Analyze an eco action"**
+  (`POST /api/v1/analyze`), extension: fallback provider. Plan: [docs/plans/phase5-backend-refactoring-plan.md](docs/plans/phase5-backend-refactoring-plan.md).
+  The HTTP behaviour is fixed by contract tests (`backend/tests/test_contract.py`) that must stay unchanged during the refactoring.
