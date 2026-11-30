@@ -1053,3 +1053,24 @@ Configuration cache entry stored.
 *(Windows user name replaced with `<user>`; stack trace shortened.)*
 
 **Result:** Step 1 builds and runs: Room + KSP work with AGP 9. The test install failure is a known restriction of Xiaomi/MIUI phones (model 2209116AG): installing test APKs over USB needs "Install via USB" and "USB debugging (Security settings)" in Developer options. The app was uninstalled by the test runner and comes back with Run ▶. For a changed laptop IP: update `backend.url` in `local.properties` and Run ▶ again (optionally reserve a fixed IP in the router).
+
+---
+
+## Prompt 69: Instrumented test still fails after enabling the USB options
+
+```
+i have everything about usb checked; when i run dao again it does the same:
+Running tests on devices: 2209116AG - 13
+...
+Failed to uninstall package com.ecohabit.app.test. Output: Failure [DELETE_FAILED_INTERNAL_ERROR]
+...
+java.lang.SecurityException: You need the android.permission.INSTALL_GRANT_RUNTIME_PERMISSIONS permission to use the PackageManager.INSTALL_GRANT_RUNTIME_PERMISSIONS flag
+...
+BUILD SUCCESSFUL in 13s
+```
+
+*(Same log as prompt 68; repeated lines shortened.)*
+
+**Result:** The agent explained that the test runner installs the test APK with the "grant all permissions" flag, which MIUI still blocks. It offered: (1) reboot the phone and reconnect, (2) temporarily turn off "MIUI optimization", or (3) run the same DAO tests on the PC with Robolectric (a free test-only library), with no phone needed.
+
+**Decision:** Skip the DAO tests on the phone. `HistoryDaoTest` stays in the repository (it runs on phones without this restriction); the history is verified manually on the phone in step 6, and this limitation goes into the test report.
