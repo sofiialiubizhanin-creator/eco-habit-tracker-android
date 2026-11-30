@@ -51,6 +51,8 @@ removes unnecessary changes from the plan. Plans for larger tasks are saved in [
   "Save for later" after `NoConnection`, and becomes `COMPLETE` only through `completeWaiting` (never overwrite a
   completed record); never store errors, keys, addresses or device data; completed records are historic (never
   re-analyzed); deleting always needs a confirmation. Schema changes need a Room migration that keeps existing data.
+- **Progress:** the checklist and badges are calculated from `COMPLETE` records only (`domain/progress/`, pure Kotlin,
+  unit-tested); they are not stored. Kilometres come from the distance field and `transport_mode`.
 - Update the docs, the test report and [docs/requirements-checklist.md](docs/requirements-checklist.md) when behaviour changes.
 
 ## 5. Security and data

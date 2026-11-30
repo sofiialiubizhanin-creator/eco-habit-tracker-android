@@ -1766,3 +1766,5 @@ The agent stops here for the student's phone check (install over the current app
 ```
 
 **Step 5 result ("New badge"):** `AnalyzeViewModel` compares the earned badges before and after saving a result; `AnalyzeStatus.Success.newBadges` lists the ones earned by exactly this result. They are shown on the result card as "🎉 New badge: 🚲 Cyclist!". Nothing is claimed if saving or reading the history fails. 2 new tests (threshold crossed → shown once; save failure → none); the fake history now returns the saved records. 85 Android unit tests.
+
+**Step 6 result (docs + verification):** README (feature 8, tests 154/85, structure, Verify row, status), `architecture.md` (Progress in the diagram, components, DB schema v3 with `transport_mode`), `requirements.md` (FR 7–8 partly done by this feature), `security.md` (what the transport mode is; badges stay on the phone), the test report (section "Progress" with checks P1–P8; P1, P3, P4 and P7 already confirmed by the student, P2, P5, P6 and P8 to run), the requirements checklist, `ai-instructions.md` (progress rules), and the plan status. All links checked: 0 broken.

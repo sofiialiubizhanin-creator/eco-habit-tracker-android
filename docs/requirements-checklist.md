@@ -133,6 +133,16 @@ Where each requirement of the assignment is met in this repository.
 | Extension through the new structure, with tests | ✅ | Fallback provider (`infrastructure/providers/fallback.py`), `test_fallback.py`, 3 contract tests |
 | Full scenario, `git diff` reviewed, docs updated | ✅ | Steps reviewed before each push; phone + fallback check ([test-report.md → Phase 5](test-report.md#phase-5-backend-refactoring)) |
 
+## Extra feature: Progress (weekly checklist and badges)
+
+| Item | Status | Where |
+|---|---|---|
+| Plan, definition of done, files, approved before coding | ✅ | [plans/progress-badges-plan.md](plans/progress-badges-plan.md) |
+| Transport mode from the AI through the Phase 5 architecture | ✅ | `domain/models.py` (`TransportMode`), service normalization, `GeminiProvider` / `MockProvider`, schema |
+| Room schema v3 with migration, history kept | ✅ | `EcoDatabase.MIGRATION_2_3`; check P1 |
+| Weekly checklist and 8 badges, pure Kotlin with tests | ✅ | `domain/progress/Progress.kt`, `ProgressTest` |
+| Progress tab and "New badge" message | ✅ | `ui/progress/`, `AnalyzeViewModel`; checks P3–P5 |
+
 ## Constraints of the assignment
 
 | Constraint | Status |

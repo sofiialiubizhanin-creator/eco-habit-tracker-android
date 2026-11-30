@@ -1,6 +1,6 @@
 # Plan: Weekly Checklist and Badges ("Progress" tab)
 
-Status: **approved by the student**. Student's decisions: badges are **calculated from the history** (not stored),
+Status: **approved by the student and implemented** (steps 1–6). Results: [test-report.md → Progress](../test-report.md#progress-weekly-checklist-and-badges). Student's decisions: badges are **calculated from the history** (not stored),
 the **AI returns `transport_mode`**, the weekly checklist is **fixed and ticks automatically**.
 
 ## 1. Goal

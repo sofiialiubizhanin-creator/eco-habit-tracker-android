@@ -199,3 +199,33 @@ after every step. Step 6 extended the contract on purpose (field `source`, 3 fal
 
 Totals after Phase 5: backend **143** tests, Android **69** unit tests (+ 5 instrumented).
 
+---
+
+# Progress: Weekly Checklist and Badges
+
+Extra feature after Phase 5. Plan: [plans/progress-badges-plan.md](plans/progress-badges-plan.md).
+Use synthetic texts only. Kilometres count only for results with a distance and a transport mode
+(records saved before this feature have no mode).
+
+| # | Check | Steps | Expected | Actual | Result |
+|---|---|---|---|---|---|
+| P1 | **Migration v3** | Install over the previous version | History kept, app starts | As expected | ✅ (prompt 113) |
+| P2 | **Transport mode from the AI** | Swagger, real Gemini: "Cycled to university instead of driving", distance 5 | `"transport_mode": "bicycle"`; a non-transport text gives `null` | *(to fill in)* | *(✅/❌)* |
+| P3 | **Progress tab** | Open 🏆 Progress | "This week" with dates, 5 checklist items, 8 badges (locked ones faded with progress) | As expected | ✅ (prompt 114) |
+| P4 | **Checklist ticks itself** | Analyze "Cycled to university instead of driving", distance 12; "Ate a vegetarian lunch instead of a burger" | "Cycle or walk" 12 / 20 km; "3 plant-based meals" 1 / 3 | As expected | ✅ (prompt 114) |
+| P5 | **New badge** | Reach 100 km by bicycle (e.g. 60 km + 45 km) | The result that crosses 100 km shows "🎉 New badge: 🚲 Cyclist!"; Cyclist in colour with "✓ Earned"; the next result doesn't repeat the message | *(to fill in)* | *(✅/❌)* |
+| P6 | **Only completed results count** | Save a cycling request for later (backend stopped) | Progress unchanged until it is sent; after **Send now** it counts | *(to fill in)* | *(✅/❌)* |
+| P7 | **Deleting updates progress** | Delete a cycling record | Kilometres go down; a badge can become locked again | As expected | ✅ (prompt 114) |
+| P8 | **Regression** | Analyze, History, waiting requests, 6 Lab 2 checks | Unchanged | *(to fill in)* | *(✅/❌)* |
+
+## Automated tests (Progress feature)
+
+| Area | Tests |
+|---|---|
+| Backend `transport_mode` | contract `test_transport_mode` (4), `test_transport_mode_is_normalized` (6), `test_transport_mode_requested_and_parsed` |
+| App data and Room v3 | `transportMode_isMapped_unknownOrMissingIsNull`, `transportMode_isStoredAndRead`, `olderRecordsWithoutMode_readAsNull`, `sendingWaiting_storesTransportMode`; migration SQL v1 → v2 → v3 checked on SQLite |
+| Progress logic | `ProgressTest` (9): week boundaries, only this week, all goals, ignored records, progress cap, Cyclist at 100 km, count badges, Perfect Week, empty history |
+| Progress tab and new badge | `ProgressViewModelTest`, `resultThatCrossesTheThreshold_showsNewBadge_once`, `saveFailure_showsNoNewBadge` |
+
+Totals after the Progress feature: backend **154** tests, Android **85** unit tests (+ 5 instrumented).
+

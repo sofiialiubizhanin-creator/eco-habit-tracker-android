@@ -13,8 +13,8 @@ Status after Phase 4. ✅ = implemented and verified, ⏳ = not implemented (pos
 | 5 | **Backend health check.** `GET /health`. | ✅ Phase 2 | [api-spec.md, §2.1](api-spec.md#21-get-health) |
 | 6 | **Local history.** Each successful result is saved on the phone (text, distance, result, date/time); a History tab lists it newest first, shows details, and allows deleting one record or clearing all with confirmation. Records survive an app restart. | ✅ Phase 4 | [plans/phase4-history-plan.md](plans/phase4-history-plan.md), [test-report.md → Phase 4](test-report.md#phase-4-local-history) |
 | 6a | **Waiting requests.** When the backend can't be reached, the request can be saved as **waiting** and sent manually later; on success it gets the result and becomes complete; it can't be sent twice at the same time. | ✅ Phase 4 (Advanced) | [plans/phase4-advanced-plan.md](plans/phase4-advanced-plan.md), [test-report.md → Advanced](test-report.md#phase-4-advanced-waiting-requests) |
-| 7 | **Impact statistics.** Total CO₂ saved today, this week, this month. | ⏳ | — |
-| 8 | **Goals and reminders.** Weekly CO₂ goal, streak counter, daily reminder notification. | ⏳ | — |
+| 7 | **Impact statistics.** CO₂ saved this week (checklist) and in total (CO₂ Hero badge); per-day/month totals not shown. | ✅ partly (extra feature) | [plans/progress-badges-plan.md](plans/progress-badges-plan.md) |
+| 8 | **Goals and reminders.** A fixed weekly checklist with 5 goals that ticks itself from the history, and 8 badges for long-term achievements; daily reminder notifications are not implemented. | ✅ partly (extra feature) | [plans/progress-badges-plan.md](plans/progress-badges-plan.md), [test-report.md → Progress](test-report.md#progress-weekly-checklist-and-badges) |
 
 ## Non-functional requirements
 

@@ -36,6 +36,9 @@ Phone (EcoHabit app) --HTTP JSON, Wi-Fi--> Backend (FastAPI on PC) --HTTPS--> Ge
    The history survives an app restart.
 7. **No connection?** On "Can't reach the server" the request can be kept with **Save for later** (status ⏳ Waiting) and
    sent later from History with **Send now**; on success it gets its result.
+8. **Progress** tab 🏆: a weekly checklist (5 goals, ticks itself from this week's results, resets every Monday) and
+   8 badges with emoji stickers (e.g. 🚲 *Cyclist*: 100 km by bicycle), calculated from the history. A result that earns
+   a badge shows "🎉 New badge" on the result card. The AI also returns the transport mode (bicycle, walking, …).
 
 ## Tech stack
 
@@ -45,7 +48,7 @@ Phone (EcoHabit app) --HTTP JSON, Wi-Fi--> Backend (FastAPI on PC) --HTTPS--> Ge
 | Backend API | Python 3.12+, FastAPI, Pydantic, Uvicorn, httpx; layered: router → service → provider interface (Phase 5) |
 | AI component | Google Gemini API, `gemini-3.5-flash-lite` (free tier), called from the backend only |
 | Configuration | Environment variables (`backend/.env`), `android/local.properties`; neither is committed |
-| Tests | pytest (**143** backend tests, incl. 26 HTTP contract tests), JUnit + MockWebServer (**69** Android unit tests), 5 instrumented Room tests |
+| Tests | pytest (**154** backend tests, incl. 30 HTTP contract tests), JUnit + MockWebServer (**85** Android unit tests), 5 instrumented Room tests |
 
 ## Repository structure
 
@@ -55,11 +58,13 @@ android/                 Android Studio project (open this folder in Android Stu
     MainActivity.kt        bottom tabs Analyze / History
     EcoHabitApp.kt         creates the database and history repository
     domain/                app models, errors, input rules, HistoryRepository interface
+      progress/            weekly checklist and badges (pure Kotlin)
     data/                  network repository, Room history repository
       remote/              Retrofit API, JSON DTOs
       local/               Room entity, DAO, database
     ui/analyze/            Analyze screen, ViewModel, UI state
     ui/history/            History list, details, sending waiting requests, ViewModel
+    ui/progress/           Progress tab: checklist and badges, ViewModel
     ui/common/             shared category and error texts
   app/src/test/            unit tests (run on the PC)
   app/src/androidTest/     Room DAO test (runs on a phone)
@@ -114,16 +119,17 @@ Connect the phone (USB debugging on) and press **Run ▶**.
 
 | What | How | Expected |
 |---|---|---|
-| Backend tests | `python -m pytest` in `backend` (venv active) | 143 passed |
-| Backend contract only | `python -m pytest tests/test_contract.py` | 26 passed |
+| Backend tests | `python -m pytest` in `backend` (venv active) | 154 passed |
+| Backend contract only | `python -m pytest tests/test_contract.py` | 30 passed |
 | Fallback provider | `.env`: `AI_FALLBACK_ENABLED=true`, `TEST_SCENARIO=ai_error` → Analyze | `200`, `"source": "fallback"` |
-| Android unit tests | Android Studio: right-click `app/src/test/java` → **Run 'All Tests'** | 69 passed |
+| Android unit tests | Android Studio: right-click `app/src/test/java` → **Run 'All Tests'** | 85 passed |
 | Room DAO tests | Right-click `app/src/androidTest/.../HistoryDaoTest` → **Run** (phone connected) | 5 passed (blocked on some Xiaomi phones, see [test-report.md](docs/test-report.md#phase-4-local-history)) |
 | API by hand | Swagger UI → `POST /api/v1/analyze`, examples in [backend/README.md](backend/README.md) | Responses as in [api-spec.md](docs/api-spec.md) |
 | AI quality | Second window: `.venv\Scripts\python evaluate_ai.py` (backend running with `AI_MODE=gemini`) | Writes [docs/ai-evaluation.md](docs/ai-evaluation.md) |
 | Main scenario | The 6 mandatory checks in [test-report.md](docs/test-report.md) | All pass |
 | Distance field | Swagger rows in [backend/README.md](backend/README.md); "Phase 3" in [test-report.md](docs/test-report.md#phase-3-distance-field) | Field overrides the text |
 | History | Checks H1–H11 in [test-report.md](docs/test-report.md#phase-4-local-history) | All pass, also after a restart |
+| Progress and badges | Checks P1–P8 in [test-report.md](docs/test-report.md#progress-weekly-checklist-and-badges) | All pass |
 | Waiting requests | Checks W1–W9 in [test-report.md](docs/test-report.md#phase-4-advanced-waiting-requests) | All pass |
 
 ## Documentation (knowledge base)
@@ -153,3 +159,5 @@ Connect the phone (USB debugging on) and press **Run ▶**.
   (`POST /api/v1/analyze`): router → service → `AnalysisProvider` interface → Gemini / Mock providers, composition root,
   central error mapping; extension: **fallback provider**. Plan: [docs/plans/phase5-backend-refactoring-plan.md](docs/plans/phase5-backend-refactoring-plan.md).
   No regression: the contract tests (`backend/tests/test_contract.py`) were not changed during the refactoring.
+- [x] Extra: **Progress** tab with weekly checklist and badges, transport mode from the AI, Room schema v3.
+  Plan: [docs/plans/progress-badges-plan.md](docs/plans/progress-badges-plan.md).

@@ -9,7 +9,8 @@ flowchart LR
     User((User))
 
     subgraph Mobile["Android app (Kotlin, Jetpack Compose, MVVM)"]
-        Tabs["MainActivity<br/>bottom tabs: Analyze / History"]
+        Tabs["MainActivity<br/>bottom tabs: Analyze / History / Progress"]
+        ProgressUI["ProgressScreen + ProgressViewModel<br/>weekly checklist, badges<br/>(domain/progress: pure Kotlin)"]
         AnalyzeUI["AnalyzeScreen<br/>text, optional distance (km),<br/>Analyze, result / error + Retry"]
         AnalyzeVM["AnalyzeViewModel<br/>Idle / Loading / Success / Error"]
         Repo["NetworkEcoRepository<br/>validates input, JSON → domain,<br/>exceptions → AnalysisError"]
@@ -17,7 +18,7 @@ flowchart LR
         HistoryUI["HistoryScreen + HistoryDetailScreen<br/>list, details, delete / clear (confirm),<br/>Send now for WAITING records"]
         HistoryVM["HistoryViewModel<br/>Loading / Empty / Content,<br/>sending guard"]
         HistoryRepo["RoomHistoryRepository"]
-        DB[("Room: ecohabit.db (schema v2)<br/>table history_records<br/>COMPLETE / WAITING")]
+        DB[("Room: ecohabit.db (schema v3)<br/>table history_records<br/>COMPLETE / WAITING, transport_mode")]
     end
 
     subgraph Backend["Backend (Python, FastAPI) on the PC"]
@@ -37,6 +38,8 @@ flowchart LR
     User --> Tabs
     Tabs --> AnalyzeUI
     Tabs --> HistoryUI
+    Tabs --> ProgressUI
+    ProgressUI -- "observes" --> HistoryRepo
     AnalyzeUI <--> AnalyzeVM
     AnalyzeVM --> Repo --> Http
     Http -- "HTTP JSON over Wi-Fi<br/>http://&lt;PC LAN IP&gt;:8000" --> Analyze
@@ -84,6 +87,7 @@ flowchart LR
 | Navigation | `MainActivity.kt` | Bottom tabs, system Back closes details, creates the ViewModels |
 | Dependency container | `EcoHabitApp.kt` | Creates the Room database and `HistoryRepository` once |
 | Analyze UI | `ui/analyze/AnalyzeScreen.kt`, `AnalyzeUiState.kt`, `AnalyzeViewModel.kt` | Input, 4 states, Retry, saving successful results |
+| Progress | `domain/progress/Progress.kt`, `ui/progress/ProgressScreen.kt`, `ProgressViewModel.kt` | Weekly checklist and badges calculated from `COMPLETE` records; "new badge" detection in `AnalyzeViewModel` |
 | History UI | `ui/history/HistoryScreen.kt`, `HistoryDetailScreen.kt`, `SendUi.kt`, `HistoryViewModel.kt`, `HistoryUiState.kt` | List, empty/loading states, details, delete/clear with confirmation, sending waiting requests |
 | Shared UI | `ui/common/CategoryUi.kt`, `ErrorUi.kt` | Category names/emojis, error texts |
 | Domain | `domain/EcoAnalysis.kt`, `AnalysisError.kt`, `HistoryRecord.kt` | App models, error types, input rules, `HistoryRepository` interface |
@@ -111,7 +115,7 @@ Since Phase 5 (option B), the backend follows **router → service → provider 
 Domain errors are mapped to HTTP in **one table** (`DOMAIN_ERRORS` in `api/error_handlers.py`). Plan and reasons:
 [plans/phase5-backend-refactoring-plan.md](plans/phase5-backend-refactoring-plan.md).
 
-## Local database (Room, schema version 2)
+## Local database (Room, schema version 3)
 
 Table `history_records` in `ecohabit.db` (app-private storage):
 
@@ -124,8 +128,10 @@ Table `history_records` in `ecohabit.db` (app-private storage):
 | `category`, `is_eco_action`, `co2_saved_kg`, `tip`, `processing_time_ms` | nullable | the result; `NULL` while `WAITING` |
 | `status` | TEXT | `COMPLETE` or `WAITING` |
 | `completed_at` | INTEGER, nullable | when the result was received; list order = `COALESCE(completed_at, created_at)` newest first |
+| `transport_mode` | TEXT, nullable | schema v3: `bicycle`, `walking`, `public_transport`, `carpool`, `other` for transport results; `NULL` otherwise and for older records |
 
-Migration 1 → 2 (Phase 4 Advanced) rebuilds the table and keeps all existing records. A row is shown as complete only
+Migration 1 → 2 (Phase 4 Advanced) rebuilds the table and keeps all existing records; migration 2 → 3 (Progress
+feature) adds the nullable `transport_mode` column. A row is shown as complete only
 if its status is `COMPLETE` **and** it has a full result.
 
 Detailed contracts: [api-spec.md](api-spec.md). How to run everything: [integration.md](integration.md).
