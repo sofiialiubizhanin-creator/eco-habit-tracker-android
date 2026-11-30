@@ -1956,3 +1956,22 @@ regression results pushed
 ```
 
 **Result:** Comparison of `docs/phase6-regression-results.md` with the baseline: 11/13 as at the baseline, the same deviations (cases 6 and 8), identical category and eco yes/no in 13/13 cases, distance scaling and the field override unchanged; only CO₂ values varied in 3 cases (normal model variation), and the median time was 1054 vs 993 ms. **No regression.** The comparison table is in `docs/baseline-phase6.md`, and check C8 is ✅ in the test report. Phase 6 complete.
+
+---
+
+## Prompt 125: Describe the Phase 6 stages
+
+```
+please describe this with our information
+Етап 1 Зафіксувати вихідну 
+
+Етап 2 Визначити зміну та критерії приймання 
+
+Етап 3 Спланувати реалізацію 
+
+Етап 4 Реалізувати та інтегрувати 
+
+Етап 5 Оцінити результат
+```
+
+**Result:** A description of Phase 6 (Weekly Eco Coach) by the 5 stages was given in chat, built from the project's documents (baseline, plan, coach evaluation, test report, commits). No repository documents were changed.
