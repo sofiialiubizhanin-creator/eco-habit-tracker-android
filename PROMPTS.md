@@ -1677,3 +1677,19 @@ Right now i need to do report for a brief, and i'm not sure what exactly i shoul
 ```
 
 **Result:** The agent wrote short report texts (in Ukrainian) for stages 3–10, each with evidence: files, commits, test counts and checks.
+
+---
+
+## Prompt 110: Text for the report, Knowledge Base phase (Phase 3)
+
+```
+here do the same please, it's about knowledge base phase
+Knowledge Base описує реальний стан mobile, backend та AI-компонента.
+• Coding agent правильно пояснює призначення системи та потік даних.
+• Студент демонструє різницю між запитом без контексту і запитом з Knowledge Base.
+• Одна нова функція реалізована через план, невеликі зміни та перевірку git diff.
+• Попередній сценарій з Лабораторної роботи 2 продовжує працювати.
+• Документація оновлена відповідно до фактичної реалізації.
+```
+
+**Result:** The agent wrote short report texts (in Ukrainian) for the 6 expected results of Phase 3, each with evidence: documents, commits and checks.
