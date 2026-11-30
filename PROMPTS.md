@@ -1924,3 +1924,13 @@ baseline pushed, proceed to steps until i have to do manual check
 - Progress tab: a "💡 Weekly Eco Coach" card (button, loading, suggestion cards with ≈ CO₂, a "rough plan" note for the fallback, an all-done message, an error with Retry); previews.
 
 8 new tests (4 ViewModel, 4 repository with MockWebServer); 93 Android unit tests (+ template). The agent stops for the student's manual checks (coach evaluation with Gemini, phone).
+
+---
+
+## Prompt 123: Tests, coach evaluation and phone checks done
+
+```
+all tests passed, coach evaluation pushed, phone checks work
+```
+
+**Result:** 189 backend and 94 Android tests (incl. template) pass on the student's PC; the coach works on the phone (plan, new plan, backend stopped → error → Retry). Coach evaluation with Gemini: **all 7 acceptance criteria met** (8/8 valid, raw targeting 100 % (17/17), coverage 7/7, furthest goal 6/7 (the miss is a tie), all-done without an AI call, language 8/8, median 1345 ms). Conclusions written in `docs/coach-evaluation.md`.
