@@ -106,10 +106,6 @@ fun HistoryDetailScreen(
     }
 }
 
-/** 2.0 -> "2", 2.5 -> "2.5" (no locale-dependent trailing zeros). */
-internal fun formatKm(km: Double): String =
-    if (km % 1.0 == 0.0) km.toLong().toString() else km.toBigDecimal().stripTrailingZeros().toPlainString()
-
 @Preview(showBackground = true, name = "History: details")
 @Composable
 private fun PreviewDetail() = EcoHabitTheme {

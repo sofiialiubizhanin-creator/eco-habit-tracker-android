@@ -1244,3 +1244,13 @@ push and proceed
 ```
 
 **Result:** The Advanced plan was approved without changes and pushed. Step 1 (schema v2 + migration) started.
+
+**Advanced step 1 result:** Room schema version 2: the result columns are nullable, there is a new `completed_at` column and a `WAITING` status. `MIGRATION_1_2` rebuilds the table and copies every row (`completed_at = created_at`). New DAO queries: `findWaiting` (null-safe comparison of text and distance) and `completeWaiting` (updates only while the row is `WAITING`). The list is ordered by `COALESCE(completed_at, created_at)`. The repository sets `completed_at` and skips rows without a result for now. `formatKm` moved to `HistoryUiState.kt`. The migration SQL was checked by the agent on a real SQLite database (v1 table with 3 records → all kept, nullability correct, IDs continue, conditional update works once). 3 new unit tests (56 in total).
+
+## Prompt 86: Push Advanced step 1
+
+```
+push and wait
+```
+
+**Result:** Advanced step 1 pushed as its own commit. The agent waits for the migration check on the phone.

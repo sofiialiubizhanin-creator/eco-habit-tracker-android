@@ -40,6 +40,7 @@ class HistoryDaoTest {
         tip = "Keep cycling!",
         processingTimeMs = 900,
         status = "COMPLETE",
+        completedAt = createdAt,
     )
 
     @Test

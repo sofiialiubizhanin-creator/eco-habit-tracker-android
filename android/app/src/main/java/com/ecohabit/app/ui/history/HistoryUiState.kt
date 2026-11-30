@@ -22,3 +22,7 @@ fun shortenForList(text: String, maxLength: Int = LIST_TEXT_MAX_LENGTH): String 
     val oneLine = text.replace(Regex("\\s+"), " ").trim()
     return if (oneLine.length <= maxLength) oneLine else oneLine.take(maxLength - 1).trimEnd() + "…"
 }
+
+/** Distance for display: 2.0 -> "2", 2.5 -> "2.5" (no locale-dependent trailing zeros). */
+internal fun formatKm(km: Double): String =
+    if (km % 1.0 == 0.0) km.toLong().toString() else km.toBigDecimal().stripTrailingZeros().toPlainString()

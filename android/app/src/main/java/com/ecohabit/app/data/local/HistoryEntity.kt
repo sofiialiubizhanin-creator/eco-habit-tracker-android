@@ -6,21 +6,25 @@ import androidx.room.Index
 import androidx.room.PrimaryKey
 
 /**
- * One saved analysis (docs/plans/phase4-history-plan.md, section 2).
- * Only successful results are stored. No error texts, keys, addresses or device identifiers.
+ * One saved request (docs/plans/phase4-history-plan.md, phase4-advanced-plan.md).
+ * COMPLETE: a successful result; WAITING: a request saved without a backend connection (result columns are null).
+ * No error texts, keys, addresses or device identifiers are stored.
  */
 @Entity(tableName = "history_records", indices = [Index("created_at")])
 data class HistoryEntity(
     @PrimaryKey(autoGenerate = true) val id: Long = 0,
-    /** Time the result was received, epoch milliseconds. */
+    /** Time the record was created (request prepared, or result received), epoch milliseconds. */
     @ColumnInfo(name = "created_at") val createdAt: Long,
     @ColumnInfo(name = "input_text") val inputText: String,
     @ColumnInfo(name = "distance_km") val distanceKm: Double?,
-    val category: String,
-    @ColumnInfo(name = "is_eco_action") val isEcoAction: Boolean,
-    @ColumnInfo(name = "co2_saved_kg") val co2SavedKg: Double,
-    val tip: String,
-    @ColumnInfo(name = "processing_time_ms") val processingTimeMs: Long,
-    /** "COMPLETE" at the Basic level ("WAITING" is reserved for the Advanced level). */
+    // Result: null while the record is WAITING.
+    val category: String?,
+    @ColumnInfo(name = "is_eco_action") val isEcoAction: Boolean?,
+    @ColumnInfo(name = "co2_saved_kg") val co2SavedKg: Double?,
+    val tip: String?,
+    @ColumnInfo(name = "processing_time_ms") val processingTimeMs: Long?,
+    /** "COMPLETE" or "WAITING". */
     val status: String,
+    /** Time the result was received; null while WAITING. */
+    @ColumnInfo(name = "completed_at") val completedAt: Long?,
 )
