@@ -1820,3 +1820,74 @@ push
 ```
 
 **Result:** The doc fixes were pushed.
+
+---
+
+# Phase 6: Extending the AI functionality
+
+## Prompt 120: Phase 6 definition
+
+```
+kk, it's fine for now. Let's move on to phase 6.
+## Phase 6:
+
+# Initial State and Expected Result
+The work is performed within the same Git repository. The initial version already includes a mobile interface, a backend, and a basic AI function.
+· One of the two equivalent options listed below has been implemented.
+· The input data, output, constraints, and acceptance criteria for the function are documented.
+· Data preparation, AI processing, and result handling are organized into distinct, clear functions or modules.
+· The new functionality is accessible via the mobile interface; the existing workflow remains intact.
+· Test cases and verification results are stored in the repository.
+
+# Selecting an Option
+Option A: Expanding an Existing Feature
+Add a meaningful capability—such as new features for prediction, support for additional classes, personalized recommendations, handling of uncertain results, or additional context.
+Document the initial behavior and compare it with the updated version.
+
+Option B: Adding a New Feature
+Add a distinct AI-driven feature that addresses a separate user task within the same product.
+This feature may utilize the outputs of the existing feature or operate independently. A separate model or a new endpoint is not strictly required; the solution should be determined by the specific task.
+Complete only one option.
+
+# Execution Sequence:
+Stage 1: Establish the Baseline Version
+Launch the MVP and replicate the five examples from Assignment 4. Record the version identifier, actual results, and known limitations.
+
+Stage 2: Define the Change and Acceptance Criteria
+Select Option A or B. Describe the action and the benefit of this feature. Define the data format and valid ranges, the response format, and scenarios where the system cannot provide a result. Select a quality metric and a specific acceptance criterion for the implementation.
+
+Stage 3: Plan the Implementation
+Identify the components to be modified and the data flow from mobile input to the final result. Update the API contract if necessary. Determine where the AI processing will take place: on the backend, via an external service, or on the device itself. Utilize the existing Knowledge Base ("vibe coding") if it was prepared during Assignment 3.
+
+Stage 4: Implementation and Integration:
+Separate the steps for data validation and preparation, model or algorithm invocation, and result transformation.
+Well-defined functions or small modules are sufficient; there is no need to rewrite the entire application architecture. Record the model version, parameters, and dependencies required for reproducibility.
+Integrate the new feature into the mobile user flow, ensuring the result is displayed clearly.
+Account for various states—such as loading, success, error, and the absence of a valid result—as well as the option to retry. Display a "confidence" score only if the component provides one and you can clearly explain its meaning; do not present an arbitrary score as the probability of correctness.
+
+Stage 5: Result Evaluation
+For Option A, compare the two versions using identical input examples. If the enhancement requires new data, maintain a shared dataset for the existing scenario while testing the new feature separately. For Option B, evaluate the new feature against specific criteria, and check the existing functionality for regressions.
+
+# System Verification and Documentation
+· Re-run the previous mobile scenario and compare the results with the existing baseline.
+· Test for invalid inputs, the unavailability of dependent services or models, and errors during processing or retries. The application should gracefully conclude the scenario and report the issue.
+· Implement a timeout for network calls. If a model runs on-device, verify error handling for model loading and ensure the data format is supported.
+· Update the README, the AI component description, the API contract, and the data flow diagram to reflect the actual changes.
+```
+
+**Clarifying questions from the agent and the user's answers:**
+
+| Question | Answer |
+|---|---|
+| Feature (one option) | Option B: Weekly Eco Coach (a personalised plan for the unmet weekly goals) |
+| Baseline examples | Our AI evaluation set (`evaluate_ai.py`, 13 cases) |
+
+**Result:** Plan `docs/plans/phase6-eco-coach-plan.md` written for review: baseline (tag `v1.0-baseline`, evaluation re-run, limitations); feature definition (user task, request/response format with ranges, no-result cases, no confidence score); metric and acceptance criteria (valid responses 8/8, targeting ≥ 90 %, coverage, language, latency); data flow and files (prepare → invoke → transform as separate steps; AI on the backend via Gemini); 6 steps; definition of done; risks.
+
+## Prompt 121: Approve the Phase 6 plan, continue until a manual check is needed
+
+```
+push and move on until i have to check something manually
+```
+
+**Result:** The plan was approved and pushed. The tag `v1.0-baseline` was created on the last commit before Phase 6 (`6b6f781`) and pushed. Steps 1 (baseline document prepared) and 2 (specification) followed; the agent stops for the student's baseline run of `evaluate_ai.py`.
