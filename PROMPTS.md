@@ -1016,3 +1016,40 @@ push and wait
 ```
 
 **Result:** Step 1 (Room setup) pushed as its own commit. The agent waits for the user's Gradle sync, build and `HistoryDaoTest` run on the phone.
+
+---
+
+## Prompt 68: Step 1 check, laptop IP change, instrumented test install error
+
+```
+1. pulled,
+2. synced and built, ran;
+3. if ip of my laptop (server) changed, what should i do to connect phone to it?
+4. i run HistoryDaoTest, my app was deleted from my device and i got this:
+
+> Task :app:connectedDebugAndroidTest
+Running tests on devices: 2209116AG - 13
+
+WARNING: A terminally deprecated method in sun.misc.Unsafe has been called
+WARNING: sun.misc.Unsafe::arrayBaseOffset has been called by com.google.protobuf.UnsafeUtil$MemoryAccessor (file:/C:/Users/<user>/.gradle/caches/modules-2/files-2.1/com.google.protobuf/protobuf-java/3.25.5/5ae5c9ec39930ae9b5a61b32b93288818ec05ec1/protobuf-java-3.25.5.jar)
+WARNING: Please consider reporting this to the maintainers of class com.google.protobuf.UnsafeUtil$MemoryAccessor
+WARNING: sun.misc.Unsafe::arrayBaseOffset will be removed in a future release
+Failed to uninstall package com.ecohabit.app.test. Output: Failure [DELETE_FAILED_INTERNAL_ERROR]
+ 
+ Error Output: 
+AndroidTestRunner failed on 3d5380100013
+java.lang.RuntimeException: Failed to install APK C:\Users\<user>\Documents\GitHub\eco-habit-tracker-android\android\app\build\intermediates\apk\androidTest\debug\app-debug-androidTest.apk: Performing Streamed Install
+ adb.exe: failed to install C:\Users\<user>\Documents\GitHub\eco-habit-tracker-android\android\app\build\intermediates\apk\androidTest\debug\app-debug-androidTest.apk: 
+Exception occurred while executing 'install':
+java.lang.SecurityException: You need the android.permission.INSTALL_GRANT_RUNTIME_PERMISSIONS permission to use the PackageManager.INSTALL_GRANT_RUNTIME_PERMISSIONS flag
+	at com.android.server.pm.PackageInstallerService.createSessionInternal(PackageInstallerService.java:803)
+	...
+
+BUILD SUCCESSFUL in 21s
+74 actionable tasks: 36 executed, 38 up-to-date
+Configuration cache entry stored.
+```
+
+*(Windows user name replaced with `<user>`; stack trace shortened.)*
+
+**Result:** Step 1 builds and runs: Room + KSP work with AGP 9. The test install failure is a known restriction of Xiaomi/MIUI phones (model 2209116AG): installing test APKs over USB needs "Install via USB" and "USB debugging (Security settings)" in Developer options. The app was uninstalled by the test runner and comes back with Run ▶. For a changed laptop IP: update `backend.url` in `local.properties` and Run ▶ again (optionally reserve a fixed IP in the router).
