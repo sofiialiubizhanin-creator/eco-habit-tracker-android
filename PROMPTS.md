@@ -1895,3 +1895,13 @@ push and move on until i have to check something manually
 **Step 1 result (baseline):** The tag push was refused by the session's git proxy (HTTP 403: tags can't be pushed from this session), so the commit `6b6f781` is the version identifier and the student can add the tag in GitHub Desktop. `docs/baseline-phase6.md` records the version (commit, backend 0.1.0, model and parameters, app schema v3, test counts), the method, and the known limitations. `evaluate_ai.py` got an `--output` option, so the baseline run writes `docs/baseline-phase6-results.md` without overwriting `ai-evaluation.md` (tested in fake mode).
 
 **Step 2 result (specification):** `docs/api-spec.md` section 6 "Weekly Eco Coach: POST /api/v1/coach" (request with ranges, response, example, no-result cases, no confidence score) and a new `docs/ai-component.md` (both AI functions: setup for reproducibility (model, temperature, timeout, retry, key, fallback, dependency versions), the pipelines including prepare → invoke → transform for the coach, prompt rules, providers, quality, privacy). README links added.
+
+---
+
+## Prompt 122: Baseline pushed, continue until a manual check is needed
+
+```
+baseline pushed, proceed to steps until i have to do manual check
+```
+
+**Baseline result** (student's run, `docs/baseline-phase6-results.md`): 11/13 as expected (case 6 "Watched a movie": `energy` instead of `other`; case 8: `transport` instead of `other`; both non-eco with 0 kg), distance scaling ×8.4, the field overrides the text, median server time 993 ms. Summary written in `docs/baseline-phase6.md`.
