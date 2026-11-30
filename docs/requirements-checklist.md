@@ -143,6 +143,22 @@ Where each requirement of the assignment is met in this repository.
 | Weekly checklist and 8 badges, pure Kotlin with tests | ✅ | `domain/progress/Progress.kt`, `ProgressTest` |
 | Progress tab and "New badge" message | ✅ | `ui/progress/`, `AnalyzeViewModel`; checks P3–P5 |
 
+## Phase 6: new AI feature (option B, Weekly Eco Coach)
+
+| Requirement | Status | Where |
+|---|---|---|
+| Baseline: version, actual results of the examples, known limitations | ✅ | [baseline-phase6.md](baseline-phase6.md), [baseline-phase6-results.md](baseline-phase6-results.md) (commit `6b6f781`) |
+| Action and benefit, data format and ranges, response, no-result cases | ✅ | [plans/phase6-eco-coach-plan.md](plans/phase6-eco-coach-plan.md) §2, [api-spec.md §6](api-spec.md#6-weekly-eco-coach-post-apiv1coach) |
+| Quality metric and acceptance criterion | ✅ | Plan §2; met: [coach-evaluation.md](coach-evaluation.md) |
+| Components, data flow, API contract, where the AI runs | ✅ | Plan §3, [architecture.md](architecture.md#weekly-eco-coach-data-flow-phase-6), backend via Gemini |
+| Separate steps: validation/preparation, AI invocation, result transformation | ✅ | `prepare_goals`, `CoachProvider.plan`, `transform_plan` in `services/coach_service.py` |
+| Model version, parameters, dependencies recorded | ✅ | [ai-component.md](ai-component.md) (`gemini-3.5-flash-lite`, temperature 0.4, JSON schema, 20 s timeout, versions) |
+| Feature in the mobile flow with loading, success, error, no result, retry | ✅ | Progress tab coach card; `ProgressViewModelTest`; checks C1–C5 |
+| No arbitrary confidence score | ✅ | None shown (explained in [api-spec.md §6.2](api-spec.md#62-response-200-ok-coachresponse)) |
+| Evaluation against criteria + regression of the existing feature | ✅ | [coach-evaluation.md](coach-evaluation.md); C8 in [test-report.md](test-report.md#phase-6-weekly-eco-coach) |
+| Invalid input, unavailable service, processing errors, retry, timeouts | ✅ | Contract tests for `/api/v1/coach`, `NetworkCoachRepositoryTest`; checks C3, C5–C7 |
+| README, AI component description, API contract, data flow diagram updated | ✅ | [README](../README.md), [ai-component.md](ai-component.md), [api-spec.md](api-spec.md), [architecture.md](architecture.md) |
+
 ## Constraints of the assignment
 
 | Constraint | Status |

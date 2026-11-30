@@ -1,6 +1,6 @@
 # Phase 6 Plan: Weekly Eco Coach (Option B, new AI feature)
 
-Status: **approved by the student**. Option **B**: a new AI-driven feature for a separate user task, using the outputs of the
+Status: **approved by the student and implemented**. Results: [coach-evaluation.md](../coach-evaluation.md), [test-report.md → Phase 6](../test-report.md#phase-6-weekly-eco-coach). Option **B**: a new AI-driven feature for a separate user task, using the outputs of the
 existing feature (the weekly checklist calculated from analyzed actions).
 
 ## 1. Stage 1: Baseline

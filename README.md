@@ -39,6 +39,9 @@ Phone (EcoHabit app) --HTTP JSON, Wi-Fi--> Backend (FastAPI on PC) --HTTPS--> Ge
 8. **Progress** tab 🏆: a weekly checklist (5 goals, ticks itself from this week's results, resets every Monday) and
    8 badges with emoji stickers (e.g. 🚲 *Cyclist*: 100 km by bicycle), calculated from the history. A result that earns
    a badge shows "🎉 New badge" on the result card. The AI also returns the transport mode (bicycle, walking, …).
+9. **Weekly Eco Coach** 💡 (Phase 6, second AI function): on the Progress tab, **Get my eco plan** sends only this week's
+   5 checklist numbers to `POST /api/v1/coach`; Gemini returns up to 3 concrete steps for the unmet goals, each with an
+   estimated CO₂ saving (English or Ukrainian, from the phone's language).
 
 ## Tech stack
 
@@ -48,7 +51,7 @@ Phone (EcoHabit app) --HTTP JSON, Wi-Fi--> Backend (FastAPI on PC) --HTTPS--> Ge
 | Backend API | Python 3.12+, FastAPI, Pydantic, Uvicorn, httpx; layered: router → service → provider interface (Phase 5) |
 | AI component | Google Gemini API, `gemini-3.5-flash-lite` (free tier), called from the backend only |
 | Configuration | Environment variables (`backend/.env`), `android/local.properties`; neither is committed |
-| Tests | pytest (**154** backend tests, incl. 30 HTTP contract tests), JUnit + MockWebServer (**85** Android unit tests + the template's `ExampleUnitTest`), 5 instrumented Room tests |
+| Tests | pytest (**189** backend tests, incl. 40 HTTP contract tests), JUnit + MockWebServer (**93** Android unit tests + the template's `ExampleUnitTest`), 5 instrumented Room tests |
 
 ## Repository structure
 
@@ -119,13 +122,15 @@ Connect the phone (USB debugging on) and press **Run ▶**.
 
 | What | How | Expected |
 |---|---|---|
-| Backend tests | `python -m pytest` in `backend` (venv active) | 154 passed |
-| Backend contract only | `python -m pytest tests/test_contract.py` | 30 passed |
+| Backend tests | `python -m pytest` in `backend` (venv active) | 189 passed |
+| Backend contract only | `python -m pytest tests/test_contract.py` | 40 passed |
 | Fallback provider | `.env`: `AI_FALLBACK_ENABLED=true`, `TEST_SCENARIO=ai_error` → Analyze | `200`, `"source": "fallback"` |
-| Android unit tests | Android Studio: right-click `app/src/test/java` → **Run 'All Tests'** | 86 passed (85 + the template's `ExampleUnitTest`) |
+| Android unit tests | Android Studio: right-click `app/src/test/java` → **Run 'All Tests'** | 94 passed (93 + the template's `ExampleUnitTest`) |
 | Room DAO tests | Right-click `app/src/androidTest/.../HistoryDaoTest` → **Run** (phone connected) | 5 passed (blocked on some Xiaomi phones, see [test-report.md](docs/test-report.md#phase-4-local-history)) |
 | API by hand | Swagger UI → `POST /api/v1/analyze`, examples in [backend/README.md](backend/README.md) | Responses as in [api-spec.md](docs/api-spec.md) |
 | AI quality | Second window: `.venv\Scripts\python evaluate_ai.py` (backend running with `AI_MODE=gemini`) | Writes [docs/ai-evaluation.md](docs/ai-evaluation.md) |
+| Coach quality | `.venv\Scripts\python evaluate_coach.py` (`AI_MODE=gemini`, no server needed) | Writes [docs/coach-evaluation.md](docs/coach-evaluation.md); all 7 acceptance criteria met |
+| Weekly Eco Coach in the app | Checks C1–C8 in [test-report.md](docs/test-report.md#phase-6-weekly-eco-coach) | All pass |
 | Main scenario | The 6 mandatory checks in [test-report.md](docs/test-report.md) | All pass |
 | Distance field | Swagger rows in [backend/README.md](backend/README.md); "Phase 3" in [test-report.md](docs/test-report.md#phase-3-distance-field) | Field overrides the text |
 | History | Checks H1–H11 in [test-report.md](docs/test-report.md#phase-4-local-history) | All pass, also after a restart |
@@ -144,6 +149,7 @@ Connect the phone (USB debugging on) and press **Run ▶**.
 | [Full integration](docs/integration.md) | Running phone + backend, address used, troubleshooting |
 | [Test report](docs/test-report.md) | Mandatory checks (Phase 2), distance field (Phase 3), history checks (Phase 4), automated tests |
 | [AI evaluation](docs/ai-evaluation.md) | Test inputs: expected vs. actual result, time, conclusions |
+| [Coach evaluation](docs/coach-evaluation.md) | Weekly Eco Coach: 8 scenarios against the acceptance criteria, conclusions |
 | [Security check](docs/security.md) | Secrets, personal data, stored data and how to delete it, known limitations |
 | [Plans](docs/plans/) | [Plan without context](docs/plans/plan-a-without-context.md), [plan with knowledge base](docs/plans/plan-b-with-knowledge-base.md), [comparison](docs/plans/comparison.md), [Phase 4 plan](docs/plans/phase4-history-plan.md), [Phase 4 Advanced plan](docs/plans/phase4-advanced-plan.md) |
 | [Requirements checklist](docs/requirements-checklist.md) | Where each requirement of the assignment (Phases 1–4) is met |
@@ -162,4 +168,6 @@ Connect the phone (USB debugging on) and press **Run ▶**.
   central error mapping; extension: **fallback provider**. Plan: [docs/plans/phase5-backend-refactoring-plan.md](docs/plans/phase5-backend-refactoring-plan.md).
   No regression: the contract tests (`backend/tests/test_contract.py`) were not changed during the refactoring.
 - [x] Extra: **Progress** tab with weekly checklist and badges, transport mode from the AI, Room schema v3.
+- [x] Phase 6, option B: **Weekly Eco Coach**, a second AI function (`POST /api/v1/coach`, prepare → invoke → transform),
+  baseline [docs/baseline-phase6.md](docs/baseline-phase6.md), plan [docs/plans/phase6-eco-coach-plan.md](docs/plans/phase6-eco-coach-plan.md).
   Plan: [docs/plans/progress-badges-plan.md](docs/plans/progress-badges-plan.md).

@@ -53,6 +53,9 @@ removes unnecessary changes from the plan. Plans for larger tasks are saved in [
   re-analyzed); deleting always needs a confirmation. Schema changes need a Room migration that keeps existing data.
 - **Progress:** the checklist and badges are calculated from `COMPLETE` records only (`domain/progress/`, pure Kotlin,
   unit-tested); they are not stored. Kilometres come from the distance field and `transport_mode`.
+- **Weekly Eco Coach:** send only the 5 goal numbers and the language (never texts or history); keep the three
+  steps of `CoachService` separate (prepare → invoke → transform); suggestions are only for unmet goals (enforced
+  in `transform_plan`); no AI call when all goals are done; no invented confidence scores.
 - Update the docs, the test report and [docs/requirements-checklist.md](docs/requirements-checklist.md) when behaviour changes.
 
 ## 5. Security and data
