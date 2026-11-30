@@ -1202,3 +1202,25 @@ all checks H1–H11 passed
 1. push and start the docs round - update all what is needed, clean up outdated stuff, make sure documents have proper references.
 2. i ran exaluate_ai and pushed it to the origin.
 ```
+
+**Result:** Phase 4 manual results pushed. The new AI evaluation run had **not** reached GitHub (`docs/ai-evaluation.md` on `origin` was still the first 9-case run), so its conclusions wait for the user's push. Docs round (Phase 4 step 7 + Phase 3 leftovers):
+- `docs/architecture.md` rewritten to describe the current system (tabs, history, Room, distance, files per component, what's not implemented); the outdated "Future extensions" section was removed.
+- `docs/requirements.md`: a status table (FR 1–6 implemented, 7–8 not), plus the distance and history requirements.
+- `docs/security.md`: the distance field, a new "Local history" section (what is stored, what isn't, how to delete it), the outdated "the app stores no data" corrected, and a new known limitation about Android auto backup.
+- `docs/requirements-checklist.md`: Phase 3 and Phase 4 sections.
+- `docs/test-report.md`: a Phase 3 section (distance checks D1–D5, including the override bug and fix), and totals labelled per phase.
+- `docs/plans/`: status lines updated; "Lessons from the implementation" added to `comparison.md`.
+- New `ai-instructions.md` (rules for coding agents) and a `CLAUDE.md` pointer.
+- `README.md` rewritten: features, tech stack, structure, run steps, a "Verify" table with commands and expected results, the knowledge-base table, and status.
+- All relative links and anchors in the Markdown files were checked automatically: 0 broken.
+
+---
+
+## Prompt 83: Push the docs, re-check the AI evaluation, fix and push
+
+```
+1. push
+2. check again evaliation ai;
+3. afer the check, fix/update what's neccessary
+4. push again
+```

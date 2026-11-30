@@ -1,9 +1,10 @@
 # EcoHabit: Eco Habit Tracker for Android
 
 EcoHabit is a free Android app that helps people build eco-friendly everyday habits and see their
-real impact. The user describes an eco action in their own words (e.g. *"cycled 5 km to university
-instead of taking the bus"*). The backend uses an AI model to work out the action's category, estimate
-how much CO₂ was saved, and suggest a short tip, and the app shows the result.
+real impact. The user describes an eco action in their own words (e.g. *"cycled to university
+instead of taking the bus"*) and can add the distance. The backend uses an AI model to work out the
+action's category, estimate how much CO₂ was saved, and suggest a short tip. The app shows the result
+and keeps a history of successful results on the phone.
 
 > Study project. Completely free: Android Studio, open-source libraries and the free tier of the Gemini API.
 
@@ -17,49 +18,62 @@ app that people use every day.
 **Target audience:** students and young adults (16–35) who want to live more sustainably but
 need motivation and simple feedback.
 
-## MVP scenario (Phase 2)
+## Features
 
 ```
 Phone (EcoHabit app) --HTTP JSON, Wi-Fi--> Backend (FastAPI on PC) --HTTPS--> Gemini API
+        │
+        └── Room database on the phone (history)
 ```
 
-1. The user types a description of an eco action on the main screen and taps **Analyze**.
-2. The app checks the input and sends `POST /api/v1/analyze` to the backend.
-3. The backend validates the input and asks the AI component (Gemini) to classify the action.
-4. The backend checks the AI answer and returns JSON: category, estimated CO₂ saved, a tip and the processing time.
-5. The app shows the result card, or an error with a **Retry** button.
+1. **Analyze** tab: the user types a description, optionally a **distance in km**, and taps **Analyze**.
+2. The app validates the input and sends `POST /api/v1/analyze` to the backend.
+3. The backend validates the request and asks Gemini to classify the action; the distance field overrides any
+   distance in the text.
+4. The backend checks the AI answer and returns JSON: category, eco yes/no, estimated CO₂ saved, a tip and the processing time.
+5. The app shows the result card (or an error with **Retry**). Every **successful** result is saved on the phone.
+6. **History** tab: saved results, newest first; tap one for details; delete one record or clear everything (with confirmation).
+   The history survives an app restart.
 
 ## Tech stack
 
 | Part | Technology |
 |---|---|
-| Mobile app | Kotlin, Jetpack Compose + Material 3, MVVM (ViewModel + Repository), Retrofit + OkHttp + kotlinx.serialization |
+| Mobile app | Kotlin, Jetpack Compose + Material 3, MVVM (ViewModel + Repository), Retrofit + OkHttp + kotlinx.serialization, **Room** (+ KSP) |
 | Backend API | Python 3.12+, FastAPI, Pydantic, Uvicorn, httpx |
 | AI component | Google Gemini API, `gemini-3.5-flash-lite` (free tier), called from the backend only |
 | Configuration | Environment variables (`backend/.env`), `android/local.properties`; neither is committed |
-| Tests | pytest (61 backend tests), JUnit + MockWebServer (22 Android unit tests) |
+| Tests | pytest (**93** backend tests), JUnit + MockWebServer (**53** Android unit tests), 5 instrumented Room tests |
 
 ## Repository structure
 
 ```
-android/   Android Studio project (open this folder in Android Studio)
+android/                 Android Studio project (open this folder in Android Studio)
   app/src/main/java/com/ecohabit/app/
-    domain/          app models and errors
-    data/            Retrofit API, DTOs, repository
-    ui/analyze/      main screen, ViewModel, UI state
-backend/   FastAPI service (see backend/README.md)
-  app/               endpoints, models, errors, AI clients
-  tests/             pytest tests
-  evaluate_ai.py     AI evaluation script
-  list_models.py     lists the Gemini models available to your key
-docs/      requirements, architecture, API spec, integration, tests, AI evaluation, security
-PROMPTS.md every prompt sent to the AI agent during development
+    MainActivity.kt        bottom tabs Analyze / History
+    EcoHabitApp.kt         creates the database and history repository
+    domain/                app models, errors, input rules, HistoryRepository interface
+    data/                  network repository, Room history repository
+      remote/              Retrofit API, JSON DTOs
+      local/               Room entity, DAO, database
+    ui/analyze/            Analyze screen, ViewModel, UI state
+    ui/history/            History list, details, ViewModel
+  app/src/test/            unit tests (run on the PC)
+  app/src/androidTest/     Room DAO test (runs on a phone)
+backend/                 FastAPI service (see backend/README.md)
+  app/                     endpoints, models, errors, service, AI clients
+  tests/                   pytest tests
+  evaluate_ai.py           AI evaluation script
+  list_models.py           lists the Gemini models available to your key
+docs/                    knowledge base (see the table below)
+  plans/                   plans with/without context, comparison, Phase 4 plan
+ai-instructions.md       rules for AI coding agents (CLAUDE.md points to it)
+PROMPTS.md               every prompt sent to the AI agent during development
 ```
 
-## Quick start (Windows + Android phone)
+## Run (Windows + Android phone)
 
-Full step-by-step guide with troubleshooting:
-[docs/integration.md](docs/integration.md).
+Full step-by-step guide with troubleshooting: [docs/integration.md](docs/integration.md).
 
 **1. Backend.** Needs Python 3.12+ and a free Gemini key from https://aistudio.google.com/apikey.
 
@@ -71,7 +85,8 @@ pip install -r requirements-dev.txt
 copy .env.example .env
 ```
 
-In `.env`, set `AI_MODE=gemini` and `GEMINI_API_KEY=<your key>`, then start the server:
+In `.env`, set `AI_MODE=gemini` and `GEMINI_API_KEY=<your key>` (or keep `AI_MODE=fake` to test without a key),
+then start the server:
 
 ```bat
 python -m app
@@ -81,7 +96,7 @@ Check http://localhost:8000/health and the Swagger UI at http://localhost:8000/d
 
 **2. Network.** The PC and the phone must be on the same Wi-Fi. Find the PC's IPv4 address with
 `ipconfig` and allow port 8000 in Windows Firewall ([integration.md, section 3](docs/integration.md#3-allow-the-connection-in-windows)).
-Check `http://<PC_IP>:8000/health` in the phone's browser.
+Check `http://<PC_IP>:8000/health` in the phone's browser. If the PC's IP changes, update `backend.url` and run the app again.
 
 **3. App.** Open the `android` folder in Android Studio and add this line to `android/local.properties`:
 
@@ -91,24 +106,39 @@ backend.url=http://<PC_IP>:8000/
 
 Connect the phone (USB debugging on) and press **Run ▶**.
 
-**Tests.** Backend: `python -m pytest` in `backend`. App: in Android Studio, right-click
-`app/src/test/java` → **Run 'All Tests'**.
+## Verify
 
-## Documentation
+| What | How | Expected |
+|---|---|---|
+| Backend tests | `python -m pytest` in `backend` (venv active) | 93 passed |
+| Android unit tests | Android Studio: right-click `app/src/test/java` → **Run 'All Tests'** | 53 passed |
+| Room DAO tests | Right-click `app/src/androidTest/.../HistoryDaoTest` → **Run** (phone connected) | 5 passed (blocked on some Xiaomi phones, see [test-report.md](docs/test-report.md#phase-4-local-history)) |
+| API by hand | Swagger UI → `POST /api/v1/analyze`, examples in [backend/README.md](backend/README.md) | Responses as in [api-spec.md](docs/api-spec.md) |
+| AI quality | Second window: `.venv\Scripts\python evaluate_ai.py` (backend running with `AI_MODE=gemini`) | Writes [docs/ai-evaluation.md](docs/ai-evaluation.md) |
+| Main scenario | The 6 mandatory checks in [test-report.md](docs/test-report.md) | All pass |
+| Distance field | Swagger rows in [backend/README.md](backend/README.md); "Phase 3" in [test-report.md](docs/test-report.md#phase-3-distance-field) | Field overrides the text |
+| History | Checks H1–H11 in [test-report.md](docs/test-report.md#phase-4-local-history) | All pass, also after a restart |
+
+## Documentation (knowledge base)
 
 | Document | Contents |
 |---|---|
-| [Functional requirements](docs/requirements.md) | Requirements, non-functional and security requirements |
-| [Conceptual architecture](docs/architecture.md) | Component diagram, data flow, layers |
-| [API specification](docs/api-spec.md) | Scenario, endpoints, models, errors, examples, configuration |
+| [Requirements](docs/requirements.md) | Functional requirements with implementation status, non-functional and security requirements |
+| [Architecture](docs/architecture.md) | Component diagram, data flow, files per component |
+| [API specification](docs/api-spec.md) | Scenario, endpoints, models (incl. `distance_km`), errors, examples, configuration |
 | [Full integration](docs/integration.md) | Running phone + backend, address used, troubleshooting |
-| [Test report](docs/test-report.md) | The 6 mandatory checks and the automated tests that cover them |
-| [AI evaluation](docs/ai-evaluation.md) | 9 test inputs: expected vs. actual result, time, conclusions |
-| [Security check](docs/security.md) | Secrets, personal data, errors, permissions, known limitations |
-| [Requirements checklist](docs/requirements-checklist.md) | Where each requirement of the assignment is met |
+| [Test report](docs/test-report.md) | Mandatory checks (Phase 2), distance field (Phase 3), history checks (Phase 4), automated tests |
+| [AI evaluation](docs/ai-evaluation.md) | Test inputs: expected vs. actual result, time, conclusions |
+| [Security check](docs/security.md) | Secrets, personal data, stored data and how to delete it, known limitations |
+| [Plans](docs/plans/) | [Plan without context](docs/plans/plan-a-without-context.md), [plan with knowledge base](docs/plans/plan-b-with-knowledge-base.md), [comparison](docs/plans/comparison.md), [Phase 4 plan](docs/plans/phase4-history-plan.md) |
+| [Requirements checklist](docs/requirements-checklist.md) | Where each requirement of the assignment (Phases 1–4) is met |
+| [AI instructions](ai-instructions.md) | Rules for AI coding agents in this repository |
 | [AI prompts report](PROMPTS.md) | Every prompt sent to the AI agent, with decisions and results |
 
 ## Status
 
 - [x] Phase 1: idea, requirements, architecture, repository
 - [x] Phase 2: MVP (mobile app → backend → AI → mobile app), tested on a physical device
+- [x] Phase 3: knowledge base, plans with/without context, optional distance feature
+- [x] Phase 4: local history (Basic level): save, list, details, delete/clear, survives restart
+- [ ] Phase 4 Advanced level (offline "waiting" requests): not implemented

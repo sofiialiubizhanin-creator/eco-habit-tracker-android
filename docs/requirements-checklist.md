@@ -10,7 +10,7 @@ Where each requirement of the assignment is met in this repository.
 | General idea of the app | ✅ | [README.md](../README.md) (intro, MVP scenario) |
 | Every prompt sent to the AI agent is recorded | ✅ | [PROMPTS.md](../PROMPTS.md) |
 | Conceptual architecture diagram | ✅ | [architecture.md](architecture.md) (Mermaid diagram) |
-| At least 5 main functional requirements as a list | ✅ | [requirements.md](requirements.md) (7 requirements) |
+| At least 5 main functional requirements as a list | ✅ | [requirements.md](requirements.md) (8 requirements, with implementation status) |
 | Public git repo with a descriptive name and a README | ✅ | `eco-habit-tracker-android`, [README.md](../README.md) |
 
 ## Phase 2: expected result
@@ -56,7 +56,7 @@ Where each requirement of the assignment is met in this repository.
 | Check | Status | Where |
 |---|---|---|
 | Correct data, empty data, backend unavailable, AI error, incorrect JSON, repeated request | ✅ 6/6 | [test-report.md](test-report.md) |
-| AI function: at least 5 inputs with expected result, actual result, time and conclusion | ✅ 9 inputs | [ai-evaluation.md](ai-evaluation.md) |
+| AI function: at least 5 inputs with expected result, actual result, time and conclusion | ✅ 9 inputs (13 with the Phase 3 distance cases) | [ai-evaluation.md](ai-evaluation.md) |
 
 ## Security requirements
 
@@ -66,6 +66,41 @@ Where each requirement of the assignment is met in this repository.
 | No personal, medical or financial data sent | ✅ | [security.md](security.md) |
 | No internal stack traces shown to the user | ✅ | [security.md](security.md), backend tests |
 | Only the data and Android permissions the scenario needs | ✅ | `INTERNET` only ([security.md](security.md)) |
+
+## Phase 3: knowledge base and a new feature
+
+| Requirement | Status | Where |
+|---|---|---|
+| Knowledge base describing the actual mobile, backend and AI components | ✅ | `docs/`: [architecture.md](architecture.md), [api-spec.md](api-spec.md), [integration.md](integration.md), [requirements.md](requirements.md), [security.md](security.md), [test-report.md](test-report.md), [ai-evaluation.md](ai-evaluation.md); [backend/README.md](../backend/README.md) |
+| `ai-instructions.md` with rules for the coding agent | ✅ | [ai-instructions.md](../ai-instructions.md) (+ [CLAUDE.md](../CLAUDE.md) pointer) |
+| The agent accurately explains the system's purpose and data flow | ✅ | "System explanation" in [plans/plan-b-with-knowledge-base.md](plans/plan-b-with-knowledge-base.md) |
+| Two plans for one task: without context and with the knowledge base | ✅ | [plans/plan-a-without-context.md](plans/plan-a-without-context.md), [plans/plan-b-with-knowledge-base.md](plans/plan-b-with-knowledge-base.md) |
+| Comparison table and a brief conclusion | ✅ | [plans/comparison.md](plans/comparison.md) |
+| New feature affecting at least two components | ✅ | Optional distance: app (field, validation) → backend (`distance_km`, rescaling) → AI (separate prompt part) |
+| Structured plan, incremental changes, `git diff` verification | ✅ | Plan B steps 1–8, one commit each; diffs reviewed before each push ([PROMPTS.md](../PROMPTS.md), prompts 54–62) |
+| The Lab 2 scenario remains functional | ✅ | 6 mandatory checks re-run in Phase 4 (check H11 in [test-report.md](test-report.md#phase-4-local-history)) |
+| At least five saved prompts with explanations of the outcomes | ✅ | [PROMPTS.md](../PROMPTS.md), Phase 3 section (prompts 52–63) |
+| Git history of small, meaningful commits | ✅ | `git log`: one commit per step |
+| Tests or verification scenarios for new and existing functionality | ✅ | Backend `test_analyze.py` / `test_gemini.py` (distance and override tests), Android `NetworkEcoRepositoryTest`, `AnalyzeViewModelTest`; 4 distance cases in `evaluate_ai.py` |
+| Updated README with run and verification commands | ✅ | [README.md](../README.md) |
+
+## Phase 4: local history (Basic level)
+
+| Requirement | Status | Where |
+|---|---|---|
+| After a successful request, the app saves input, result and date/time | ✅ | `AnalyzeViewModel.saveToHistory`, `RoomHistoryRepository` |
+| List of requests and details of a chosen result | ✅ | `ui/history/HistoryScreen.kt`, `HistoryDetailScreen.kt` |
+| Records survive closing and restarting the app | ✅ | Room database `ecohabit.db`; checks H8, H10 |
+| Current scenario works as before | ✅ | Check H11 (6 Lab 2 checks) |
+| Room storage; record with local ID, date/time, input, result, status `COMPLETE` | ✅ | `data/local/HistoryEntity.kt` ([plans/phase4-history-plan.md](plans/phase4-history-plan.md), §2) |
+| Only successful results are saved | ✅ | `failures_areNeverSaved` test; check H6 |
+| Newest first; empty state | ✅ | `HistoryDao.observeAll`; checks H1, H3 |
+| Details show input and output; long texts shortened (and reported) | ✅ | `shortenForList` (60 characters + "…"); check H4 |
+| Delete one / clear all with mandatory confirmation | ✅ | `PendingConfirmation` + dialogs; `HistoryViewModelTest`; checks H7, H10 |
+| Storage operations separated from the UI | ✅ | `HistoryRepository` interface ([architecture.md](architecture.md)) |
+| What is stored and how to delete it is described | ✅ | [security.md → Local history](security.md#local-history-phase-4) |
+| Saved results are historic, never changed by a new AI call | ✅ | Read-only details; check H9 |
+| Advanced level (offline `WAITING` requests) | ⏳ | Not implemented |
 
 ## Constraints of the assignment
 

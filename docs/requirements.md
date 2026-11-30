@@ -1,34 +1,33 @@
-# Functional Requirements: EcoHabit
+# Requirements: EcoHabit
 
-## Main functional requirements
+Status after Phase 4. ✅ = implemented and verified, ⏳ = not implemented (possible extension).
 
-1. **AI analysis of eco actions (MVP scenario).** The user describes an eco action in free text.
-   The app sends it to the backend, which uses an AI model to return the action's category
-   (Transport, Waste, Water, Energy, Food or Other), the estimated CO₂ saved in kg, and a short tip.
-2. **Result and status display.** The app shows separate states: start, loading, success and error.
-   On an error the user sees a clear message and can **Retry** without restarting the app.
-3. **Input validation.** Empty or too-long input is rejected in the app before sending, and the
-   backend rejects it too, with a clear HTTP error.
-4. **Backend health check.** The backend provides `GET /health` so its availability can be checked.
-5. **Daily logging** *(after MVP)*. The user can save analyzed actions to a daily log, view the log,
-   and delete entries.
-6. **Impact statistics** *(after MVP)*. The app shows the total CO₂ saved for today, this week and
-   this month.
-7. **Goals and reminders** *(after MVP)*. The user can set a weekly CO₂ goal, see a streak counter,
-   and turn on a daily reminder notification.
+## Functional requirements
+
+| # | Requirement | Status | Details |
+|---|---|---|---|
+| 1 | **AI analysis of eco actions.** The user describes an eco action in free text; the backend uses AI to return the category (Transport, Waste, Water, Energy, Food or Other), whether it is an eco action, the estimated CO₂ saved (kg) and a short tip. | ✅ Phase 2 | [api-spec.md](api-spec.md) |
+| 2 | **Optional distance.** The user can enter a distance in km to make the CO₂ estimate more accurate; the distance field overrides a distance written in the text. | ✅ Phase 3 | [api-spec.md, §2.2](api-spec.md#22-post-apiv1analyze), [plans/plan-b-with-knowledge-base.md](plans/plan-b-with-knowledge-base.md) |
+| 3 | **Result and status display.** Separate states: start, loading, success, error; on an error a clear message and **Retry** without restarting the app. | ✅ Phase 2 | [test-report.md](test-report.md) |
+| 4 | **Input validation.** Empty or too-long text and invalid distances are rejected in the app before sending, and by the backend with a clear HTTP error. | ✅ Phase 2–3 | [api-spec.md, §3](api-spec.md#3-errors) |
+| 5 | **Backend health check.** `GET /health`. | ✅ Phase 2 | [api-spec.md, §2.1](api-spec.md#21-get-health) |
+| 6 | **Local history.** Each successful result is saved on the phone (text, distance, result, date/time); a History tab lists it newest first, shows details, and allows deleting one record or clearing all with confirmation. Records survive an app restart. | ✅ Phase 4 | [plans/phase4-history-plan.md](plans/phase4-history-plan.md), [test-report.md → Phase 4](test-report.md#phase-4-local-history) |
+| 7 | **Impact statistics.** Total CO₂ saved today, this week, this month. | ⏳ | — |
+| 8 | **Goals and reminders.** Weekly CO₂ goal, streak counter, daily reminder notification. | ⏳ | — |
 
 ## Non-functional requirements
 
 - Free: open-source libraries and the free tier of the Gemini API only.
-- Android 7.0+ (API 24+), tested on a physical device.
-- The backend runs locally on a PC. The phone reaches it over the same Wi-Fi network by the PC's
-  LAN IP address.
+- Android 7.0+ (API 24+), tested on a physical device (Xiaomi, Android 13).
+- The backend runs locally on a PC; the phone reaches it over the same Wi-Fi by the PC's LAN IP address.
 - Material 3 design.
 
-## Security requirements
+## Security and data requirements
 
 - The Gemini API key is stored only in a backend environment variable (`.env` is in `.gitignore`),
   never in the app or the git repository.
-- No personal, medical or financial data is collected or sent. Only the action description is sent.
-- The backend never returns stack traces or internal details. Errors use a stable JSON format.
+- No personal, medical or financial data is collected; only the action description and an optional distance are sent.
+- The backend never returns stack traces or internal details; errors use a stable JSON format.
 - The app requests only the `INTERNET` permission.
+- The local history stores only successful results, never error messages, keys or device identifiers;
+  the user can delete single records or the whole history. Details: [security.md](security.md).

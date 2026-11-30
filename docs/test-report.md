@@ -48,7 +48,33 @@ gets a 10 s *connect* timeout). After rebuilding with the fix, the app shows the
 | 5 | `test_invalid_json` (broken request → `400`), `test_scenario_invalid_json_returns_broken_body` | `invalidJson_givesInvalidResponse`, `missingField_givesInvalidResponse`, `wrongType_givesInvalidResponse`, `unknownCategory_givesInvalidResponse` |
 | 6 | – | `repeatedRequest_afterError_returnsNewResult`, `analyze_showsError_andRetryShowsNewResult`, `repeatedAnalyze_withNewText_showsNewResult`, `secondTapWhileLoading_isIgnored` |
 
-Totals: backend **61** tests, Android **22** unit tests.
+Totals at the end of Phase 2: backend **61** tests, Android **22** unit tests.
+
+---
+
+# Phase 3: Distance Field
+
+Optional `distance_km` (0 < d ≤ 200 km), implemented by [Plan B](plans/plan-b-with-knowledge-base.md).
+Physical phone + backend with real Gemini (`gemini-3.5-flash-lite`).
+
+| # | Check | How | Expected | Result |
+|---|---|---|---|---|
+| D1 | Request without distance unchanged | Swagger: `{"text": "Walked to university"}` | `200`, same fields as before | ✅ (prompt 57) |
+| D2 | Valid distance accepted | Swagger: `"distance_km": 2` | `200` | ✅ (prompt 57) |
+| D3 | Invalid distance rejected | Swagger: `"distance_km": 0` / `"5"`; app: "abc", "0", "500" | `422 too_small` / `invalid_type`; in the app a red card without Retry, no request | ✅ (prompts 57, H6b) |
+| D4 | **Distance in the field overrides the text** | Text "Cycled 65 km instead of driving" with field 5 vs 150 | Different CO₂, following the field | ❌ at first: Gemini followed the text (prompt 59). ✅ after the fix: Gemini reports `distance_used_km`, the backend rescales CO₂ (prompts 60–61) |
+| D5 | Comma decimal | App: "2,5" | Accepted as 2.5 | ✅ (unit test `distance_isSentAsNumber_commaAccepted`) |
+
+**Lesson:** the instruction "the field overrides the text" in the system prompt was not enough for the model;
+only a real end-to-end test revealed it, and the fix had to be enforced in code (see [comparison.md](plans/comparison.md#lessons-from-the-implementation)).
+
+Automated tests added in Phase 3: backend `test_distance_*`, `test_fake_ai_uses_distance_for_transport`,
+`test_distance_field_overrides_ai_distance` (9 cases), `test_rescaling_happens_before_range_check`, Gemini request/answer tests;
+Android `distance_isSentAsNumber_commaAccepted`, `blankDistance_isOmitted`, `invalidDistance_isRejectedWithoutRequest`,
+`textErrorWins_overDistanceError`, `maxDistance_isAccepted`, `analyze_passesDistanceToRepository`, `retry_reusesDistance`,
+`invalidDistance_cannotBeRetried`. AI quality with distance: cases 10–13 in [ai-evaluation.md](ai-evaluation.md).
+
+Totals at the end of Phase 3: backend **93** tests, Android **30** unit tests.
 
 ---
 

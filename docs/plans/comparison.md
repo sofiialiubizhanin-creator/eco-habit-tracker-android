@@ -88,3 +88,15 @@ and the need to keep the documentation up to date.
 
 Both agents respected the safety rules. Plan B was also kept away from secrets (it was told not to read
 `backend/.env` and did not).
+
+## Lessons from the implementation
+
+Plan B was implemented without changes (steps 1–8, one commit each). Real testing still found one problem
+that no plan had solved: with a distance written in the text ("Cycled 65 km") **and** a different value in the
+field, Gemini followed the text. Plan B had listed this exact risk ("model ignores the distance") and relied on a
+prompt rule. The fix had to be **enforced in code**: Gemini now reports the distance it used (`distance_used_km`),
+and the backend rescales the CO₂ to the field's distance ([api-spec.md](../api-spec.md#22-post-apiv1analyze)).
+
+Takeaways: the knowledge base makes a plan accurate and executable, but it doesn't replace end-to-end
+testing; and rules that matter should not depend only on what an AI model is told.
+

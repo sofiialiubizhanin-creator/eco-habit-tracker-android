@@ -1,6 +1,6 @@
 # Plan B: With the Knowledge Base
 
-> **Status: approved by the student without changes** and used as the working plan for the distance feature.
+> **Status: approved by the student without changes and implemented** (steps 1–8). One addition found during testing: the distance field is enforced in code (`distance_used_km` + CO₂ rescaling), see [comparison.md](comparison.md#lessons-from-the-implementation).
 
 Produced by a fresh helper agent (Claude Code "Plan" agent) with **read-only** access to the repository.
 It received the same task text and rules as Plan A, plus the instruction to read the knowledge base
