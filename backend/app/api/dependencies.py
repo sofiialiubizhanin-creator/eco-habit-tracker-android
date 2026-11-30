@@ -8,6 +8,7 @@ from fastapi import Depends
 
 from app.core.config import Settings, get_settings
 from app.domain.interfaces import AnalysisProvider
+from app.infrastructure.providers.fallback import FallbackProvider
 from app.infrastructure.providers.gemini import GeminiProvider
 from app.infrastructure.providers.mock import MockProvider
 from app.infrastructure.providers.unavailable import FailingProvider, NotConfiguredProvider
@@ -15,7 +16,14 @@ from app.services.analysis_service import AnalysisService
 
 
 def get_provider(settings: Settings = Depends(get_settings)) -> AnalysisProvider:
-    """Chooses the AI provider from the settings (AI_MODE, GEMINI_API_KEY, TEST_SCENARIO)."""
+    """Chooses the AI provider from the settings (AI_MODE, GEMINI_API_KEY, TEST_SCENARIO, AI_FALLBACK_ENABLED)."""
+    primary = _primary_provider(settings)
+    if settings.ai_fallback_enabled and settings.ai_mode != "fake":
+        return FallbackProvider(primary=primary, fallback=MockProvider())
+    return primary
+
+
+def _primary_provider(settings: Settings) -> AnalysisProvider:
     if settings.test_scenario == "ai_error":
         return FailingProvider()
     if settings.ai_mode == "fake":

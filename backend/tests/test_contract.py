@@ -1,8 +1,9 @@
 """Contract tests: the HTTP behaviour of the scenario "Analyze an eco action", fixed BEFORE the Phase 5 refactoring.
 
 Rules: only HTTP requests and JSON responses are checked; no imports from `app`. All wiring goes through
-tests/contract_client.py. This file must not be edited during the refactoring (Phase 5, steps 2–5): if it stays
-green, the API didn't change.
+tests/contract_client.py. This file was not edited during the refactoring (Phase 5, steps 2–5), which proves the
+API didn't change. Step 6 (fallback extension) changed the contract on purpose: the response gained the field
+`source` ("ai" or "fallback"); see the fallback tests at the end.
 """
 
 import pytest
@@ -10,7 +11,7 @@ import pytest
 from tests.contract_client import make_contract_client, reset
 
 URL = "/api/v1/analyze"
-RESULT_KEYS = {"category", "is_eco_action", "co2_saved_kg", "tip", "processing_time_ms"}
+RESULT_KEYS = {"category", "is_eco_action", "co2_saved_kg", "tip", "processing_time_ms", "source"}
 
 
 @pytest.fixture(autouse=True)
@@ -52,6 +53,7 @@ def test_success_fake_mode():
     assert body["co2_saved_kg"] == 0.5
     assert body["tip"] == "[test mode] Nice transport action! Try to repeat it this week."
     assert isinstance(body["processing_time_ms"], int)
+    assert body["source"] == "ai"
 
 
 def test_success_fake_mode_with_distance():
@@ -164,3 +166,35 @@ def test_scenario_invalid_json():
     assert response.status_code == 200
     with pytest.raises(ValueError):
         response.json()
+
+
+# --- Phase 5 extension: fallback provider -------------------------------------------------------------
+
+FALLBACK_TIP = "Rough estimate (AI unavailable): a simple rule-based guess. Try again later for an AI analysis."
+
+
+def test_fallback_on_ai_error():
+    response = make_contract_client(ai_fallback_enabled=True, test_scenario="ai_error").post(
+        URL, json={"text": "Walked to university", "distance_km": 10}
+    )
+    assert response.status_code == 200
+    body = response.json()
+    assert (body["source"], body["category"], body["co2_saved_kg"], body["tip"]) == (
+        "fallback", "transport", 1.5, FALLBACK_TIP,
+    )
+    assert "internal-host" not in response.text
+
+
+def test_fallback_when_ai_not_configured():
+    body = make_contract_client(ai_mode="gemini", ai_fallback_enabled=True).post(
+        URL, json={"text": "Took a short shower"}
+    ).json()
+    assert (body["source"], body["category"]) == ("fallback", "water")
+
+
+def test_fallback_off_keeps_controlled_error():
+    assert_error(
+        make_contract_client(ai_mode="fake", test_scenario="ai_error").post(URL, json={"text": "Cycled to work"}),
+        502, "AI_ERROR", "AI service is temporarily unavailable. Please try again.",
+    )
+

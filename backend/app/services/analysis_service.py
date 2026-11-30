@@ -33,6 +33,7 @@ class AnalysisService:
             co2_saved_kg=co2,
             tip=tip,
             processing_time_ms=elapsed_ms,
+            source=result.source,
         )
 
     @staticmethod

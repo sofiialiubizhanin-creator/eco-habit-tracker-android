@@ -38,7 +38,7 @@ def test_analyze_success_fake_mode(make_client):
     response = make_client(ai_mode="fake").post(URL, json={"text": "Cycled 5 km instead of taking the bus"})
     assert response.status_code == 200
     body = response.json()
-    assert set(body) == {"category", "is_eco_action", "co2_saved_kg", "tip", "processing_time_ms"}
+    assert set(body) == {"category", "is_eco_action", "co2_saved_kg", "tip", "processing_time_ms", "source"}
     assert body["category"] == "transport"
     assert body["is_eco_action"] is True
     assert body["co2_saved_kg"] == 0.5
@@ -210,7 +210,7 @@ def test_distance_is_optional(make_client):
     for payload in ({"text": "Cycled to work"}, {"text": "Cycled to work", "distance_km": None}):
         response = client.post(URL, json=payload)
         assert response.status_code == 200
-        assert set(response.json()) == {"category", "is_eco_action", "co2_saved_kg", "tip", "processing_time_ms"}
+        assert set(response.json()) == {"category", "is_eco_action", "co2_saved_kg", "tip", "processing_time_ms", "source"}
 
 
 @pytest.mark.parametrize("distance", [5, 0.3, 200])

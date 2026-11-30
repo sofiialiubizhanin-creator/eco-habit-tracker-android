@@ -2,6 +2,10 @@
 
 from dataclasses import dataclass
 from enum import Enum
+from typing import Literal
+
+# Where a result comes from: the AI provider, or the fallback provider after an AI failure (Phase 5 extension).
+ResultSource = Literal["ai", "fallback"]
 
 # Input and result limits (mirrored in the Android app: InputRules).
 TEXT_MIN_LENGTH = 3
@@ -32,6 +36,7 @@ class ProviderResult:
     tip: str
     # Distance (km) the AI based its CO₂ estimate on, if it reports one. Internal only, never sent to the app.
     distance_used_km: float | None = None
+    source: ResultSource = "ai"
 
 
 @dataclass(frozen=True)
@@ -43,3 +48,4 @@ class Analysis:
     co2_saved_kg: float
     tip: str
     processing_time_ms: int
+    source: ResultSource = "ai"

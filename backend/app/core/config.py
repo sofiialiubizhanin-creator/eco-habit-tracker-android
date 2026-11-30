@@ -15,6 +15,9 @@ class Settings(BaseSettings):
     gemini_api_key: SecretStr | None = None
     gemini_model: str = "gemini-3.5-flash-lite"
     ai_timeout_seconds: float = Field(default=20, gt=0, le=120)
+    # Phase 5 extension: if the AI fails, answer with a rough rule-based estimate (source "fallback")
+    # instead of an error. Off by default, so AI errors stay visible.
+    ai_fallback_enabled: bool = False
 
     # Only for the mandatory checks (docs/test-report.md). Never set it in normal use.
     #   none         - normal behaviour

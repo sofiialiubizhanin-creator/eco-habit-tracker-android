@@ -1600,3 +1600,27 @@ push and wait
 ```
 
 **Result:** Step 5 pushed as its own commit.
+
+---
+
+## Prompt 105: Phase 5 step 6 (fallback provider extension)
+
+```
+131 tests passed, start step 6
+```
+
+**Result:** Extension built on the new architecture:
+- `app/infrastructure/providers/fallback.py`: `FallbackProvider(primary, fallback)` implements the same `AnalysisProvider` interface. On any `AIProviderError` from the primary (not configured, error, timeout, busy, rate limit, unusable answer) it logs a warning and answers with the rule-based `MockProvider`, marked `source="fallback"` with the tip "Rough estimate (AI unavailable)…". Unexpected errors (bugs) are not hidden.
+- The composition root wraps the primary provider when `AI_FALLBACK_ENABLED=true` (`core/config.py`, `.env.example`; off by default).
+- Domain `ProviderResult`/`Analysis` and the response schema got `source` (`"ai"` | `"fallback"`, default `"ai"`). The app ignores unknown fields, so no app change is needed.
+- **The contract was changed on purpose** (the refactoring was finished): `RESULT_KEYS` now includes `source`, plus 3 new contract tests (fallback on AI error, fallback when not configured, fallback off → still `502`). New `tests/test_fallback.py` (9 unit tests).
+
+143 backend tests pass; `pyflakes` is clean; live check with `AI_FALLBACK_ENABLED=true` + `TEST_SCENARIO=ai_error` → `200`, `source: "fallback"`, with the warning in the log.
+
+## Prompt 106: Push step 6
+
+```
+push and wait
+```
+
+**Result:** Step 6 pushed as its own commit.

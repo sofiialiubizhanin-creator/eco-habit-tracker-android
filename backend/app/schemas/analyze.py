@@ -12,6 +12,7 @@ from app.domain.models import (
     TIP_MAX_LENGTH,
     Analysis,
     Category,
+    ResultSource,
 )
 
 
@@ -40,6 +41,10 @@ class AnalyzeResponse(BaseModel):
     co2_saved_kg: float = Field(ge=0, le=CO2_MAX_KG, description="Estimated CO₂ saved, kg.")
     tip: str = Field(max_length=TIP_MAX_LENGTH)
     processing_time_ms: int = Field(ge=0)
+    source: ResultSource = Field(
+        default="ai",
+        description='"ai", or "fallback" if the AI failed and the fallback provider gave a rough estimate.',
+    )
 
 
 class ErrorDetail(BaseModel):
@@ -73,4 +78,5 @@ def to_response(analysis: Analysis) -> AnalyzeResponse:
         co2_saved_kg=analysis.co2_saved_kg,
         tip=analysis.tip,
         processing_time_ms=analysis.processing_time_ms,
+        source=analysis.source,
     )
