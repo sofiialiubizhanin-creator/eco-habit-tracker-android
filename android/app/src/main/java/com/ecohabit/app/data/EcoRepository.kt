@@ -10,6 +10,7 @@ import com.ecohabit.app.domain.AnalysisOutcome
 import com.ecohabit.app.domain.EcoAnalysis
 import com.ecohabit.app.domain.EcoCategory
 import com.ecohabit.app.domain.InputRules
+import com.ecohabit.app.domain.TransportMode
 import kotlinx.serialization.SerializationException
 import retrofit2.HttpException
 import java.io.IOException
@@ -84,6 +85,7 @@ internal fun AnalyzeResponseDto.toDomain(): EcoAnalysis? {
         co2SavedKg = co2SavedKg,
         tip = tip,
         processingTimeMs = processingTimeMs,
+        transportMode = TransportMode.fromApi(transportMode),
     )
 }
 

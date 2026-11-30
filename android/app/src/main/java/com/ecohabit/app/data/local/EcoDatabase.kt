@@ -12,8 +12,9 @@ import androidx.sqlite.db.SupportSQLiteDatabase
  * exportSchema = false: no schema history files are kept (study project).
  *
  * Version 2 (Phase 4, Advanced): result columns nullable (WAITING records), new column completed_at.
+ * Version 3 (Progress feature): new nullable column transport_mode.
  */
-@Database(entities = [HistoryEntity::class], version = 2, exportSchema = false)
+@Database(entities = [HistoryEntity::class], version = 3, exportSchema = false)
 abstract class EcoDatabase : RoomDatabase() {
 
     abstract fun historyDao(): HistoryDao
@@ -23,7 +24,7 @@ abstract class EcoDatabase : RoomDatabase() {
 
         fun create(context: Context): EcoDatabase =
             Room.databaseBuilder(context.applicationContext, EcoDatabase::class.java, NAME)
-                .addMigrations(MIGRATION_1_2)
+                .addMigrations(MIGRATION_1_2, MIGRATION_2_3)
                 .build()
 
         /**
@@ -35,8 +36,20 @@ abstract class EcoDatabase : RoomDatabase() {
                 MIGRATION_1_2_SQL.forEach(db::execSQL)
             }
         }
+
+        /** 2 -> 3 keeps all records: adds a nullable column (existing rows get NULL). */
+        val MIGRATION_2_3 = object : Migration(2, 3) {
+            override fun migrate(db: SupportSQLiteDatabase) {
+                MIGRATION_2_3_SQL.forEach(db::execSQL)
+            }
+        }
     }
 }
+
+/** The SQL of migration 2 -> 3. */
+internal val MIGRATION_2_3_SQL = listOf(
+    "ALTER TABLE `history_records` ADD COLUMN `transport_mode` TEXT",
+)
 
 /** The SQL of migration 1 -> 2 (kept as plain strings so it can be reviewed and checked outside Android). */
 internal val MIGRATION_1_2_SQL = listOf(

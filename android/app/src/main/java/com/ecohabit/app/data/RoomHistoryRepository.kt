@@ -7,6 +7,7 @@ import com.ecohabit.app.domain.EcoCategory
 import com.ecohabit.app.domain.HistoryRecord
 import com.ecohabit.app.domain.HistoryRepository
 import com.ecohabit.app.domain.RecordStatus
+import com.ecohabit.app.domain.TransportMode
 import com.ecohabit.app.domain.WaitingSave
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.map
@@ -32,6 +33,7 @@ class RoomHistoryRepository(private val dao: HistoryDao) : HistoryRepository {
             tip = analysis.tip,
             processingTimeMs = analysis.processingTimeMs,
             completedAt = receivedAt,
+            transportMode = analysis.transportMode?.apiValue,
         ) == 1
 
     override fun observeAll(): Flow<List<HistoryRecord>> =
@@ -59,6 +61,7 @@ internal fun newEntity(inputText: String, distanceKm: Double?, analysis: EcoAnal
         processingTimeMs = analysis.processingTimeMs,
         status = RecordStatus.COMPLETE.name,
         completedAt = receivedAt,
+        transportMode = analysis.transportMode?.apiValue,
     )
 
 /** A new row for a request saved without a connection: no result, status WAITING. */
@@ -91,6 +94,7 @@ internal fun HistoryEntity.toDomain(): HistoryRecord {
             co2SavedKg = co2SavedKg,
             tip = tip,
             processingTimeMs = processingTimeMs,
+            transportMode = TransportMode.fromApi(transportMode),
         )
     } else {
         null

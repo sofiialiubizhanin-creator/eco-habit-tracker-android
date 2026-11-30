@@ -19,6 +19,8 @@ data class AnalyzeResponseDto(
     @SerialName("co2_saved_kg") val co2SavedKg: Double,
     val tip: String,
     @SerialName("processing_time_ms") val processingTimeMs: Long,
+    // Optional (added with the Progress feature); older backends don't send it.
+    @SerialName("transport_mode") val transportMode: String? = null,
 )
 
 @Serializable

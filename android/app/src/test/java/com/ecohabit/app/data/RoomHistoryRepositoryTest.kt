@@ -5,6 +5,7 @@ import com.ecohabit.app.data.local.HistoryEntity
 import com.ecohabit.app.domain.EcoAnalysis
 import com.ecohabit.app.domain.EcoCategory
 import com.ecohabit.app.domain.RecordStatus
+import com.ecohabit.app.domain.TransportMode
 import com.ecohabit.app.domain.WaitingSave
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.MutableStateFlow
@@ -41,13 +42,14 @@ class RoomHistoryRepositoryTest {
 
         override suspend fun completeWaiting(
             id: Long, category: String, isEcoAction: Boolean, co2SavedKg: Double, tip: String,
-            processingTimeMs: Long, completedAt: Long,
+            processingTimeMs: Long, completedAt: Long, transportMode: String?,
         ): Int {
             val row = rows.value.firstOrNull { it.id == id && it.status == "WAITING" } ?: return 0
             rows.value = rows.value.map {
                 if (it.id != row.id) it else it.copy(
                     status = "COMPLETE", category = category, isEcoAction = isEcoAction, co2SavedKg = co2SavedKg,
                     tip = tip, processingTimeMs = processingTimeMs, completedAt = completedAt,
+                    transportMode = transportMode,
                 )
             }
             return 1
@@ -176,9 +178,9 @@ class RoomHistoryRepositoryTest {
         val waiting = dao.insert(waitingRow("Cycled to work", createdAt = 5))
         val complete = repository.add("Short shower", null, analysis, receivedAt = 1)
 
-        assertEquals(1, dao.completeWaiting(waiting, "transport", true, 0.8, "Tip", 900, completedAt = 20))
-        assertEquals(0, dao.completeWaiting(waiting, "water", true, 9.9, "Other", 1, completedAt = 30))
-        assertEquals(0, dao.completeWaiting(complete, "water", true, 9.9, "Other", 1, completedAt = 30))
+        assertEquals(1, dao.completeWaiting(waiting, "transport", true, 0.8, "Tip", 900, completedAt = 20, transportMode = null))
+        assertEquals(0, dao.completeWaiting(waiting, "water", true, 9.9, "Other", 1, completedAt = 30, transportMode = null))
+        assertEquals(0, dao.completeWaiting(complete, "water", true, 9.9, "Other", 1, completedAt = 30, transportMode = null))
 
         assertEquals(0.8, dao.getById(waiting)!!.co2SavedKg!!, 0.0)
         assertEquals(0.85, dao.getById(complete)!!.co2SavedKg!!, 0.0)
@@ -221,5 +223,30 @@ class RoomHistoryRepositoryTest {
         assertEquals(analysis, record.analysis)
         assertEquals(50L, record.time) // time = when the result was received
         assertEquals(id, repository.observeAll().first().first().id) // moved to the top
+    }
+
+    // --- transport mode (schema v3, progress feature) ---------------------------------------
+
+    @Test
+    fun transportMode_isStoredAndRead() = runTest {
+        val bike = analysis.copy(transportMode = TransportMode.BICYCLE)
+        val id = repository.add("Cycled to work", 12.0, bike, receivedAt = 1)
+
+        assertEquals("bicycle", dao.getById(id)!!.transportMode)
+        assertEquals(TransportMode.BICYCLE, repository.get(id)!!.analysis!!.transportMode)
+    }
+
+    @Test
+    fun olderRecordsWithoutMode_readAsNull() {
+        val row = newEntity("x", null, analysis, 1).copy(transportMode = null)
+        assertNull(row.toDomain().analysis!!.transportMode)
+        assertNull(newEntity("x", null, analysis, 1).copy(transportMode = "scooter").toDomain().analysis!!.transportMode)
+    }
+
+    @Test
+    fun sendingWaiting_storesTransportMode() = runTest {
+        val id = (repository.addWaiting("Walked to uni", 3.0, savedAt = 1) as WaitingSave.Saved).id
+        repository.completeWaiting(id, analysis.copy(transportMode = TransportMode.WALKING), receivedAt = 5)
+        assertEquals(TransportMode.WALKING, repository.get(id)!!.analysis!!.transportMode)
     }
 }

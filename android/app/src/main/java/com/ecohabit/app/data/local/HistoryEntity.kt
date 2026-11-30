@@ -27,4 +27,6 @@ data class HistoryEntity(
     val status: String,
     /** Time the result was received; null while WAITING. */
     @ColumnInfo(name = "completed_at") val completedAt: Long?,
+    /** Schema v3: bicycle, walking, … for transport results; null otherwise, while WAITING, or for older records. */
+    @ColumnInfo(name = "transport_mode") val transportMode: String? = null,
 )

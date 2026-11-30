@@ -7,7 +7,22 @@ data class EcoAnalysis(
     val co2SavedKg: Double,
     val tip: String,
     val processingTimeMs: Long,
+    /** Only for TRANSPORT (bicycle, walking, …); null otherwise or when unknown. Used by the badges. */
+    val transportMode: TransportMode? = null,
 )
+
+enum class TransportMode(val apiValue: String) {
+    BICYCLE("bicycle"),
+    WALKING("walking"),
+    PUBLIC_TRANSPORT("public_transport"),
+    CARPOOL("carpool"),
+    OTHER("other");
+
+    companion object {
+        /** Unknown or missing -> null (optional metadata, never an invalid response). */
+        fun fromApi(value: String?): TransportMode? = entries.firstOrNull { it.apiValue == value }
+    }
+}
 
 enum class EcoCategory(val apiValue: String) {
     TRANSPORT("transport"),

@@ -1729,3 +1729,13 @@ push and proceed to step that would require my manual checking.
 - Mock: keywords (bike → bicycle, walk → walking, bus/train/tram/metro → public_transport, carpool), otherwise "other".
 - The response schema has the field; `docs/api-spec.md` is updated.
 - The contract was changed on purpose: the new key plus 4 transport-mode contract tests. 6 service tests and 1 Gemini test added; 154 backend tests pass.
+
+**Step 2 result (app data, Room v3):**
+- `TransportMode` enum and `EcoAnalysis.transportMode` (unknown or missing → `null`, still a valid result).
+- The DTO field `transport_mode` (optional; older backends work).
+- Room **schema v3**: a nullable column `transport_mode` with `MIGRATION_2_3` (`ALTER TABLE … ADD COLUMN`).
+- The repository stores and reads the mode, and `completeWaiting` stores it too.
+- The migration chain v1 → v2 → v3 was checked on a real SQLite database: the old record is kept and the new column is nullable.
+- 4 new Android unit tests (73 in total, all passed on the JVM).
+
+The agent stops here for the student's phone check (install over the current app, history kept).

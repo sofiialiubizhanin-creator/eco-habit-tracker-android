@@ -4,6 +4,7 @@ import com.ecohabit.app.data.remote.createEcoApi
 import com.ecohabit.app.domain.AnalysisError
 import com.ecohabit.app.domain.AnalysisOutcome
 import com.ecohabit.app.domain.EcoCategory
+import com.ecohabit.app.domain.TransportMode
 import kotlinx.coroutines.test.runTest
 import okhttp3.mockwebserver.MockResponse
 import okhttp3.mockwebserver.MockWebServer
@@ -216,5 +217,21 @@ class NetworkEcoRepositoryTest {
         server.enqueue(json(200, okBody))
         assertTrue(repository.analyze("Walked to uni", "200") is AnalysisOutcome.Success)
         assertEquals("""{"text":"Walked to uni","distance_km":200.0}""", server.takeRequest().body.readUtf8())
+    }
+
+    // --- transport mode (progress feature) --------------------------------------------------
+
+    private suspend fun modeFor(json: String): TransportMode? {
+        server.enqueue(json(200, json))
+        return (repository.analyze("Cycled to work") as AnalysisOutcome.Success).analysis.transportMode
+    }
+
+    @Test
+    fun transportMode_isMapped_unknownOrMissingIsNull() = runTest {
+        val base = """"category":"transport","is_eco_action":true,"co2_saved_kg":1.0,"tip":"x","processing_time_ms":1"""
+        assertEquals(TransportMode.BICYCLE, modeFor("{$base,\"transport_mode\":\"bicycle\"}"))
+        assertEquals(null, modeFor("{$base,\"transport_mode\":null}"))
+        assertEquals(null, modeFor("{$base,\"transport_mode\":\"scooter\"}")) // unknown -> null, still Success
+        assertEquals(null, modeFor("{$base}")) // older backend without the field
     }
 }

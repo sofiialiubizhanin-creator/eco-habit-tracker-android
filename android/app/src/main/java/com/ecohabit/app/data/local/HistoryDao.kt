@@ -34,7 +34,7 @@ interface HistoryDao {
     @Query(
         "UPDATE history_records SET status = 'COMPLETE', category = :category, is_eco_action = :isEcoAction, " +
             "co2_saved_kg = :co2SavedKg, tip = :tip, processing_time_ms = :processingTimeMs, " +
-            "completed_at = :completedAt WHERE id = :id AND status = 'WAITING'",
+            "completed_at = :completedAt, transport_mode = :transportMode WHERE id = :id AND status = 'WAITING'",
     )
     suspend fun completeWaiting(
         id: Long,
@@ -44,6 +44,7 @@ interface HistoryDao {
         tip: String,
         processingTimeMs: Long,
         completedAt: Long,
+        transportMode: String?,
     ): Int
 
     /** Returns the number of deleted rows (0 if the record did not exist). */
