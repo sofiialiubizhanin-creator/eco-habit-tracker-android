@@ -7,20 +7,19 @@ from fastapi.exceptions import RequestValidationError
 from fastapi.responses import JSONResponse
 from starlette.exceptions import HTTPException as StarletteHTTPException
 
+from app.domain.errors import (
+    AIBadResponseError,
+    AIBusyError,
+    AINotConfiguredError,
+    AIRateLimitedError,
+    AIServiceError,
+    AITimeoutError,
+    DomainError,
+)
 from app.domain.models import DISTANCE_MAX_KM, TEXT_MAX_LENGTH, TEXT_MIN_LENGTH
 from app.schemas.analyze import ErrorBody, ErrorDetail, ErrorResponse
 
 logger = logging.getLogger("ecohabit")
-
-
-class AppError(Exception):
-    """An error with a known HTTP status, code and a user-safe message."""
-
-    def __init__(self, status_code: int, code: str, message: str) -> None:
-        super().__init__(message)
-        self.status_code = status_code
-        self.code = code
-        self.message = message
 
 
 def error_response(
@@ -78,8 +77,25 @@ async def _http_handler(request: Request, exc: StarletteHTTPException) -> JSONRe
     return error_response(exc.status_code, "HTTP_ERROR", "Request could not be processed.")
 
 
-async def _app_error_handler(request: Request, exc: AppError) -> JSONResponse:
-    return error_response(exc.status_code, exc.code, exc.message)
+# THE central mapping: domain error -> (HTTP status, error code, user-safe message).
+# The service never sees HTTP; the original error text goes only to the server log.
+DOMAIN_ERRORS: dict[type[DomainError], tuple[int, str, str]] = {
+    AINotConfiguredError: (503, "AI_NOT_CONFIGURED", "AI service is not configured on the server."),
+    AIRateLimitedError: (503, "AI_RATE_LIMITED", "AI service limit reached. Please try again later."),
+    AIBusyError: (503, "AI_BUSY", "AI service is busy right now. Please try again in a minute."),
+    AITimeoutError: (504, "AI_TIMEOUT", "AI service did not respond in time. Please try again."),
+    AIBadResponseError: (502, "AI_BAD_RESPONSE", "AI service returned an unexpected answer. Please try again."),
+    AIServiceError: (502, "AI_ERROR", "AI service is temporarily unavailable. Please try again."),
+}
+
+
+async def _domain_error_handler(request: Request, exc: DomainError) -> JSONResponse:
+    for error_type, (status, code, message) in DOMAIN_ERRORS.items():
+        if isinstance(exc, error_type):
+            logger.warning("AI error %s: %s", code, exc)
+            return error_response(status, code, message)
+    # A domain error without a mapping is a programming mistake: treat it as unexpected.
+    return await _unexpected_handler(request, exc)
 
 
 async def _unexpected_handler(request: Request, exc: Exception) -> JSONResponse:
@@ -91,5 +107,5 @@ async def _unexpected_handler(request: Request, exc: Exception) -> JSONResponse:
 def register_error_handlers(app: FastAPI) -> None:
     app.add_exception_handler(RequestValidationError, _validation_handler)
     app.add_exception_handler(StarletteHTTPException, _http_handler)
-    app.add_exception_handler(AppError, _app_error_handler)
+    app.add_exception_handler(DomainError, _domain_error_handler)
     app.add_exception_handler(Exception, _unexpected_handler)

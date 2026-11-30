@@ -1541,3 +1541,13 @@ push and proceed to step 2
 ```
 
 **Result:** Step 2 pushed. "Proceed" was read as the next step (step 3, service without HTTP), since step 2 had just been finished.
+
+**Step 3 result:** `app/service.py` → `app/services/analysis_service.py`: the service returns the domain `Analysis` and raises only domain errors. It no longer imports `AppError` or the Pydantic schema, and has no HTTP codes. The HTTP mapping moved to **one table** `DOMAIN_ERRORS` in `app/errors.py`, with a `DomainError` handler (the same codes and messages). `AppError` was removed. `schemas/analyze.py` has `to_response(Analysis)`; the router uses it. New `tests/test_service.py`: 9 unit tests of the use case with `FakeAIClient` and stub providers (no HTTP, no network). 125 backend tests pass; the contract file is unchanged; `pyflakes` is clean.
+
+## Prompt 100: Push step 3
+
+```
+push and wait
+```
+
+**Result:** Step 3 pushed as its own commit.

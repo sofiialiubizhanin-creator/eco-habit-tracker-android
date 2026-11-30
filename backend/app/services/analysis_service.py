@@ -1,52 +1,33 @@
-"""Business logic of the main scenario: call the AI and check its answer."""
+"""Use case "Analyze an eco action": call the AI provider and check its answer.
+
+Knows only domain models, domain errors and the AnalysisProvider interface: no FastAPI, no Pydantic,
+no HTTP status codes, no concrete AI provider. Errors are raised as domain errors and mapped to HTTP in
+one place (the API's error handlers).
+"""
 
 import logging
 import math
 import time
 
-from app.domain.errors import (
-    AIBadResponseError,
-    AIBusyError,
-    AINotConfiguredError,
-    AIRateLimitedError,
-    AIServiceError,
-    AITimeoutError,
-)
+from app.domain.errors import AIBadResponseError
 from app.domain.interfaces import AnalysisProvider
-from app.errors import AppError
-from app.domain.models import CO2_MAX_KG, TIP_MAX_LENGTH, Category
-from app.schemas.analyze import AnalyzeResponse
+from app.domain.models import CO2_MAX_KG, TIP_MAX_LENGTH, Analysis, Category
 
 logger = logging.getLogger("ecohabit")
 
-# AI error -> what the user gets. The original error text is only logged.
-_AI_ERRORS: dict[type, tuple[int, str, str]] = {
-    AINotConfiguredError: (503, "AI_NOT_CONFIGURED", "AI service is not configured on the server."),
-    AIRateLimitedError: (503, "AI_RATE_LIMITED", "AI service limit reached. Please try again later."),
-    AIBusyError: (503, "AI_BUSY", "AI service is busy right now. Please try again in a minute."),
-    AITimeoutError: (504, "AI_TIMEOUT", "AI service did not respond in time. Please try again."),
-    AIBadResponseError: (502, "AI_BAD_RESPONSE", "AI service returned an unexpected answer. Please try again."),
-    AIServiceError: (502, "AI_ERROR", "AI service is temporarily unavailable. Please try again."),
-}
-
 
 class AnalysisService:
-    def __init__(self, ai_client: AnalysisProvider) -> None:
-        self._ai = ai_client
+    def __init__(self, provider: AnalysisProvider) -> None:
+        self._provider = provider
 
-    def analyze(self, text: str, distance_km: float | None = None) -> AnalyzeResponse:
+    def analyze(self, text: str, distance_km: float | None = None) -> Analysis:
+        """Returns the checked analysis. Raises an AIProviderError subclass if the provider fails or answers badly."""
         started = time.perf_counter()
-        try:
-            result = self._ai.analyze(text, distance_km=distance_km)
-            co2_raw = self._apply_distance(result.co2_saved_kg, result.distance_used_km, distance_km)
-            category, is_eco, co2, tip = self._check(result.category, result.is_eco_action, co2_raw, result.tip)
-        except tuple(_AI_ERRORS) as exc:
-            status, code, message = next(v for k, v in _AI_ERRORS.items() if isinstance(exc, k))
-            logger.warning("AI error %s: %s", code, exc)
-            raise AppError(status, code, message) from exc
-
+        result = self._provider.analyze(text, distance_km=distance_km)
+        co2_raw = self._apply_distance(result.co2_saved_kg, result.distance_used_km, distance_km)
+        category, is_eco, co2, tip = self._check(result.category, result.is_eco_action, co2_raw, result.tip)
         elapsed_ms = int((time.perf_counter() - started) * 1000)
-        return AnalyzeResponse(
+        return Analysis(
             category=category,
             is_eco_action=is_eco,
             co2_saved_kg=co2,

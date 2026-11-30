@@ -4,7 +4,15 @@ from typing import Annotated
 
 from pydantic import BaseModel, ConfigDict, Field, StringConstraints
 
-from app.domain.models import CO2_MAX_KG, DISTANCE_MAX_KM, TEXT_MAX_LENGTH, TEXT_MIN_LENGTH, TIP_MAX_LENGTH, Category
+from app.domain.models import (
+    CO2_MAX_KG,
+    DISTANCE_MAX_KM,
+    TEXT_MAX_LENGTH,
+    TEXT_MIN_LENGTH,
+    TIP_MAX_LENGTH,
+    Analysis,
+    Category,
+)
 
 
 class AnalyzeRequest(BaseModel):
@@ -55,3 +63,14 @@ class HealthResponse(BaseModel):
     status: str
     version: str
     ai_configured: bool
+
+
+def to_response(analysis: Analysis) -> AnalyzeResponse:
+    """Domain result -> API schema (the only place that knows both)."""
+    return AnalyzeResponse(
+        category=analysis.category,
+        is_eco_action=analysis.is_eco_action,
+        co2_saved_kg=analysis.co2_saved_kg,
+        tip=analysis.tip,
+        processing_time_ms=analysis.processing_time_ms,
+    )

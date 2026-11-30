@@ -12,8 +12,8 @@ from app.ai.fake import FakeAIClient
 from app.ai.gemini import GeminiClient
 from app.config import Settings, get_settings
 from app.errors import register_error_handlers
-from app.schemas.analyze import AnalyzeRequest, AnalyzeResponse, ErrorResponse, HealthResponse
-from app.service import AnalysisService
+from app.schemas.analyze import AnalyzeRequest, AnalyzeResponse, ErrorResponse, HealthResponse, to_response
+from app.services.analysis_service import AnalysisService
 
 logging.basicConfig(level=logging.INFO, format="%(asctime)s %(levelname)s %(name)s: %(message)s")
 logger = logging.getLogger("ecohabit")
@@ -92,4 +92,4 @@ def analyze(
     if settings.test_scenario == "invalid_json":
         # Deliberately broken body with status 200, to check that the app does not crash.
         return Response(content='{"category": "transport", "is_eco', media_type="application/json")
-    return service.analyze(request.text, request.distance_km)
+    return to_response(service.analyze(request.text, request.distance_km))
