@@ -13,6 +13,10 @@ import java.util.concurrent.TimeUnit
 interface EcoApi {
     @POST("api/v1/analyze")
     suspend fun analyze(@Body request: AnalyzeRequestDto): AnalyzeResponseDto
+
+    /** Weekly Eco Coach (Phase 6). */
+    @POST("api/v1/coach")
+    suspend fun coach(@Body request: CoachRequestDto): CoachResponseDto
 }
 
 /** JSON settings: unknown extra fields from the server are ignored (forward compatible). */

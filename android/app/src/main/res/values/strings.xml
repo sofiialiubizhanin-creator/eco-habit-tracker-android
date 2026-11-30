@@ -32,6 +32,15 @@
     <string name="tab_history">History</string>
     <string name="tab_progress">Progress</string>
 
+    <!-- Weekly Eco Coach (Phase 6) -->
+    <string name="coach_title">💡 Weekly Eco Coach</string>
+    <string name="coach_intro">Get up to 3 concrete steps for the goals you haven\'t completed yet. Only this week\'s numbers are sent, never your texts.</string>
+    <string name="coach_button">Get my eco plan</string>
+    <string name="coach_loading">Preparing your plan…</string>
+    <string name="coach_again">New plan</string>
+    <string name="coach_co2">≈ %1$s kg CO₂</string>
+    <string name="coach_fallback_note">Rough plan: the AI is unavailable, these are simple rule-based suggestions.</string>
+
     <!-- Progress: weekly checklist and badges -->
     <string name="progress_week_title">This week</string>
     <string name="progress_week_range">%1$s – %2$s · resets every Monday</string>

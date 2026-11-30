@@ -14,6 +14,8 @@ import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.Card
 import androidx.compose.material3.CardDefaults
 import androidx.compose.material3.CircularProgressIndicator
+import androidx.compose.material3.FilledTonalButton
+import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.LinearProgressIndicator
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
@@ -30,6 +32,9 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.ecohabit.app.R
+import com.ecohabit.app.domain.AnalysisError
+import com.ecohabit.app.domain.CoachPlan
+import com.ecohabit.app.domain.CoachSuggestion
 import com.ecohabit.app.domain.progress.Badge
 import com.ecohabit.app.domain.progress.BadgeState
 import com.ecohabit.app.domain.progress.ChecklistGoal
@@ -37,19 +42,27 @@ import com.ecohabit.app.domain.progress.ChecklistItem
 import com.ecohabit.app.domain.progress.GoalProgress
 import com.ecohabit.app.domain.progress.Measure
 import com.ecohabit.app.domain.progress.WeeklyChecklist
+import com.ecohabit.app.ui.common.errorMessage
 import com.ecohabit.app.ui.history.formatKm
 import com.ecohabit.app.ui.theme.EcoHabitTheme
 import java.text.DateFormat
 import java.util.Date
+import java.util.Locale
 
 @Composable
 fun ProgressScreen(viewModel: ProgressViewModel, modifier: Modifier = Modifier) {
     val state by viewModel.uiState.collectAsStateWithLifecycle()
-    ProgressContent(state, modifier)
+    val coach by viewModel.coachState.collectAsStateWithLifecycle()
+    ProgressContent(state, coach, onRequestPlan = viewModel::requestPlan, modifier = modifier)
 }
 
 @Composable
-fun ProgressContent(state: ProgressUiState, modifier: Modifier = Modifier) {
+fun ProgressContent(
+    state: ProgressUiState,
+    coach: CoachUiState = CoachUiState.Idle,
+    onRequestPlan: () -> Unit = {},
+    modifier: Modifier = Modifier,
+) {
     when (state) {
         ProgressUiState.Loading -> Box(modifier.fillMaxSize(), contentAlignment = Alignment.Center) {
             CircularProgressIndicator()
@@ -62,6 +75,7 @@ fun ProgressContent(state: ProgressUiState, modifier: Modifier = Modifier) {
             verticalArrangement = Arrangement.spacedBy(12.dp),
         ) {
             WeeklySection(state.checklist)
+            CoachSection(coach, onRequestPlan)
             Spacer(Modifier.padding(4.dp))
             Text(
                 stringResource(R.string.progress_badges_title, state.earnedCount, state.badges.size),
@@ -101,6 +115,69 @@ private fun WeeklySection(checklist: WeeklyChecklist) {
         }
     }
     checklist.items.forEach { ChecklistRow(it) }
+}
+
+/** Weekly Eco Coach (Phase 6): button, loading, plan, "all done" and error with Retry. */
+@Composable
+private fun CoachSection(coach: CoachUiState, onRequestPlan: () -> Unit) {
+    Card(
+        Modifier.fillMaxWidth(),
+        colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.secondaryContainer),
+    ) {
+        Column(Modifier.padding(12.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
+            Text(stringResource(R.string.coach_title), style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.Bold)
+            when (coach) {
+                CoachUiState.Idle -> {
+                    Text(stringResource(R.string.coach_intro), style = MaterialTheme.typography.bodyMedium)
+                    FilledTonalButton(onClick = onRequestPlan) { Text(stringResource(R.string.coach_button)) }
+                }
+                CoachUiState.Loading -> Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                    CircularProgressIndicator(Modifier.padding(2.dp), strokeWidth = 2.dp)
+                    Text(stringResource(R.string.coach_loading))
+                }
+                is CoachUiState.Success -> {
+                    PlanContent(coach.plan)
+                    OutlinedButton(onClick = onRequestPlan) { Text(stringResource(R.string.coach_again)) }
+                }
+                is CoachUiState.AllDone -> Text(coach.summary, style = MaterialTheme.typography.bodyLarge)
+                is CoachUiState.Error -> {
+                    Text(
+                        errorMessage(coach.error),
+                        color = MaterialTheme.colorScheme.error,
+                        style = MaterialTheme.typography.bodyMedium,
+                    )
+                    OutlinedButton(onClick = onRequestPlan) { Text(stringResource(R.string.retry_button)) }
+                }
+            }
+        }
+    }
+}
+
+@Composable
+private fun PlanContent(plan: CoachPlan) {
+    if (plan.isFallback) {
+        Text(stringResource(R.string.coach_fallback_note), style = MaterialTheme.typography.labelMedium)
+    }
+    Text(plan.summary, style = MaterialTheme.typography.bodyMedium)
+    plan.suggestions.forEach { SuggestionCard(it) }
+}
+
+@Composable
+private fun SuggestionCard(suggestion: CoachSuggestion) {
+    Card(Modifier.fillMaxWidth()) {
+        Column(Modifier.padding(12.dp), verticalArrangement = Arrangement.spacedBy(4.dp)) {
+            Text(
+                "${suggestion.goal.emoji} ${suggestion.title}",
+                style = MaterialTheme.typography.titleSmall,
+                fontWeight = FontWeight.Bold,
+            )
+            Text(suggestion.action, style = MaterialTheme.typography.bodyMedium)
+            Text(
+                stringResource(R.string.coach_co2, String.format(Locale.US, "%.1f", suggestion.estimatedCo2Kg)),
+                style = MaterialTheme.typography.labelMedium,
+            )
+        }
+    }
 }
 
 @Composable
@@ -209,5 +286,23 @@ private fun PreviewProgress() = EcoHabitTheme {
         items = ChecklistGoal.entries.mapIndexed { i, goal -> ChecklistItem(goal, GoalProgress(goal.target * i / 4, goal.target)) },
     )
     val badges = Badge.entries.mapIndexed { i, badge -> BadgeState(badge, GoalProgress(if (i < 2) badge.target else badge.target / 3, badge.target)) }
-    ProgressContent(ProgressUiState.Content(checklist, badges))
+    ProgressContent(ProgressUiState.Content(checklist, badges), coach = previewCoach)
+}
+
+private val previewCoach = CoachUiState.Success(
+    CoachPlan(
+        suggestions = listOf(
+            CoachSuggestion(ChecklistGoal.SAVE_WATER, "Shorter showers", "Keep your next three showers under 5 minutes.", 0.9),
+            CoachSuggestion(ChecklistGoal.PLANT_MEALS, "Two plant-based lunches", "Swap meat for lentils in two lunches.", 2.0),
+        ),
+        summary = "Water and two lunches will close most of your gaps.",
+        allGoalsDone = false,
+        isFallback = false,
+    ),
+)
+
+@Preview(showBackground = true, name = "Coach: error")
+@Composable
+private fun PreviewCoachError() = EcoHabitTheme {
+    Column(Modifier.padding(16.dp)) { CoachSection(CoachUiState.Error(AnalysisError.NoConnection)) {} }
 }

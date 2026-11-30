@@ -1,5 +1,10 @@
 package com.ecohabit.app.ui.progress
 
+import com.ecohabit.app.domain.AnalysisError
+import com.ecohabit.app.domain.CoachOutcome
+import com.ecohabit.app.domain.CoachPlan
+import com.ecohabit.app.domain.CoachRepository
+import com.ecohabit.app.domain.CoachSuggestion
 import com.ecohabit.app.domain.EcoAnalysis
 import com.ecohabit.app.domain.EcoCategory
 import com.ecohabit.app.domain.HistoryRecord
@@ -9,6 +14,8 @@ import com.ecohabit.app.domain.TransportMode
 import com.ecohabit.app.domain.WaitingSave
 import com.ecohabit.app.domain.progress.Badge
 import com.ecohabit.app.domain.progress.ChecklistGoal
+import com.ecohabit.app.domain.progress.WeeklyChecklist
+import kotlinx.coroutines.CompletableDeferred
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.flow.Flow
@@ -47,6 +54,21 @@ class ProgressViewModelTest {
 
     private val history = FakeHistory()
 
+    /** Coach replacement: returns prepared outcomes, records the requests; a gate keeps a request in flight. */
+    private class FakeCoach : CoachRepository {
+        val outcomes = ArrayDeque<CoachOutcome>()
+        val requests = mutableListOf<Pair<WeeklyChecklist, String>>()
+        var gate: CompletableDeferred<Unit>? = null
+
+        override suspend fun plan(checklist: WeeklyChecklist, language: String): CoachOutcome {
+            requests += checklist to language
+            gate?.await()
+            return outcomes.removeFirst()
+        }
+    }
+
+    private val coach = FakeCoach()
+
     private fun bike(id: Long, km: Double) = HistoryRecord(
         id, time = now + id * 60_000, inputText = "Cycled", distanceKm = km,
         analysis = EcoAnalysis(EcoCategory.TRANSPORT, true, km * 0.2, "tip", 1, TransportMode.BICYCLE),
@@ -61,7 +83,7 @@ class ProgressViewModelTest {
 
     @Test
     fun loading_thenContent_updatesWithHistory() = runTest(dispatcher) {
-        val viewModel = ProgressViewModel(history, clock = { now }, zone = { zone })
+        val viewModel = ProgressViewModel(history, coach, clock = { now }, zone = { zone })
         val collector = launch { viewModel.uiState.collect {} }
         assertEquals(ProgressUiState.Loading, viewModel.uiState.value)
 
@@ -80,5 +102,72 @@ class ProgressViewModelTest {
         content = viewModel.uiState.value as ProgressUiState.Content
         assertEquals(0, content.earnedCount)
         collector.cancel()
+    }
+
+    // --- Weekly Eco Coach (Phase 6) --------------------------------------------------------------
+
+    private val plan = CoachPlan(
+        listOf(CoachSuggestion(ChecklistGoal.SAVE_WATER, "Showers", "Three short showers", 0.9)),
+        summary = "Go", allGoalsDone = false, isFallback = false,
+    )
+
+    private fun ready(): ProgressViewModel {
+        val viewModel = ProgressViewModel(history, coach, clock = { now }, zone = { zone }, language = { "uk" })
+        history.records.value = listOf(bike(1, 12.0))
+        return viewModel
+    }
+
+    @Test
+    fun coach_idle_loading_success_withCurrentWeekAndLanguage() = runTest(dispatcher) {
+        val viewModel = ready()
+        val collector = launch { viewModel.uiState.collect {} }
+        assertEquals(CoachUiState.Idle, viewModel.coachState.value)
+        coach.gate = CompletableDeferred()
+        coach.outcomes += CoachOutcome.Success(plan)
+
+        viewModel.requestPlan()
+        assertEquals(CoachUiState.Loading, viewModel.coachState.value)
+        viewModel.requestPlan() // double tap while loading: ignored
+        coach.gate!!.complete(Unit)
+
+        assertEquals(CoachUiState.Success(plan), viewModel.coachState.value)
+        assertEquals(1, coach.requests.size)
+        val (checklist, language) = coach.requests.single()
+        assertEquals(12.0, checklist.items.single { it.goal == ChecklistGoal.CYCLE_OR_WALK }.progress.current, 1e-9)
+        assertEquals("uk", language)
+        collector.cancel()
+    }
+
+    @Test
+    fun coach_error_thenRetrySucceeds() = runTest(dispatcher) {
+        val viewModel = ready()
+        val collector = launch { viewModel.uiState.collect {} }
+        coach.outcomes += CoachOutcome.Failure(AnalysisError.NoConnection)
+        coach.outcomes += CoachOutcome.Success(plan)
+
+        viewModel.requestPlan()
+        assertEquals(CoachUiState.Error(AnalysisError.NoConnection), viewModel.coachState.value)
+        viewModel.requestPlan() // Retry
+        assertEquals(CoachUiState.Success(plan), viewModel.coachState.value)
+        collector.cancel()
+    }
+
+    @Test
+    fun coach_allGoalsDone_isNoResultState() = runTest(dispatcher) {
+        val viewModel = ready()
+        val collector = launch { viewModel.uiState.collect {} }
+        coach.outcomes += CoachOutcome.Success(plan.copy(suggestions = emptyList(), summary = "All done!", allGoalsDone = true))
+
+        viewModel.requestPlan()
+        assertEquals(CoachUiState.AllDone("All done!"), viewModel.coachState.value)
+        collector.cancel()
+    }
+
+    @Test
+    fun coach_beforeProgressIsLoaded_doesNothing() = runTest(dispatcher) {
+        val viewModel = ProgressViewModel(history, coach, clock = { now }, zone = { zone })
+        viewModel.requestPlan()
+        assertEquals(CoachUiState.Idle, viewModel.coachState.value)
+        assertTrue(coach.requests.isEmpty())
     }
 }

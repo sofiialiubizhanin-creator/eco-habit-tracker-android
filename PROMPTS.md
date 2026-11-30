@@ -1915,3 +1915,12 @@ baseline pushed, proceed to steps until i have to do manual check
 - Tests: `test_coach_service.py` (13), `test_coach_providers.py` (12), and 10 new contract tests for `/api/v1/coach` (the existing contract tests are unchanged). 189 backend tests pass; `pyflakes` is clean. The spec has `source: "rules"`.
 
 **Step 4 result (coach evaluation script):** `backend/evaluate_coach.py` runs 8 fixed week scenarios (6 English, 2 Ukrainian; including "all done" and "only CO₂ missing") through the real `CoachService` with the provider from `.env` (no server needed). It measures every acceptance criterion: valid responses, **raw** targeting rate (counted before the backend drops off-target suggestions), coverage, furthest goal, all done → no AI call, language, median time. It writes `docs/coach-evaluation.md`; tested in fake mode. Run instructions are in `backend/README.md`.
+
+**Step 5 result (app):**
+- `CoachDtos.kt`, `EcoApi.coach`, and the domain `CoachPlan`, `CoachOutcome`, `CoachRepository` (with the goal → API id mapping).
+- `NetworkCoachRepository`: data preparation sends only the 5 goal numbers + language; mapping skips unknown goals; no usable plan → `InvalidResponse`; the same error categories as the analysis.
+- One shared `EcoApi` in `EcoHabitApp`.
+- `ProgressViewModel`: `CoachUiState` (Idle, Loading, Success, AllDone, Error), `requestPlan()` doubling as Retry (double taps ignored), language from the phone (`uk` or `en`).
+- Progress tab: a "💡 Weekly Eco Coach" card (button, loading, suggestion cards with ≈ CO₂, a "rough plan" note for the fallback, an all-done message, an error with Retry); previews.
+
+8 new tests (4 ViewModel, 4 repository with MockWebServer); 93 Android unit tests (+ template). The agent stops for the student's manual checks (coach evaluation with Gemini, phone).

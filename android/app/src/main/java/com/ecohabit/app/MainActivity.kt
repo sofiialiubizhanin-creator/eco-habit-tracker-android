@@ -53,7 +53,7 @@ class MainActivity : ComponentActivity() {
     }
 
     private val progressViewModel: ProgressViewModel by viewModels {
-        viewModelFactory { initializer { ProgressViewModel(app.historyRepository) } }
+        viewModelFactory { initializer { ProgressViewModel(app.historyRepository, app.coachRepository) } }
     }
 
     override fun onCreate(savedInstanceState: Bundle?) {
