@@ -7,7 +7,8 @@ from fastapi.exceptions import RequestValidationError
 from fastapi.responses import JSONResponse
 from starlette.exceptions import HTTPException as StarletteHTTPException
 
-from app.models import DISTANCE_MAX_KM, TEXT_MAX_LENGTH, TEXT_MIN_LENGTH, ErrorBody, ErrorDetail, ErrorResponse
+from app.domain.models import DISTANCE_MAX_KM, TEXT_MAX_LENGTH, TEXT_MIN_LENGTH
+from app.schemas.analyze import ErrorBody, ErrorDetail, ErrorResponse
 
 logger = logging.getLogger("ecohabit")
 

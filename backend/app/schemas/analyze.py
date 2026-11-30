@@ -1,26 +1,10 @@
-"""Pydantic models: the JSON contract of the API (see docs/api-spec.md)."""
+"""Pydantic schemas: the JSON contract of the API (docs/api-spec.md). Only the API layer uses them."""
 
-from enum import Enum
 from typing import Annotated
 
 from pydantic import BaseModel, ConfigDict, Field, StringConstraints
 
-TEXT_MIN_LENGTH = 3
-TEXT_MAX_LENGTH = 500
-TIP_MAX_LENGTH = 200
-CO2_MAX_KG = 100.0
-# Max distance of one action. Coupled with CO2_MAX_KG: a car emits ~0.15–0.2 kg CO₂/km, so 200 km stays
-# well below 100 kg and a correct AI answer is never rejected. Mirrored in the app: InputRules.MAX_DISTANCE_KM.
-DISTANCE_MAX_KM = 200.0
-
-
-class Category(str, Enum):
-    transport = "transport"
-    waste = "waste"
-    water = "water"
-    energy = "energy"
-    food = "food"
-    other = "other"
+from app.domain.models import CO2_MAX_KG, DISTANCE_MAX_KM, TEXT_MAX_LENGTH, TEXT_MIN_LENGTH, TIP_MAX_LENGTH, Category
 
 
 class AnalyzeRequest(BaseModel):
@@ -65,3 +49,9 @@ class ErrorResponse(BaseModel):
     """Common format of every error response."""
 
     error: ErrorBody
+
+
+class HealthResponse(BaseModel):
+    status: str
+    version: str
+    ai_configured: bool

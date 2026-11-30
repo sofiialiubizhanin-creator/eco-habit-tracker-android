@@ -1,11 +1,11 @@
 import pytest
 
-from app.ai.base import (
+from app.domain.errors import (
     AIBadResponseError,
-    AIResult,
     AIServiceError,
     AITimeoutError,
 )
+from app.domain.models import ProviderResult
 
 URL = "/api/v1/analyze"
 
@@ -13,11 +13,11 @@ URL = "/api/v1/analyze"
 class StubAI:
     """AI replacement that returns a given result or raises a given error."""
 
-    def __init__(self, result: AIResult | None = None, error: Exception | None = None):
+    def __init__(self, result: ProviderResult | None = None, error: Exception | None = None):
         self.result = result
         self.error = error
 
-    def analyze(self, text: str, distance_km: float | None = None) -> AIResult:
+    def analyze(self, text: str, distance_km: float | None = None) -> ProviderResult:
         if self.error:
             raise self.error
         return self.result
@@ -51,28 +51,28 @@ def test_text_is_trimmed_before_ai(make_client):
     class RecordingAI(StubAI):
         def analyze(self, text, distance_km=None):
             seen.append(text)
-            return AIResult("water", True, 0.05, "Tip")
+            return ProviderResult("water", True, 0.05, "Tip")
 
     make_client(ai_client=RecordingAI(), ai_mode="fake").post(URL, json={"text": "   short shower   "})
     assert seen == ["short shower"]
 
 
 def test_not_eco_action_gets_zero_co2(make_client):
-    ai = StubAI(AIResult("other", False, 3.0, "Try cycling."))
+    ai = StubAI(ProviderResult("other", False, 3.0, "Try cycling."))
     body = make_client(ai_client=ai).post(URL, json={"text": "Watched a movie"}).json()
     assert body["is_eco_action"] is False
     assert body["co2_saved_kg"] == 0.0
 
 
 def test_category_is_normalized_and_co2_rounded(make_client):
-    ai = StubAI(AIResult(" Transport ", True, 1.23456, "Keep going!"))
+    ai = StubAI(ProviderResult(" Transport ", True, 1.23456, "Keep going!"))
     body = make_client(ai_client=ai).post(URL, json={"text": "Took the train"}).json()
     assert body["category"] == "transport"
     assert body["co2_saved_kg"] == 1.23
 
 
 def test_long_tip_is_shortened(make_client):
-    ai = StubAI(AIResult("waste", True, 0.1, "x" * 300))
+    ai = StubAI(ProviderResult("waste", True, 0.1, "x" * 300))
     body = make_client(ai_client=ai).post(URL, json={"text": "Sorted my waste"}).json()
     assert len(body["tip"]) <= 200
 
@@ -140,12 +140,12 @@ def test_gemini_mode_without_key_is_503(make_client):
 @pytest.mark.parametrize(
     "result",
     [
-        AIResult("space travel", True, 1.0, "Tip"),
-        AIResult("transport", "yes", 1.0, "Tip"),
-        AIResult("transport", True, -5, "Tip"),
-        AIResult("transport", True, 1000, "Tip"),
-        AIResult("transport", True, "a lot", "Tip"),
-        AIResult("transport", True, 1.0, "   "),
+        ProviderResult("space travel", True, 1.0, "Tip"),
+        ProviderResult("transport", "yes", 1.0, "Tip"),
+        ProviderResult("transport", True, -5, "Tip"),
+        ProviderResult("transport", True, 1000, "Tip"),
+        ProviderResult("transport", True, "a lot", "Tip"),
+        ProviderResult("transport", True, 1.0, "   "),
     ],
 )
 def test_invalid_ai_answer_is_502(make_client, result):
@@ -258,7 +258,7 @@ class RecordingStub:
 
     def analyze(self, text, distance_km=None):
         self.calls.append((text, distance_km))
-        return AIResult("transport", True, 0.3, "Tip")
+        return ProviderResult("transport", True, 0.3, "Tip")
 
 
 def test_distance_reaches_ai(make_client):
@@ -305,7 +305,7 @@ def test_invalid_distance_does_not_call_ai(make_client):
     ],
 )
 def test_distance_field_overrides_ai_distance(make_client, field, used, ai_co2, expected):
-    ai = StubAI(AIResult("transport", True, ai_co2, "Tip", distance_used_km=used))
+    ai = StubAI(ProviderResult("transport", True, ai_co2, "Tip", distance_used_km=used))
     payload = {"text": "Cycled 65 km instead of driving"}
     if field is not None:
         payload["distance_km"] = field
@@ -315,13 +315,13 @@ def test_distance_field_overrides_ai_distance(make_client, field, used, ai_co2, 
 
 def test_rescaling_happens_before_range_check(make_client):
     # AI used 1000 km from the text (150 kg, over the 100 kg limit); the field says 10 km -> 1.5 kg, no 502
-    ai = StubAI(AIResult("transport", True, 150.0, "Tip", distance_used_km=1000))
+    ai = StubAI(ProviderResult("transport", True, 150.0, "Tip", distance_used_km=1000))
     response = make_client(ai_client=ai).post(URL, json={"text": "Drove 1000 km", "distance_km": 10})
     assert response.status_code == 200
     assert response.json()["co2_saved_kg"] == 1.5
 
 
 def test_distance_used_is_not_in_response(make_client):
-    ai = StubAI(AIResult("transport", True, 3.0, "Tip", distance_used_km=20))
+    ai = StubAI(ProviderResult("transport", True, 3.0, "Tip", distance_used_km=20))
     body = make_client(ai_client=ai).post(URL, json={"text": "Cycled", "distance_km": 20}).json()
     assert "distance_used_km" not in body

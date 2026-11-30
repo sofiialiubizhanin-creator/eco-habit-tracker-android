@@ -7,14 +7,13 @@ themselves must stay unchanged, so they prove that the HTTP behaviour didn't cha
 
 from fastapi.testclient import TestClient
 
-from app.ai.base import (
-    AIBadResponseError,
+from app.domain.errors import (
     AIBusyError,
     AIRateLimitedError,
-    AIResult,
     AIServiceError,
     AITimeoutError,
 )
+from app.domain.models import ProviderResult
 from app.config import Settings, get_settings
 from app.main import app, get_ai_client
 
@@ -35,11 +34,11 @@ class _StubProvider:
         if self.behaviour == "service_error":
             raise AIServiceError("stub secret-internal-detail")
         if self.behaviour == "bad_answer":
-            return AIResult("space travel", True, 1.0, "Tip")
+            return ProviderResult("space travel", True, 1.0, "Tip")
         if self.behaviour == "crash":
             raise RuntimeError("stub password=secret")
         if self.behaviour == "used_other_distance":  # AI used 65 km from the text, 10 kg
-            return AIResult("transport", True, 10.0, "Tip", distance_used_km=65)
+            return ProviderResult("transport", True, 10.0, "Tip", distance_used_km=65)
         raise AssertionError(f"unknown behaviour {self.behaviour}")
 
 

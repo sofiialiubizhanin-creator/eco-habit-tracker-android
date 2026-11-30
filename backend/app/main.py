@@ -4,15 +4,15 @@ import logging
 
 from fastapi import Depends, FastAPI
 from fastapi.responses import Response
-from pydantic import BaseModel
 
 from app import __version__
-from app.ai.base import AIClient, AINotConfiguredError, AIServiceError
+from app.domain.errors import AINotConfiguredError, AIServiceError
+from app.domain.interfaces import AnalysisProvider
 from app.ai.fake import FakeAIClient
 from app.ai.gemini import GeminiClient
 from app.config import Settings, get_settings
 from app.errors import register_error_handlers
-from app.models import AnalyzeRequest, AnalyzeResponse, ErrorResponse
+from app.schemas.analyze import AnalyzeRequest, AnalyzeResponse, ErrorResponse, HealthResponse
 from app.service import AnalysisService
 
 logging.basicConfig(level=logging.INFO, format="%(asctime)s %(levelname)s %(name)s: %(message)s")
@@ -30,11 +30,6 @@ app = FastAPI(
 register_error_handlers(app)
 
 
-class HealthResponse(BaseModel):
-    status: str
-    version: str
-    ai_configured: bool
-
 
 class _NotConfiguredAIClient:
     """Used in gemini mode when GEMINI_API_KEY is missing: every call gives 503 AI_NOT_CONFIGURED."""
@@ -50,7 +45,7 @@ class _FailingAIClient:
         raise AIServiceError("Simulated AI failure: internal-host=10.0.0.7, trace-id=abc123")
 
 
-def get_ai_client(settings: Settings = Depends(get_settings)) -> AIClient:
+def get_ai_client(settings: Settings = Depends(get_settings)) -> AnalysisProvider:
     if settings.test_scenario == "ai_error":
         return _FailingAIClient()
     if settings.ai_mode == "fake":
@@ -64,7 +59,7 @@ def get_ai_client(settings: Settings = Depends(get_settings)) -> AIClient:
     )
 
 
-def get_analysis_service(ai_client: AIClient = Depends(get_ai_client)) -> AnalysisService:
+def get_analysis_service(ai_client: AnalysisProvider = Depends(get_ai_client)) -> AnalysisService:
     return AnalysisService(ai_client)
 
 

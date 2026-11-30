@@ -11,15 +11,15 @@ from collections.abc import Callable
 
 import httpx
 
-from app.ai.base import (
+from app.domain.errors import (
     AIBadResponseError,
     AIBusyError,
     AINotConfiguredError,
     AIRateLimitedError,
-    AIResult,
     AIServiceError,
     AITimeoutError,
 )
+from app.domain.models import ProviderResult
 
 logger = logging.getLogger("ecohabit")
 
@@ -87,7 +87,7 @@ class GeminiClient:
         self._sleep = sleep
         self._clock = clock
 
-    def analyze(self, text: str, distance_km: float | None = None) -> AIResult:
+    def analyze(self, text: str, distance_km: float | None = None) -> ProviderResult:
         payload = {
             "systemInstruction": {"parts": [{"text": SYSTEM_PROMPT}]},
             "contents": [{"role": "user", "parts": self._user_parts(text, distance_km)}],
@@ -143,13 +143,13 @@ class GeminiClient:
         return response
 
     @staticmethod
-    def _parse(response: httpx.Response) -> AIResult:
+    def _parse(response: httpx.Response) -> ProviderResult:
         try:
             data = response.json()
             candidate = data["candidates"][0]
             answer_text = candidate["content"]["parts"][0]["text"]
             answer = json.loads(answer_text)
-            return AIResult(
+            return ProviderResult(
                 category=answer["category"],
                 is_eco_action=answer["is_eco_action"],
                 co2_saved_kg=answer["co2_saved_kg"],

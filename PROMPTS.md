@@ -1517,3 +1517,27 @@ push and wait
 ```
 
 **Result:** Step 1 (contract tests) pushed as its own commit.
+
+---
+
+## Prompt 98: Phase 5 step 2 (domain layer and schemas)
+
+```
+116 tests passed, start step 2
+```
+
+**Result:** New packages:
+- `app/domain/models.py`: limits, `Category`, `ProviderResult` (was `AIResult`), and a new domain result `Analysis`.
+- `app/domain/errors.py`: `DomainError` → `AIProviderError` → the 6 AI errors, with no HTTP status.
+- `app/domain/interfaces.py`: the `AnalysisProvider` Protocol (was `AIClient`).
+- `app/schemas/analyze.py`: the Pydantic schemas (request, response, errors, `HealthResponse` moved out of `main.py`).
+
+`app/models.py` and `app/ai/base.py` were removed and all imports updated (code, tests, the contract adapter). The contract tests file is unchanged and green; 116 tests pass; `pyflakes` is clean. Behaviour is unchanged (the service still returns the schema and maps HTTP; that changes in step 3).
+
+## Prompt 99: Push step 2, continue
+
+```
+push and proceed to step 2
+```
+
+**Result:** Step 2 pushed. "Proceed" was read as the next step (step 3, service without HTTP), since step 2 had just been finished.

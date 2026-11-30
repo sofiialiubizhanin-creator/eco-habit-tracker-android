@@ -5,7 +5,7 @@ import json
 import httpx
 import pytest
 
-from app.ai.base import (
+from app.domain.errors import (
     AIBadResponseError,
     AIBusyError,
     AINotConfiguredError,
@@ -185,8 +185,8 @@ def test_endpoint_uses_gemini_when_key_set(make_client_fixture, monkeypatch):
             created.update(api_key=api_key, model=model, timeout=timeout_seconds)
 
         def analyze(self, text, distance_km=None):
-            from app.ai.base import AIResult
-            return AIResult("water", True, 0.1, "Nice")
+            from app.domain.models import ProviderResult
+            return ProviderResult("water", True, 0.1, "Nice")
 
     monkeypatch.setattr(app.main, "GeminiClient", FakeGemini)
     response = make_client_fixture(ai_mode="gemini", gemini_api_key="k123", gemini_model="m1").post(

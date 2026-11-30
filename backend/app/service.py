@@ -4,17 +4,18 @@ import logging
 import math
 import time
 
-from app.ai.base import (
+from app.domain.errors import (
     AIBadResponseError,
     AIBusyError,
-    AIClient,
     AINotConfiguredError,
     AIRateLimitedError,
     AIServiceError,
     AITimeoutError,
 )
+from app.domain.interfaces import AnalysisProvider
 from app.errors import AppError
-from app.models import CO2_MAX_KG, TIP_MAX_LENGTH, AnalyzeResponse, Category
+from app.domain.models import CO2_MAX_KG, TIP_MAX_LENGTH, Category
+from app.schemas.analyze import AnalyzeResponse
 
 logger = logging.getLogger("ecohabit")
 
@@ -30,7 +31,7 @@ _AI_ERRORS: dict[type, tuple[int, str, str]] = {
 
 
 class AnalysisService:
-    def __init__(self, ai_client: AIClient) -> None:
+    def __init__(self, ai_client: AnalysisProvider) -> None:
         self._ai = ai_client
 
     def analyze(self, text: str, distance_km: float | None = None) -> AnalyzeResponse:
