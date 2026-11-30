@@ -8,7 +8,8 @@ from app.domain.models import ProviderResult
 class AnalysisProvider(Protocol):
     """An AI provider that analyzes an eco action.
 
-    Implementations: GeminiClient (real AI), FakeAIClient (mock, no network), and the "unavailable" test providers.
+    Implementations (app/infrastructure/providers/): GeminiProvider (the real AI), MockProvider (keyword rules,
+    no network), NotConfiguredProvider and FailingProvider.
     It may raise the AIProviderError subclasses from app.domain.errors.
     """
 

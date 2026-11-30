@@ -2,7 +2,7 @@
 
 import pytest
 
-from app.ai.fake import FakeAIClient
+from app.infrastructure.providers.mock import MockProvider
 from app.domain.errors import AIBadResponseError, AIBusyError, AIProviderError, AITimeoutError
 from app.domain.models import Analysis, Category, ProviderResult
 from app.services.analysis_service import AnalysisService
@@ -22,7 +22,7 @@ class StubProvider:
 
 
 def test_returns_domain_analysis_with_mock_provider():
-    analysis = AnalysisService(FakeAIClient()).analyze("Cycled to work", distance_km=10)
+    analysis = AnalysisService(MockProvider()).analyze("Cycled to work", distance_km=10)
     assert isinstance(analysis, Analysis)  # a domain object, not an API schema
     assert analysis.category is Category.transport
     assert analysis.co2_saved_kg == 1.5

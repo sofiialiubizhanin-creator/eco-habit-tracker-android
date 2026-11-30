@@ -1,4 +1,4 @@
-"""Fake AI: a simple keyword rule instead of a real model.
+"""Mock provider: a simple keyword rule instead of a real model (AI_MODE=fake). No network.
 
 A keyword must start at the beginning of a word, so "cycl" matches "cycling"
 but not "recycling".
@@ -22,7 +22,7 @@ _RULES: list[tuple[str, tuple[str, ...], float]] = [
 ]
 
 
-class FakeAIClient:
+class MockProvider:
     def analyze(self, text: str, distance_km: float | None = None) -> ProviderResult:
         lowered = text.lower()
         for category, keywords, co2 in _RULES:

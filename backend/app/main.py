@@ -6,10 +6,10 @@ from fastapi import Depends, FastAPI
 from fastapi.responses import Response
 
 from app import __version__
-from app.domain.errors import AINotConfiguredError, AIServiceError
 from app.domain.interfaces import AnalysisProvider
-from app.ai.fake import FakeAIClient
-from app.ai.gemini import GeminiClient
+from app.infrastructure.providers.mock import MockProvider
+from app.infrastructure.providers.unavailable import FailingProvider, NotConfiguredProvider
+from app.infrastructure.providers.gemini import GeminiProvider
 from app.config import Settings, get_settings
 from app.errors import register_error_handlers
 from app.schemas.analyze import AnalyzeRequest, AnalyzeResponse, ErrorResponse, HealthResponse, to_response
@@ -31,28 +31,14 @@ register_error_handlers(app)
 
 
 
-class _NotConfiguredAIClient:
-    """Used in gemini mode when GEMINI_API_KEY is missing: every call gives 503 AI_NOT_CONFIGURED."""
-
-    def analyze(self, text: str, distance_km: float | None = None):
-        raise AINotConfiguredError("GEMINI_API_KEY is not set")
-
-
-class _FailingAIClient:
-    """TEST_SCENARIO=ai_error: simulates an AI provider failure (with internal details that must not leak)."""
-
-    def analyze(self, text: str, distance_km: float | None = None):
-        raise AIServiceError("Simulated AI failure: internal-host=10.0.0.7, trace-id=abc123")
-
-
 def get_ai_client(settings: Settings = Depends(get_settings)) -> AnalysisProvider:
     if settings.test_scenario == "ai_error":
-        return _FailingAIClient()
+        return FailingProvider()
     if settings.ai_mode == "fake":
-        return FakeAIClient()
+        return MockProvider()
     if not settings.ai_configured:
-        return _NotConfiguredAIClient()
-    return GeminiClient(
+        return NotConfiguredProvider()
+    return GeminiProvider(
         api_key=settings.gemini_api_key.get_secret_value(),
         model=settings.gemini_model,
         timeout_seconds=settings.ai_timeout_seconds,

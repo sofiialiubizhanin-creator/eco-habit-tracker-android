@@ -1551,3 +1551,26 @@ push and wait
 ```
 
 **Result:** Step 3 pushed as its own commit.
+
+---
+
+## Prompt 101: Phase 5 step 4 (providers into the infrastructure layer)
+
+```
+125 tests passed, start step 4
+```
+
+**Result:** The `app/ai/` package was replaced by `app/infrastructure/providers/` (moved with `git mv`, so the history is kept):
+- `gemini.py`: `GeminiClient` → **`GeminiProvider`**, the real provider and the only module that knows Gemini.
+- `mock.py`: `FakeAIClient` → **`MockProvider`**.
+- `unavailable.py`: the two providers that were inline in `main.py` became `NotConfiguredProvider` and `FailingProvider`.
+
+`main.py` no longer contains provider classes. New `tests/test_providers_contract.py` (6 tests): Mock and Gemini (via `httpx.MockTransport`) both return a `ProviderResult` and are interchangeable for `AnalysisService`; the unavailable providers raise domain errors. 131 backend tests pass; the contract file is unchanged; `pyflakes` is clean; a live smoke test in fake mode works.
+
+## Prompt 102: Push step 4
+
+```
+push and wait
+```
+
+**Result:** Step 4 pushed as its own commit.

@@ -1,4 +1,7 @@
-"""Gemini AI client: calls the Google Gemini REST API with httpx.
+"""Real provider: the Google Gemini REST API, called with httpx.
+
+The ONLY module that knows Gemini (URL, prompt, response schema, its error codes); it implements
+app.domain.interfaces.AnalysisProvider and turns every failure into a domain error.
 
 API docs: https://ai.google.dev/api/generate-content
 The API key is sent in a header (not in the URL), so it never shows up in logs.
@@ -68,7 +71,7 @@ RESPONSE_SCHEMA = {
 }
 
 
-class GeminiClient:
+class GeminiProvider:
     def __init__(
         self,
         api_key: str,

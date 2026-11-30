@@ -13,7 +13,7 @@ from app.domain.errors import (
     AIServiceError,
     AITimeoutError,
 )
-from app.ai.gemini import SYSTEM_PROMPT, GeminiClient
+from app.infrastructure.providers.gemini import SYSTEM_PROMPT, GeminiProvider
 
 KEY = "test-secret-key"
 
@@ -23,9 +23,9 @@ def gemini_answer(answer: dict | str) -> dict:
     return {"candidates": [{"content": {"parts": [{"text": text}]}}]}
 
 
-def make_client(handler, **kwargs) -> GeminiClient:  # Gemini client with a mocked API
+def make_client(handler, **kwargs) -> GeminiProvider:  # Gemini client with a mocked API
     kwargs.setdefault("sleep", lambda seconds: None)  # no real waiting in tests
-    return GeminiClient(KEY, "gemini-test", 5, transport=httpx.MockTransport(handler), **kwargs)
+    return GeminiProvider(KEY, "gemini-test", 5, transport=httpx.MockTransport(handler), **kwargs)
 
 
 GOOD = {"category": "transport", "is_eco_action": True, "co2_saved_kg": 0.8, "tip": "Keep cycling!"}
@@ -52,7 +52,7 @@ def test_success_and_request_format():
 
 def test_empty_key_not_configured():
     with pytest.raises(AINotConfiguredError):
-        GeminiClient("  ", "gemini-test", 5)
+        GeminiProvider("  ", "gemini-test", 5)
 
 
 @pytest.mark.parametrize(
@@ -188,7 +188,7 @@ def test_endpoint_uses_gemini_when_key_set(make_client_fixture, monkeypatch):
             from app.domain.models import ProviderResult
             return ProviderResult("water", True, 0.1, "Nice")
 
-    monkeypatch.setattr(app.main, "GeminiClient", FakeGemini)
+    monkeypatch.setattr(app.main, "GeminiProvider", FakeGemini)
     response = make_client_fixture(ai_mode="gemini", gemini_api_key="k123", gemini_model="m1").post(
         "/api/v1/analyze", json={"text": "Short shower"}
     )
