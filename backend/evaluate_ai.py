@@ -88,7 +88,7 @@ def check(case: Case, body: dict) -> tuple[bool, list[str]]:
     return not problems, problems
 
 
-def run(url: str) -> int:
+def run(url: str, output: Path = OUTPUT) -> int:
     settings = get_settings()
     client = httpx.Client(base_url=url, timeout=40)
 
@@ -136,8 +136,8 @@ def run(url: str) -> int:
     scaling = scaling_check(rows)
     if scaling:
         print(scaling)
-    write_report(rows, passed, server_times, total_times, settings.gemini_model, url, health, scaling)
-    print(f"\n{passed}/{len(CASES)} as expected. Report: {OUTPUT}")
+    write_report(rows, passed, server_times, total_times, settings.gemini_model, url, health, scaling, output)
+    print(f"\n{passed}/{len(CASES)} as expected. Report: {output}")
     return 0
 
 
@@ -157,7 +157,7 @@ def cell(text: str) -> str:
     return str(text).replace("|", "\\|").replace("\n", " ")
 
 
-def write_report(rows, passed, server_times, total_times, model, url, health, scaling=None) -> None:
+def write_report(rows, passed, server_times, total_times, model, url, health, scaling=None, output: Path = OUTPUT) -> None:
     lines = [
         "# AI Evaluation",
         "",
@@ -206,11 +206,13 @@ def write_report(rows, passed, server_times, total_times, model, url, health, sc
         "*(to be written after reviewing the results)*",
         "",
     ]
-    OUTPUT.write_text("\n".join(lines), encoding="utf-8")
+    output.write_text("\n".join(lines), encoding="utf-8")
 
 
 if __name__ == "__main__":
     parser = argparse.ArgumentParser(description="Evaluate the AI function through the backend API.")
     # 127.0.0.1 instead of localhost: on Windows, "localhost" tries IPv6 first and adds ~2 s per request.
     parser.add_argument("--url", default="http://127.0.0.1:8000", help="backend address")
-    sys.exit(run(parser.parse_args().url))
+    parser.add_argument("--output", type=Path, default=OUTPUT, help="report file (default: docs/ai-evaluation.md)")
+    args = parser.parse_args()
+    sys.exit(run(args.url, args.output))
