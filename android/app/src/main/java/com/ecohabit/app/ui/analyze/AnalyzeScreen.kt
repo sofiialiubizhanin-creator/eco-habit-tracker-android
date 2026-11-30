@@ -36,6 +36,8 @@ import com.ecohabit.app.domain.AnalysisError
 import com.ecohabit.app.domain.EcoAnalysis
 import com.ecohabit.app.domain.EcoCategory
 import com.ecohabit.app.domain.InputRules
+import com.ecohabit.app.ui.common.categoryEmoji
+import com.ecohabit.app.ui.common.categoryName
 import com.ecohabit.app.ui.theme.EcoHabitTheme
 import java.util.Locale
 
@@ -192,24 +194,6 @@ private fun errorMessage(error: AnalysisError): String = when (error) {
     AnalysisError.Unknown -> stringResource(R.string.error_unknown)
     is AnalysisError.Server -> error.message?.takeIf { it.isNotBlank() }
         ?: stringResource(R.string.error_server_generic, error.httpStatus)
-}
-
-private fun categoryName(category: EcoCategory): Int = when (category) {
-    EcoCategory.TRANSPORT -> R.string.category_transport
-    EcoCategory.WASTE -> R.string.category_waste
-    EcoCategory.WATER -> R.string.category_water
-    EcoCategory.ENERGY -> R.string.category_energy
-    EcoCategory.FOOD -> R.string.category_food
-    EcoCategory.OTHER -> R.string.category_other
-}
-
-private fun categoryEmoji(category: EcoCategory): String = when (category) {
-    EcoCategory.TRANSPORT -> "🚲"
-    EcoCategory.WASTE -> "♻️"
-    EcoCategory.WATER -> "💧"
-    EcoCategory.ENERGY -> "💡"
-    EcoCategory.FOOD -> "🥗"
-    EcoCategory.OTHER -> "🌱"
 }
 
 // --- Previews: visible in Android Studio's Split/Design view, no phone needed ---

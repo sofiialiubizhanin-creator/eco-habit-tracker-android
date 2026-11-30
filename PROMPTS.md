@@ -1110,3 +1110,27 @@ push and wait
 ```
 
 **Result:** Step 3 pushed as its own commit. The agent waits for the user's check.
+
+---
+
+## Prompt 74: Phase 4 step 4 (tabs and history list)
+
+```
+42 tests passed, saved to history works, start step 4
+```
+
+**Result:** Saving was confirmed on the phone. Step 4 adds:
+- a bottom bar with the **Analyze** and **History** tabs (Material 3 `NavigationBar`, no navigation library; the tab survives rotation);
+- `HistoryViewModel` (states Loading, Empty and Content; updates automatically after a new result);
+- `HistoryScreen`: newest first, each item shows category, CO₂, the description shortened to one line (max 60 characters with "…") and the date/time in the phone's format, plus the status "Complete"; an empty-state text;
+- the category helpers moved to `ui/common/CategoryUi.kt` so both screens can use them.
+
+5 new tests (`HistoryViewModelTest`, `ShortenForListTest`); 47 Android unit tests in total, all passed on the JVM. Opening details comes in step 5.
+
+## Prompt 75: Push Phase 4 step 4
+
+```
+push and wait1
+```
+
+**Result:** Step 4 pushed as its own commit. The agent waits for the user's check.

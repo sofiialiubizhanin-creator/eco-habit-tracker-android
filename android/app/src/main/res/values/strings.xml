@@ -22,6 +22,17 @@
     <string name="result_saved">✓ Saved to history</string>
     <string name="result_not_saved">Could not save this result to history.</string>
 
+    <!-- Tabs -->
+    <string name="tab_analyze">Analyze</string>
+    <string name="tab_history">History</string>
+
+    <!-- History -->
+    <string name="history_title">History (%1$d)</string>
+    <string name="history_empty">No saved results yet.\nSuccessful analyses appear here automatically.</string>
+    <string name="history_co2">≈ %1$s kg CO₂</string>
+    <string name="history_not_eco">not eco</string>
+    <string name="history_status_complete">Complete</string>
+
     <!-- Categories -->
     <string name="category_transport">Transport</string>
     <string name="category_waste">Waste</string>
