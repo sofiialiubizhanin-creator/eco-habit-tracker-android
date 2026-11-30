@@ -30,4 +30,11 @@ class ShortenForListTest {
         val text = "a".repeat(LIST_TEXT_MAX_LENGTH)
         assertEquals(text, shortenForList(text))
     }
+
+    @Test
+    fun distance_isShownWithoutTrailingZeros() {
+        assertEquals("2", formatKm(2.0))
+        assertEquals("2.5", formatKm(2.5))
+        assertEquals("12.75", formatKm(12.75))
+    }
 }

@@ -1134,3 +1134,26 @@ push and wait1
 ```
 
 **Result:** Step 4 pushed as its own commit. The agent waits for the user's check.
+
+---
+
+## Prompt 76: Phase 4 step 5 (details, delete, clear with confirmation)
+
+```
+47 tests passed, history works after restart, start step 5
+```
+
+**Result:** The history list and persistence after a restart were confirmed on the phone. Step 5 adds:
+- `HistoryDetailScreen`: full description, distance (or "No distance entered"), category, CO₂ or "not eco", tip, processing time, receive date/time and status, plus the note "This is a saved result, shown as it was received. It is not analyzed again". A "← Back to history" button, and the system Back button also closes details.
+- Delete one record (button on the details screen) and **Clear all** (in the list header). Both go through `PendingConfirmation` and an `AlertDialog`; nothing is deleted before "Delete" is tapped.
+- `formatKm` shows distances without trailing zeros (2 → "2", 2.5 → "2.5").
+
+6 new tests (53 Android unit tests in total, all passed on the JVM).
+
+## Prompt 77: Push Phase 4 step 5
+
+```
+push and wait
+```
+
+**Result:** Step 5 pushed as its own commit. The agent waits for the user's check.

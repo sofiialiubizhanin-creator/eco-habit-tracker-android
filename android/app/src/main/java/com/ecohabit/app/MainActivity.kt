@@ -2,6 +2,7 @@ package com.ecohabit.app
 
 import android.os.Bundle
 import androidx.activity.ComponentActivity
+import androidx.activity.compose.BackHandler
 import androidx.activity.compose.setContent
 import androidx.activity.enableEdgeToEdge
 import androidx.activity.viewModels
@@ -17,6 +18,7 @@ import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.stringResource
+import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.lifecycle.viewmodel.initializer
 import androidx.lifecycle.viewmodel.viewModelFactory
 import com.ecohabit.app.data.NetworkEcoRepository
@@ -57,6 +59,9 @@ class MainActivity : ComponentActivity() {
             EcoHabitTheme {
                 // rememberSaveable: the selected tab survives screen rotation.
                 var tab by rememberSaveable { mutableStateOf(Tab.ANALYZE) }
+                val openRecord by historyViewModel.openRecord.collectAsStateWithLifecycle()
+                // System Back closes the details of a history record instead of leaving the app.
+                BackHandler(enabled = tab == Tab.HISTORY && openRecord != null) { historyViewModel.closeDetails() }
                 Scaffold(
                     modifier = Modifier.fillMaxSize(),
                     bottomBar = {
@@ -79,8 +84,7 @@ class MainActivity : ComponentActivity() {
                     val content = Modifier.padding(innerPadding)
                     when (tab) {
                         Tab.ANALYZE -> AnalyzeScreen(viewModel = analyzeViewModel, modifier = content)
-                        // Opening a record's details is added in step 5.
-                        Tab.HISTORY -> HistoryScreen(viewModel = historyViewModel, onOpenRecord = {}, modifier = content)
+                        Tab.HISTORY -> HistoryScreen(viewModel = historyViewModel, modifier = content)
                     }
                 }
             }

@@ -11,10 +11,12 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
+import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.Card
 import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
+import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.ui.Alignment
@@ -39,14 +41,56 @@ import java.util.Date
 import java.util.Locale
 
 @Composable
-fun HistoryScreen(viewModel: HistoryViewModel, onOpenRecord: (Long) -> Unit, modifier: Modifier = Modifier) {
+fun HistoryScreen(viewModel: HistoryViewModel, modifier: Modifier = Modifier) {
     val state by viewModel.uiState.collectAsStateWithLifecycle()
-    HistoryContent(state, onOpenRecord, modifier)
+    val openRecord by viewModel.openRecord.collectAsStateWithLifecycle()
+    val pending by viewModel.pendingConfirmation.collectAsStateWithLifecycle()
+
+    val record = openRecord
+    if (record != null) {
+        HistoryDetailScreen(
+            record = record,
+            onBack = viewModel::closeDetails,
+            onDelete = { viewModel.requestDelete(record.id) },
+            modifier = modifier,
+        )
+    } else {
+        HistoryContent(state, onOpenRecord = viewModel::open, onClearAll = viewModel::requestClearAll, modifier = modifier)
+    }
+
+    pending?.let { action ->
+        ConfirmDialog(action, onConfirm = viewModel::confirm, onDismiss = viewModel::cancelConfirmation)
+    }
+}
+
+/** Mandatory confirmation before deleting anything. */
+@Composable
+private fun ConfirmDialog(action: PendingConfirmation, onConfirm: () -> Unit, onDismiss: () -> Unit) {
+    val (title, text) = when (action) {
+        is PendingConfirmation.DeleteOne -> R.string.confirm_delete_title to R.string.confirm_delete_text
+        PendingConfirmation.ClearAll -> R.string.confirm_clear_title to R.string.confirm_clear_text
+    }
+    AlertDialog(
+        onDismissRequest = onDismiss,
+        title = { Text(stringResource(title)) },
+        text = { Text(stringResource(text)) },
+        confirmButton = {
+            TextButton(onClick = onConfirm) {
+                Text(stringResource(R.string.confirm_delete_button), color = MaterialTheme.colorScheme.error)
+            }
+        },
+        dismissButton = { TextButton(onClick = onDismiss) { Text(stringResource(R.string.confirm_cancel)) } },
+    )
 }
 
 /** Stateless UI of the History tab. */
 @Composable
-fun HistoryContent(state: HistoryUiState, onOpenRecord: (Long) -> Unit, modifier: Modifier = Modifier) {
+fun HistoryContent(
+    state: HistoryUiState,
+    onOpenRecord: (Long) -> Unit,
+    onClearAll: () -> Unit,
+    modifier: Modifier = Modifier,
+) {
     when (state) {
         HistoryUiState.Loading -> Box(modifier.fillMaxSize(), contentAlignment = Alignment.Center) {
             CircularProgressIndicator()
@@ -65,11 +109,16 @@ fun HistoryContent(state: HistoryUiState, onOpenRecord: (Long) -> Unit, modifier
             verticalArrangement = Arrangement.spacedBy(8.dp),
         ) {
             item {
-                Text(
-                    stringResource(R.string.history_title, state.records.size),
-                    style = MaterialTheme.typography.headlineSmall,
-                    modifier = Modifier.padding(bottom = 8.dp),
-                )
+                Row(
+                    modifier = Modifier.fillMaxWidth().padding(bottom = 8.dp),
+                    horizontalArrangement = Arrangement.SpaceBetween,
+                    verticalAlignment = Alignment.CenterVertically,
+                ) {
+                    Text(stringResource(R.string.history_title, state.records.size), style = MaterialTheme.typography.headlineSmall)
+                    TextButton(onClick = onClearAll) {
+                        Text(stringResource(R.string.history_clear_all), color = MaterialTheme.colorScheme.error)
+                    }
+                }
             }
             items(state.records, key = { it.id }) { record ->
                 HistoryItem(record, onClick = { onOpenRecord(record.id) })
@@ -137,8 +186,8 @@ private val previewRecords = listOf(
 
 @Preview(showBackground = true, name = "History: list")
 @Composable
-private fun PreviewHistoryList() = EcoHabitTheme { HistoryContent(HistoryUiState.Content(previewRecords), {}) }
+private fun PreviewHistoryList() = EcoHabitTheme { HistoryContent(HistoryUiState.Content(previewRecords), {}, {}) }
 
 @Preview(showBackground = true, name = "History: empty")
 @Composable
-private fun PreviewHistoryEmpty() = EcoHabitTheme { HistoryContent(HistoryUiState.Empty, {}) }
+private fun PreviewHistoryEmpty() = EcoHabitTheme { HistoryContent(HistoryUiState.Empty, {}, {}) }

@@ -32,6 +32,25 @@
     <string name="history_co2">≈ %1$s kg CO₂</string>
     <string name="history_not_eco">not eco</string>
     <string name="history_status_complete">Complete</string>
+    <string name="history_clear_all">Clear all</string>
+
+    <!-- History details -->
+    <string name="detail_back">← Back to history</string>
+    <string name="detail_saved_at">Received %1$s · %2$s</string>
+    <string name="detail_input">Your description</string>
+    <string name="detail_distance">Distance: %1$s km</string>
+    <string name="detail_no_distance">No distance entered</string>
+    <string name="detail_result">Result</string>
+    <string name="detail_historic_note">This is a saved result, shown as it was received. It is not analyzed again.</string>
+    <string name="detail_delete">Delete this record</string>
+
+    <!-- Confirmation dialogs -->
+    <string name="confirm_delete_title">Delete this record?</string>
+    <string name="confirm_delete_text">The saved result will be removed from this phone. This cannot be undone.</string>
+    <string name="confirm_clear_title">Clear the whole history?</string>
+    <string name="confirm_clear_text">All saved results will be removed from this phone. This cannot be undone.</string>
+    <string name="confirm_delete_button">Delete</string>
+    <string name="confirm_cancel">Cancel</string>
 
     <!-- Categories -->
     <string name="category_transport">Transport</string>
