@@ -44,7 +44,8 @@ backend/
     test_analyze.py, test_gemini.py, test_health.py   endpoint and provider details
   .env.example                settings template (copy it to .env)
   list_models.py              prints the Gemini models your key can use
-  evaluate_ai.py              AI evaluation: runs test inputs, writes docs/ai-evaluation.md
+  evaluate_ai.py              AI evaluation: runs test inputs, writes docs/ai-evaluation.md (--output for another file)
+  evaluate_coach.py           Weekly Eco Coach evaluation: 8 scenarios, writes docs/coach-evaluation.md
   requirements.txt            packages needed to run
   requirements-dev.txt        + packages for tests
 ```
@@ -141,6 +142,18 @@ real reason (the user only gets a safe message). Typical cases:
 | `503 AI_RATE_LIMITED` | `429` | Free quota used up: wait a minute (or until tomorrow). |
 | `503 AI_BUSY` | `503 ... high demand` | Google's model is overloaded (the backend already retried once). Try later or pick a lighter model (e.g. a "Flash-Lite" one) in `GEMINI_MODEL`. |
 | `504 AI_TIMEOUT` | `timeout` | Slow network: try again or raise `AI_TIMEOUT_SECONDS`. |
+
+## Weekly Eco Coach evaluation (Phase 6)
+
+With `AI_MODE=gemini`, `TEST_SCENARIO=none` and `AI_FALLBACK_ENABLED=false` in `.env` (no server needed):
+
+```bat
+.venv\Scripts\python evaluate_coach.py
+```
+
+It runs 8 fixed week scenarios (6 English, 2 Ukrainian) through the real `CoachService` with Gemini, 5 s apart, checks
+the acceptance criteria (valid responses, targeting rate of the raw AI answer, coverage, language, time) and writes
+`docs/coach-evaluation.md`.
 
 ## Fallback provider (Phase 5 extension)
 
