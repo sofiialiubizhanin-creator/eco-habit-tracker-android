@@ -1157,3 +1157,31 @@ push and wait
 ```
 
 **Result:** Step 5 pushed as its own commit. The agent waits for the user's check.
+
+---
+
+## Prompt 78: Phase 4 step 6 (verification)
+
+```
+53 tests passed, delete and clear work, start step 6
+```
+
+**Result:** Delete and clear were confirmed on the phone. Added a "Phase 4: Local History" section to `docs/test-report.md`: 11 manual checks (empty state, saving, newest first and repeated requests, long-text shortening, details, failures not saved, delete with confirmation, persistence after restart, historic records unchanged, clear all, main scenario not degraded), what is stored on the phone and how to delete it, and the automated tests (including why the instrumented DAO test couldn't run on the Xiaomi phone). The student runs the manual checks and reports the results.
+
+---
+
+## Prompt 79: What is the DAO test
+
+```
+what is dao test, again?
+```
+
+**Result:** The agent explained that a DAO (Data Access Object) is the interface with the database queries (`HistoryDao`), that `HistoryDaoTest` checks those queries against a real (in-memory) Room database on a phone, and why it couldn't run on the user's Xiaomi phone.
+
+## Prompt 80: Push the Phase 4 checklist
+
+```
+push and wait
+```
+
+**Result:** The Phase 4 verification checklist (test report) was pushed. The agent waits for the results of H1–H11.

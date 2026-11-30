@@ -49,3 +49,51 @@ gets a 10 s *connect* timeout). After rebuilding with the fix, the app shows the
 | 6 | – | `repeatedRequest_afterError_returnsNewResult`, `analyze_showsError_andRetryShowsNewResult`, `repeatedAnalyze_withNewText_showsNewResult`, `secondTapWhileLoading_isIgnored` |
 
 Totals: backend **61** tests, Android **22** unit tests.
+
+---
+
+# Phase 4: Local History
+
+Physical phone (Xiaomi, Android 13), backend `http://192.168.1.105:8000`, `AI_MODE=gemini`, `gemini-3.5-flash-lite`.
+Use **synthetic texts only** (like the examples below), never personal data.
+
+## How to prepare
+
+- Start with an empty history: History tab → **Clear all** → Delete.
+- `TEST_SCENARIO=none` unless a check says otherwise; restart the backend after each `.env` change.
+
+## Results
+
+| # | Check | Steps on the phone | Expected | Actual | Result |
+|---|---|---|---|---|---|
+| H1 | **Empty history** | Open the History tab with no records | Text "No saved results yet…", no list, no "Clear all" | *(to fill in)* | *(✅/❌)* |
+| H2 | **Success is saved** | Analyze "Walked to university instead of taking a taxi", distance 2 → open History | Result card shows "✓ Saved to history"; History lists it at the top with category, CO₂, short text, date/time, "Complete" | *(to fill in)* | *(✅/❌)* |
+| H3 | **Newest first, repeated requests** | Analyze "Took a 5-minute shower instead of a bath", then analyze the **same** text again | Two separate records; the newest is at the top; earlier records unchanged | *(to fill in)* | *(✅/❌)* |
+| H4 | **Long text is shortened** | Analyze a text of ~150 characters, e.g. "Today I walked to university instead of taking a taxi, then sorted plastic and paper for recycling and took a short shower instead of a bath" | List: one line ending with "…" (max 60 characters); details: the full text | *(to fill in)* | *(✅/❌)* |
+| H5 | **Details** | Tap a record | Full text, distance (or "No distance entered"), category, CO₂, tip, processing time, date/time, status, note "saved result … not analyzed again"; phone **Back** returns to the list | *(to fill in)* | *(✅/❌)* |
+| H6 | **Failures are not saved** | a) empty text; b) distance "abc"; c) backend stopped; d) `TEST_SCENARIO=ai_error`; e) `TEST_SCENARIO=invalid_json` → each time Analyze, then open History | Red error card each time; **no new record** in History | *(to fill in)* | *(✅/❌)* |
+| H7 | **Delete one, with confirmation** | Open a record → Delete this record → **Cancel**; then again → **Delete** | Cancel: record stays. Delete: record disappears, back on the list | *(to fill in)* | *(✅/❌)* |
+| H8 | **Persistence after restart** | Close the app completely (swipe it away from recent apps), reopen, open History | All records still there, same order and values; deleted record still gone | *(to fill in)* | *(✅/❌)* |
+| H9 | **Historic records don't change** | Note the CO₂ of an old record, analyze the same text again, open the old record | Old record shows its original values; the new analysis is a separate record | *(to fill in)* | *(✅/❌)* |
+| H10 | **Clear all, with confirmation** | History → Clear all → **Cancel**; then Clear all → **Delete**; then restart the app | Cancel: nothing changes. Delete: empty state. After restart: still empty | *(to fill in)* | *(✅/❌)* |
+| H11 | **Main scenario not degraded** | Repeat the 6 mandatory checks of Lab 2 (top of this file) | Same results as before; only addition: "✓ Saved to history" on success | *(to fill in)* | *(✅/❌)* |
+
+## What is stored on the phone and how to delete it
+
+- Stored, per **successful** analysis only: the description text, the optional distance, category, eco yes/no, CO₂,
+  tip, processing time, date/time received and status `COMPLETE`, in the app's private database `ecohabit.db`.
+- **Not stored:** error messages, HTTP codes, server address, API keys or tokens, raw JSON, device or user identifiers.
+- Delete: one record (details → Delete this record), everything (History → Clear all), or uninstall the app /
+  Android Settings → Apps → EcoHabit → Storage → Clear data.
+
+## Automated tests (Phase 4)
+
+| Area | Tests |
+|---|---|
+| Room DAO (instrumented, on a phone) | `HistoryDaoTest` (5): all fields, newest first, empty, delete one, delete all. **Could not run on the student's Xiaomi phone**: MIUI blocks installing test APKs with the "grant permissions" flag (`INSTALL_GRANT_RUNTIME_PERMISSIONS`) even with "Install via USB" enabled. Covered instead by the manual checks H2–H10. |
+| Repository and mapping | `RoomHistoryRepositoryTest` (7) |
+| Save only on success | `AnalyzeViewModelTest`: `success_isSavedWithTrimmedTextDistanceResultAndTime`, `success_withoutDistance_savesNullDistance`, `failures_areNeverSaved` (8 error types), `repeatedSuccesses_createSeparateRecords`, `saveFailure_stillShowsResult_andDoesNotCrash` |
+| History list, details, deleting | `HistoryViewModelTest` (6): loading/empty/content, open/close, missing record, delete needs confirmation, cancel keeps everything, clear all needs confirmation |
+| Shortening and formatting | `ShortenForListTest` (5) |
+
+Totals after Phase 4: backend **93** tests, Android **53** unit tests (+ 5 instrumented).
