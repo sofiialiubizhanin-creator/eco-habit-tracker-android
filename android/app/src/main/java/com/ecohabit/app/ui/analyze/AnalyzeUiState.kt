@@ -2,6 +2,7 @@ package com.ecohabit.app.ui.analyze
 
 import com.ecohabit.app.domain.AnalysisError
 import com.ecohabit.app.domain.EcoAnalysis
+import com.ecohabit.app.domain.progress.Badge
 
 /** Everything the main screen shows. */
 data class AnalyzeUiState(
@@ -16,7 +17,12 @@ sealed interface AnalyzeStatus {
     data object Idle : AnalyzeStatus
     data object Loading : AnalyzeStatus
     /** [savedToHistory] is false only if saving to the local history failed; the result is still shown. */
-    data class Success(val analysis: EcoAnalysis, val savedToHistory: Boolean = true) : AnalyzeStatus
+    /** [newBadges]: badges earned by exactly this result (shown as "🎉 New badge"). */
+    data class Success(
+        val analysis: EcoAnalysis,
+        val savedToHistory: Boolean = true,
+        val newBadges: List<Badge> = emptyList(),
+    ) : AnalyzeStatus
     data class Error(val error: AnalysisError, val saveForLater: SaveForLater = SaveForLater.NotSaved) : AnalyzeStatus {
         /** Input errors are fixed by editing the input; all others can be retried as they are. */
         val canRetry: Boolean

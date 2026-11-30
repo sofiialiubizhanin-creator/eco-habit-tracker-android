@@ -25,6 +25,7 @@
     <string name="result_time">Analyzed in %1$s s</string>
     <string name="result_saved">✓ Saved to history</string>
     <string name="result_not_saved">Could not save this result to history.</string>
+    <string name="result_new_badge">🎉 New badge: %1$s %2$s!</string>
 
     <!-- Tabs -->
     <string name="tab_analyze">Analyze</string>

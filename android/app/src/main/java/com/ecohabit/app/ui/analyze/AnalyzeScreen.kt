@@ -40,6 +40,8 @@ import com.ecohabit.app.domain.InputRules
 import com.ecohabit.app.ui.common.categoryEmoji
 import com.ecohabit.app.ui.common.categoryName
 import com.ecohabit.app.ui.common.errorMessage
+import com.ecohabit.app.ui.progress.badgeName
+import com.ecohabit.app.domain.progress.Badge
 import com.ecohabit.app.ui.theme.EcoHabitTheme
 import java.util.Locale
 
@@ -120,7 +122,7 @@ fun AnalyzeContent(
                 color = MaterialTheme.colorScheme.onSurfaceVariant,
             )
             AnalyzeStatus.Loading -> LoadingBlock()
-            is AnalyzeStatus.Success -> ResultCard(status.analysis, status.savedToHistory)
+            is AnalyzeStatus.Success -> ResultCard(status.analysis, status.savedToHistory, status.newBadges)
             is AnalyzeStatus.Error -> ErrorCard(status, onRetry, onSaveForLater)
         }
     }
@@ -135,7 +137,7 @@ private fun LoadingBlock() {
 }
 
 @Composable
-private fun ResultCard(analysis: EcoAnalysis, savedToHistory: Boolean) {
+private fun ResultCard(analysis: EcoAnalysis, savedToHistory: Boolean, newBadges: List<Badge> = emptyList()) {
     Card(
         modifier = Modifier.fillMaxWidth(),
         colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.primaryContainer),
@@ -163,6 +165,13 @@ private fun ResultCard(analysis: EcoAnalysis, savedToHistory: Boolean) {
                 stringResource(if (savedToHistory) R.string.result_saved else R.string.result_not_saved),
                 style = MaterialTheme.typography.bodySmall,
             )
+            newBadges.forEach { badge ->
+                Text(
+                    stringResource(R.string.result_new_badge, badge.emoji, stringResource(badgeName(badge))),
+                    style = MaterialTheme.typography.titleMedium,
+                    fontWeight = FontWeight.Bold,
+                )
+            }
         }
     }
 }

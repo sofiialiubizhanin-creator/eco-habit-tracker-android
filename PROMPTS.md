@@ -1756,3 +1756,13 @@ The agent stops here for the student's phone check (install over the current app
 - A third tab **🏆 Progress** in `MainActivity`; 36 new strings.
 
 1 ViewModel test (Loading → content → badge earned after a new record → locked again after clearing). 83 Android unit tests. The agent stops here for the student's phone check.
+
+---
+
+## Prompt 114: Progress tab confirmed, do the last steps
+
+```
+83 tests passed, progress tab works, proceed with last steps
+```
+
+**Step 5 result ("New badge"):** `AnalyzeViewModel` compares the earned badges before and after saving a result; `AnalyzeStatus.Success.newBadges` lists the ones earned by exactly this result. They are shown on the result card as "🎉 New badge: 🚲 Cyclist!". Nothing is claimed if saving or reading the history fails. 2 new tests (threshold crossed → shown once; save failure → none); the fake history now returns the saved records. 85 Android unit tests.

@@ -7,9 +7,12 @@ import com.ecohabit.app.domain.EcoAnalysis
 import com.ecohabit.app.domain.EcoCategory
 import com.ecohabit.app.domain.HistoryRecord
 import com.ecohabit.app.domain.HistoryRepository
+import com.ecohabit.app.domain.RecordStatus
+import com.ecohabit.app.domain.TransportMode
+import com.ecohabit.app.domain.progress.Badge
 import com.ecohabit.app.domain.WaitingSave
 import kotlinx.coroutines.flow.Flow
-import kotlinx.coroutines.flow.flowOf
+import kotlinx.coroutines.flow.flow
 import kotlinx.coroutines.CompletableDeferred
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.ExperimentalCoroutinesApi
@@ -75,7 +78,15 @@ class AnalyzeViewModelTest {
         }
 
         override suspend fun completeWaiting(id: Long, analysis: EcoAnalysis, receivedAt: Long) = false
-        override fun observeAll(): Flow<List<HistoryRecord>> = flowOf(emptyList())
+        /** The saved successes as history records (enough for the badge calculation). */
+        override fun observeAll(): Flow<List<HistoryRecord>> = flow {
+            emit(
+                saved.mapIndexed { i, s ->
+                    HistoryRecord(i + 1L, s.receivedAt, s.text, s.distanceKm, s.analysis, RecordStatus.COMPLETE)
+                },
+            )
+        }
+
         override suspend fun get(id: Long): HistoryRecord? = null
         override suspend fun delete(id: Long) = false
         override suspend fun clear() = Unit
@@ -366,5 +377,38 @@ class AnalyzeViewModelTest {
 
         assertEquals(SaveForLater.Failed, errorStatus.saveForLater)
         assertEquals(listOf("Could not save the request for later"), warnings)
+    }
+
+    // --- "New badge" on the result card (progress feature, step 5) ------------------------------
+
+    private fun bike(co2: Double = 1.0) = EcoAnalysis(EcoCategory.TRANSPORT, true, co2, "Tip", 10, TransportMode.BICYCLE)
+
+    private suspend fun kotlinx.coroutines.test.TestScope.analyzeOk(analysis: EcoAnalysis, km: String) {
+        repository.outcomes += AnalysisOutcome.Success(analysis)
+        viewModel.onInputChange("Cycled to university")
+        viewModel.onDistanceChange(km)
+        viewModel.analyze()
+        advanceUntilIdle()
+    }
+
+    private val successStatus get() = viewModel.uiState.value.status as AnalyzeStatus.Success
+
+    @Test
+    fun resultThatCrossesTheThreshold_showsNewBadge_once() = runTest(dispatcher) {
+        analyzeOk(bike(), "60")
+        assertEquals(emptyList<Badge>(), successStatus.newBadges) // 60 / 100 km
+
+        analyzeOk(bike(), "45")
+        assertEquals(listOf(Badge.CYCLIST), successStatus.newBadges) // 105 km: just earned
+
+        analyzeOk(bike(), "10")
+        assertEquals(emptyList<Badge>(), successStatus.newBadges) // already earned before
+    }
+
+    @Test
+    fun saveFailure_showsNoNewBadge() = runTest(dispatcher) {
+        history.failWith = IllegalStateException("disk full")
+        analyzeOk(bike(co2 = 60.0), "150")
+        assertEquals(emptyList<Badge>(), successStatus.newBadges)
     }
 }

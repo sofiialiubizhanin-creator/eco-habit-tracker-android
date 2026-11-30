@@ -10,12 +10,16 @@ import com.ecohabit.app.domain.AnalysisOutcome
 import com.ecohabit.app.domain.EcoAnalysis
 import com.ecohabit.app.domain.HistoryRepository
 import com.ecohabit.app.domain.WaitingSave
+import com.ecohabit.app.domain.progress.Badge
+import com.ecohabit.app.domain.progress.badges
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
+import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
+import java.util.TimeZone
 
 /**
  * Holds the screen state (survives screen rotation) and runs the analysis.
@@ -25,6 +29,7 @@ class AnalyzeViewModel(
     private val repository: EcoRepository,
     private val history: HistoryRepository,
     private val clock: () -> Long = System::currentTimeMillis,
+    private val zone: () -> TimeZone = TimeZone::getDefault,
     private val logWarning: (String, Throwable) -> Unit = { msg, e -> Log.w("AnalyzeViewModel", msg, e) },
 ) : ViewModel() {
 
@@ -52,10 +57,17 @@ class AnalyzeViewModel(
         lastRequest = text to distance
         viewModelScope.launch {
             val newStatus = when (val outcome = repository.analyze(text, distance)) {
-                is AnalysisOutcome.Success -> AnalyzeStatus.Success(
-                    analysis = outcome.analysis,
-                    savedToHistory = saveToHistory(text, distance, outcome.analysis),
-                )
+                is AnalysisOutcome.Success -> {
+                    val before = earnedBadges()
+                    val saved = saveToHistory(text, distance, outcome.analysis)
+                    // Only claim "new" if both reads worked; otherwise show nothing rather than wrong badges.
+                    val after = if (saved && before != null) earnedBadges() else null
+                    AnalyzeStatus.Success(
+                        analysis = outcome.analysis,
+                        savedToHistory = saved,
+                        newBadges = if (after != null && before != null) (after - before).toList() else emptyList(),
+                    )
+                }
                 is AnalysisOutcome.Failure -> AnalyzeStatus.Error(outcome.error)
             }
             _uiState.update { it.copy(status = newStatus) }
@@ -98,6 +110,15 @@ class AnalyzeViewModel(
     }
 
     /** Saves a successful result. A storage problem must not hide the result, so it is only logged. */
+    /** Badges earned by the current history, or null if the history can't be read (then no "new badge" is shown). */
+    private suspend fun earnedBadges(): Set<Badge>? = try {
+        badges(history.observeAll().first(), zone()).filter { it.earned }.map { it.badge }.toSet()
+    } catch (e: CancellationException) {
+        throw e
+    } catch (e: Exception) {
+        null
+    }
+
     private suspend fun saveToHistory(text: String, distance: String, analysis: EcoAnalysis): Boolean = try {
         val distanceKm = (parseDistanceKm(distance) as? DistanceInput.Km)?.value // valid: the request succeeded
         history.add(text.trim(), distanceKm, analysis, receivedAt = clock())
