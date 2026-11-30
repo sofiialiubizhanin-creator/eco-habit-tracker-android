@@ -1693,3 +1693,31 @@ Knowledge Base описує реальний стан mobile, backend та AI-к
 ```
 
 **Result:** The agent wrote short report texts (in Ukrainian) for the 6 expected results of Phase 3, each with evidence: documents, commits and checks.
+
+---
+
+# Extra features
+
+## Prompt 111: Idea: weekly checklist and badges
+
+```
+ok, listen. I reviewed what we have and i think the program is too simple. what do you think about adding weekly check list and something like badges for accomplishments? like, ride 100 km in summary on bicycle instead of car = get some badge with sticker, named like "cyclict" or etc.?
+```
+
+**Clarifying questions from the agent and the user's answers:**
+
+| Question | Answer |
+|---|---|
+| Badges permanent or calculated | Calculated from the history (deleting records can lock a badge again) |
+| How to know bicycle/walking/bus | The AI returns `transport_mode` (backend + app + DB) |
+| Weekly checklist | Fixed list, ticks automatically, resets on Monday |
+
+**Result:** The agent gave its opinion (good idea; it covers the open requirements 7–8; "bicycle" isn't known yet, so a `transport_mode` field is needed) and wrote the plan `docs/plans/progress-badges-plan.md` for review: the data change (`transport_mode`, Room v3), a 5-item weekly checklist, 8 badges with emoji stickers, the architecture, 6 steps, definition of done and risks.
+
+## Prompt 112: Approve the plan, implement until a manual check is needed
+
+```
+push and proceed to step that would require my manual checking.
+```
+
+**Result:** Plan approved and pushed. The agent implements steps 1 (backend `transport_mode`) and 2 (app data + Room v3), each as its own commit with tests, and stops at the phone check of the migration.
