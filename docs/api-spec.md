@@ -1,4 +1,4 @@
-# API Specification: EcoHabit MVP
+# API Specification: EcoHabit
 
 Version: `v1` · Base URL (local): `http://<PC LAN IP>:8000` · Format: JSON, UTF-8
 
@@ -126,13 +126,16 @@ Those go only to the server log.
 |---|---|---|---|
 | `EmptyInput` | Text is empty or shorter than 3 characters (checked **before** sending, no request is made). | "Please describe your eco action (at least 3 characters)." | – (edit text) |
 | `TooLong` | Text is longer than 500 characters (checked before sending). | "Description is too long (max 500 characters)." | – (edit text) |
-| `NoConnection` | Backend unreachable: wrong IP, server off, phone not on the same Wi-Fi. Includes a timeout while **connecting** (e.g. Windows Firewall silently drops the connection). | "Can't reach the server. Check that it is running and you are on the same Wi-Fi." | yes |
+| `InvalidDistance` | Distance is not a number, ≤ 0 or > 200 km (checked before sending; blank = no distance). | "Distance must be a number greater than 0 and at most 200 km." | – (edit distance) |
+| `NoConnection` | Backend unreachable: wrong IP, server off, phone not on the same Wi-Fi. Includes a timeout while **connecting** (e.g. Windows Firewall silently drops the connection). | "Can't reach the server. Check that it is running and you are on the same Wi-Fi." | yes, plus **Save for later** (keeps the request as `WAITING` in the local history) |
 | `Timeout` | Connected, but no response within the client read timeout (30 s). | "The server took too long to respond." | yes |
 | `Server` | The backend returned a 4xx/5xx with the common error format. | `error.message` from the response. | yes |
 | `InvalidResponse` | The response isn't valid JSON, isn't in the expected structure, or the category is unknown. | "Received an unexpected response from the server." | yes |
 | `Unknown` | Anything else. | "Something went wrong. Please try again." | yes |
 
 The app never crashes on these errors. It always leaves the **Loading** state and shows **Error**.
+None of these errors is stored in the local history; only successful results (`COMPLETE`) and requests kept with
+**Save for later** (`WAITING`, no result) are stored ([security.md → Local history](security.md#local-history-phase-4)).
 
 ### 3.4 Timeouts
 

@@ -42,8 +42,10 @@ removes unnecessary changes from the plan. Plans for larger tasks are saved in [
   (`DISTANCE_MAX_KM` ↔ `InputRules.MAX_DISTANCE_KM`, coupled with `CO2_MAX_KG = 100`).
 - **AI output is untrusted:** the backend validates every answer (`AnalysisService`). Prompt rules are not
   guarantees; enforce important rules in code (example: the distance override, `distance_used_km` rescaling).
-- **History:** save only `AnalysisOutcome.Success`; never store errors, keys, addresses or device data;
-  records are historic (never re-analyzed); deleting always needs a confirmation.
+- **History:** save only `AnalysisOutcome.Success` as `COMPLETE`; a request is stored as `WAITING` only via
+  "Save for later" after `NoConnection`, and becomes `COMPLETE` only through `completeWaiting` (never overwrite a
+  completed record); never store errors, keys, addresses or device data; completed records are historic (never
+  re-analyzed); deleting always needs a confirmation. Schema changes need a Room migration that keeps existing data.
 - Update the docs, the test report and [docs/requirements-checklist.md](docs/requirements-checklist.md) when behaviour changes.
 
 ## 5. Security and data

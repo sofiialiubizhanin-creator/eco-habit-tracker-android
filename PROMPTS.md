@@ -1318,3 +1318,30 @@ push and wait
 ```
 
 **Result:** Advanced step 4 pushed as its own commit.
+
+---
+
+## Prompt 93: Advanced step 5 (verification and docs)
+
+```
+69 tests passed, sending works, start step 5
+```
+
+**Result:** Sending was confirmed on the phone. Step 5:
+- `docs/test-report.md`: a new section "Phase 4 Advanced: Waiting Requests" with checks W1–W9 (save for later, no duplicate, send without connection, send after recovery, double sending blocked, survives restart, delete/clear, only connection errors offer it, regression of H1–H11 and the Lab 2 checks), what is stored for a waiting request, and the automated tests.
+- Updated `README.md` (feature 7, test counts, Verify row, structure, status), `docs/architecture.md` (diagram and data flow with WAITING and Send now; removed from "not implemented"), `docs/requirements.md` (FR 6a), `docs/security.md` (what a waiting record stores), `docs/requirements-checklist.md` (Advanced section), `ai-instructions.md` (WAITING rules and migrations), and the plan status.
+- All Markdown links and anchors checked: 0 broken.
+
+---
+
+## Prompt 94: All Advanced checks pass, review and clean up the docs
+
+```
+everything in checklist works, no need for it; review docs, update, clean up form outdated info and push; when you finish i'll provide phase 5 info
+```
+
+**Result:** W1–W9 marked as passed in `docs/test-report.md` (Phase 4 test totals labelled "Basic" and "Advanced"). Docs review and clean-up:
+- `docs/api-spec.md`: title no longer "MVP"; the `InvalidDistance` app error added; `NoConnection` mentions Save for later; a note on what is (not) stored locally.
+- `docs/architecture.md`: a new "Local database (schema version 2)" section with every column.
+- `docs/plans/phase4-history-plan.md`: a note that the record was later extended (schema v2); both Phase 4 plans marked as fully implemented with their checks.
+- All Markdown links and anchors checked: 0 broken.

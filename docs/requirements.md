@@ -12,6 +12,7 @@ Status after Phase 4. ✅ = implemented and verified, ⏳ = not implemented (pos
 | 4 | **Input validation.** Empty or too-long text and invalid distances are rejected in the app before sending, and by the backend with a clear HTTP error. | ✅ Phase 2–3 | [api-spec.md, §3](api-spec.md#3-errors) |
 | 5 | **Backend health check.** `GET /health`. | ✅ Phase 2 | [api-spec.md, §2.1](api-spec.md#21-get-health) |
 | 6 | **Local history.** Each successful result is saved on the phone (text, distance, result, date/time); a History tab lists it newest first, shows details, and allows deleting one record or clearing all with confirmation. Records survive an app restart. | ✅ Phase 4 | [plans/phase4-history-plan.md](plans/phase4-history-plan.md), [test-report.md → Phase 4](test-report.md#phase-4-local-history) |
+| 6a | **Waiting requests.** When the backend can't be reached, the request can be saved as **waiting** and sent manually later; on success it gets the result and becomes complete; it can't be sent twice at the same time. | ✅ Phase 4 (Advanced) | [plans/phase4-advanced-plan.md](plans/phase4-advanced-plan.md), [test-report.md → Advanced](test-report.md#phase-4-advanced-waiting-requests) |
 | 7 | **Impact statistics.** Total CO₂ saved today, this week, this month. | ⏳ | — |
 | 8 | **Goals and reminders.** Weekly CO₂ goal, streak counter, daily reminder notification. | ⏳ | — |
 
@@ -29,5 +30,5 @@ Status after Phase 4. ✅ = implemented and verified, ⏳ = not implemented (pos
 - No personal, medical or financial data is collected; only the action description and an optional distance are sent.
 - The backend never returns stack traces or internal details; errors use a stable JSON format.
 - The app requests only the `INTERNET` permission.
-- The local history stores only successful results, never error messages, keys or device identifiers;
+- The local history stores only successful results and waiting requests (text + distance, no result), never error messages, keys or device identifiers;
   the user can delete single records or the whole history. Details: [security.md](security.md).

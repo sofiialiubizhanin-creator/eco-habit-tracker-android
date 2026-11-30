@@ -100,7 +100,18 @@ Where each requirement of the assignment is met in this repository.
 | Storage operations separated from the UI | ✅ | `HistoryRepository` interface ([architecture.md](architecture.md)) |
 | What is stored and how to delete it is described | ✅ | [security.md → Local history](security.md#local-history-phase-4) |
 | Saved results are historic, never changed by a new AI call | ✅ | Read-only details; check H9 |
-| Advanced level (offline `WAITING` requests) | ⏳ | Not implemented |
+
+
+## Phase 4: Advanced level (waiting requests)
+
+| Requirement | Status | Where |
+|---|---|---|
+| Prepare a request without backend access; saved locally as "waiting" | ✅ | **Save for later** on the connection-error card; `AnalyzeViewModel.saveForLater`, `HistoryRepository.addWaiting`; check W1 |
+| Without network: saved as "waiting", not as a complete result | ✅ | `failures_areNeverSaved`, `noConnection_canBeSavedForLater_asWaiting`; checks W1, W8 |
+| After reconnecting, the user sends it with a button; processing time changes; the successful result appears in the list | ✅ | **Send now** in History; `HistoryViewModel.send`, `completeWaiting`; check W4 |
+| Protection against sending the same request twice at the same time | ✅ | IDs in flight + conditional DB update; `doubleTap_sendsOnlyOnce`; check W5 |
+| A failed resend keeps the request and allows another try | ✅ | `send_failure_keepsWaiting_andCanBeRetried`; check W3 |
+| Existing history kept (schema change) | ✅ | Migration 1 → 2 ([plans/phase4-advanced-plan.md](plans/phase4-advanced-plan.md), §3) |
 
 ## Constraints of the assignment
 

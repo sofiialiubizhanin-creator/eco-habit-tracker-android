@@ -37,6 +37,8 @@ First checked on 2026-11-29 (Phase 2); updated on 2026-11-30 for the distance fi
 - **Stored on the phone**, per successful analysis only: description text, optional distance, category,
   eco yes/no, CO₂, tip, processing time, date/time received, status `COMPLETE`. The data lives in the app's
   private database `ecohabit.db`, which other apps can't read.
+- **Waiting requests (Advanced):** only the description text, the optional distance, the time saved and status `WAITING`;
+  no result. After a successful manual send the same record receives the result and becomes `COMPLETE`.
 - **Never stored:** error messages, HTTP codes, the server address, API keys or tokens, raw JSON, device or user identifiers.
 - Records are historic: they are never sent again or re-analyzed.
 - **How the user deletes data:** one record (details → *Delete this record*), everything (History → *Clear all*),

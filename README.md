@@ -34,6 +34,8 @@ Phone (EcoHabit app) --HTTP JSON, Wi-Fi--> Backend (FastAPI on PC) --HTTPS--> Ge
 5. The app shows the result card (or an error with **Retry**). Every **successful** result is saved on the phone.
 6. **History** tab: saved results, newest first; tap one for details; delete one record or clear everything (with confirmation).
    The history survives an app restart.
+7. **No connection?** On "Can't reach the server" the request can be kept with **Save for later** (status ⏳ Waiting) and
+   sent later from History with **Send now**; on success it gets its result.
 
 ## Tech stack
 
@@ -43,7 +45,7 @@ Phone (EcoHabit app) --HTTP JSON, Wi-Fi--> Backend (FastAPI on PC) --HTTPS--> Ge
 | Backend API | Python 3.12+, FastAPI, Pydantic, Uvicorn, httpx |
 | AI component | Google Gemini API, `gemini-3.5-flash-lite` (free tier), called from the backend only |
 | Configuration | Environment variables (`backend/.env`), `android/local.properties`; neither is committed |
-| Tests | pytest (**93** backend tests), JUnit + MockWebServer (**53** Android unit tests), 5 instrumented Room tests |
+| Tests | pytest (**93** backend tests), JUnit + MockWebServer (**69** Android unit tests), 5 instrumented Room tests |
 
 ## Repository structure
 
@@ -57,7 +59,8 @@ android/                 Android Studio project (open this folder in Android Stu
       remote/              Retrofit API, JSON DTOs
       local/               Room entity, DAO, database
     ui/analyze/            Analyze screen, ViewModel, UI state
-    ui/history/            History list, details, ViewModel
+    ui/history/            History list, details, sending waiting requests, ViewModel
+    ui/common/             shared category and error texts
   app/src/test/            unit tests (run on the PC)
   app/src/androidTest/     Room DAO test (runs on a phone)
 backend/                 FastAPI service (see backend/README.md)
@@ -111,13 +114,14 @@ Connect the phone (USB debugging on) and press **Run ▶**.
 | What | How | Expected |
 |---|---|---|
 | Backend tests | `python -m pytest` in `backend` (venv active) | 93 passed |
-| Android unit tests | Android Studio: right-click `app/src/test/java` → **Run 'All Tests'** | 53 passed |
+| Android unit tests | Android Studio: right-click `app/src/test/java` → **Run 'All Tests'** | 69 passed |
 | Room DAO tests | Right-click `app/src/androidTest/.../HistoryDaoTest` → **Run** (phone connected) | 5 passed (blocked on some Xiaomi phones, see [test-report.md](docs/test-report.md#phase-4-local-history)) |
 | API by hand | Swagger UI → `POST /api/v1/analyze`, examples in [backend/README.md](backend/README.md) | Responses as in [api-spec.md](docs/api-spec.md) |
 | AI quality | Second window: `.venv\Scripts\python evaluate_ai.py` (backend running with `AI_MODE=gemini`) | Writes [docs/ai-evaluation.md](docs/ai-evaluation.md) |
 | Main scenario | The 6 mandatory checks in [test-report.md](docs/test-report.md) | All pass |
 | Distance field | Swagger rows in [backend/README.md](backend/README.md); "Phase 3" in [test-report.md](docs/test-report.md#phase-3-distance-field) | Field overrides the text |
 | History | Checks H1–H11 in [test-report.md](docs/test-report.md#phase-4-local-history) | All pass, also after a restart |
+| Waiting requests | Checks W1–W9 in [test-report.md](docs/test-report.md#phase-4-advanced-waiting-requests) | All pass |
 
 ## Documentation (knowledge base)
 
@@ -130,7 +134,7 @@ Connect the phone (USB debugging on) and press **Run ▶**.
 | [Test report](docs/test-report.md) | Mandatory checks (Phase 2), distance field (Phase 3), history checks (Phase 4), automated tests |
 | [AI evaluation](docs/ai-evaluation.md) | Test inputs: expected vs. actual result, time, conclusions |
 | [Security check](docs/security.md) | Secrets, personal data, stored data and how to delete it, known limitations |
-| [Plans](docs/plans/) | [Plan without context](docs/plans/plan-a-without-context.md), [plan with knowledge base](docs/plans/plan-b-with-knowledge-base.md), [comparison](docs/plans/comparison.md), [Phase 4 plan](docs/plans/phase4-history-plan.md) |
+| [Plans](docs/plans/) | [Plan without context](docs/plans/plan-a-without-context.md), [plan with knowledge base](docs/plans/plan-b-with-knowledge-base.md), [comparison](docs/plans/comparison.md), [Phase 4 plan](docs/plans/phase4-history-plan.md), [Phase 4 Advanced plan](docs/plans/phase4-advanced-plan.md) |
 | [Requirements checklist](docs/requirements-checklist.md) | Where each requirement of the assignment (Phases 1–4) is met |
 | [AI instructions](ai-instructions.md) | Rules for AI coding agents in this repository |
 | [AI prompts report](PROMPTS.md) | Every prompt sent to the AI agent, with decisions and results |
@@ -141,4 +145,4 @@ Connect the phone (USB debugging on) and press **Run ▶**.
 - [x] Phase 2: MVP (mobile app → backend → AI → mobile app), tested on a physical device
 - [x] Phase 3: knowledge base, plans with/without context, optional distance feature
 - [x] Phase 4: local history (Basic level): save, list, details, delete/clear, survives restart
-- [ ] Phase 4 Advanced level (offline "waiting" requests): not implemented
+- [x] Phase 4 Advanced level: "waiting" requests without a connection, manual sending, double-send protection

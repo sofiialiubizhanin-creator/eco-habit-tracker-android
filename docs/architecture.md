@@ -14,10 +14,10 @@ flowchart LR
         AnalyzeVM["AnalyzeViewModel<br/>Idle / Loading / Success / Error"]
         Repo["NetworkEcoRepository<br/>validates input, JSON → domain,<br/>exceptions → AnalysisError"]
         Http["Retrofit + OkHttp<br/>BACKEND_URL from local.properties"]
-        HistoryUI["HistoryScreen + HistoryDetailScreen<br/>list, details, delete / clear (confirm)"]
-        HistoryVM["HistoryViewModel<br/>Loading / Empty / Content"]
+        HistoryUI["HistoryScreen + HistoryDetailScreen<br/>list, details, delete / clear (confirm),<br/>Send now for WAITING records"]
+        HistoryVM["HistoryViewModel<br/>Loading / Empty / Content,<br/>sending guard"]
         HistoryRepo["RoomHistoryRepository"]
-        DB[("Room: ecohabit.db<br/>table history_records")]
+        DB[("Room: ecohabit.db (schema v2)<br/>table history_records<br/>COMPLETE / WAITING")]
     end
 
     subgraph Backend["Backend (Python, FastAPI) on the PC"]
@@ -44,7 +44,8 @@ flowchart LR
     Clients -- "HTTPS, key in header" --> Gemini
     Gemini -- JSON --> Clients
     Service -- "AnalyzeResponse / error JSON" --> Http
-    AnalyzeVM -- "save on success only" --> HistoryRepo
+    AnalyzeVM -- "save on success;<br/>WAITING on Save for later" --> HistoryRepo
+    HistoryVM -- "Send now" --> Repo
     HistoryUI <--> HistoryVM --> HistoryRepo --> DB
 ```
 
@@ -62,7 +63,12 @@ flowchart LR
    AI failures → controlled `502` / `503` / `504` with safe messages.
 7. The app maps the JSON to `EcoAnalysis` and shows **Success**. **Only now** the result is saved to the local
    history (text, distance, result, time received, status `COMPLETE`). Any failure → **Error** + Retry, nothing saved.
-8. The History tab observes the database: newest first, updates automatically, details are read-only.
+8. If the backend can't be reached (`NoConnection`), the error card also offers **Save for later**: the sent text and
+   distance are stored with status `WAITING` and no result (an identical waiting request isn't stored twice).
+9. The History tab observes the database: newest first, updates automatically, details are read-only.
+   A `WAITING` record has a **Send now** button: on success it gets the result, becomes `COMPLETE` and moves to the top;
+   on failure it stays `WAITING`. Double sending is blocked in the ViewModel (IDs in flight) and in the database
+   (`completeWaiting` only updates rows that are still `WAITING`).
    Deleting one record or clearing all needs a confirmation.
 
 ## Components and files
@@ -72,20 +78,38 @@ flowchart LR
 | Navigation | `MainActivity.kt` | Bottom tabs, system Back closes details, creates the ViewModels |
 | Dependency container | `EcoHabitApp.kt` | Creates the Room database and `HistoryRepository` once |
 | Analyze UI | `ui/analyze/AnalyzeScreen.kt`, `AnalyzeUiState.kt`, `AnalyzeViewModel.kt` | Input, 4 states, Retry, saving successful results |
-| History UI | `ui/history/HistoryScreen.kt`, `HistoryDetailScreen.kt`, `HistoryViewModel.kt`, `HistoryUiState.kt` | List, empty/loading states, details, delete/clear with confirmation |
+| History UI | `ui/history/HistoryScreen.kt`, `HistoryDetailScreen.kt`, `SendUi.kt`, `HistoryViewModel.kt`, `HistoryUiState.kt` | List, empty/loading states, details, delete/clear with confirmation, sending waiting requests |
+| Shared UI | `ui/common/CategoryUi.kt`, `ErrorUi.kt` | Category names/emojis, error texts |
 | Domain | `domain/EcoAnalysis.kt`, `AnalysisError.kt`, `HistoryRecord.kt` | App models, error types, input rules, `HistoryRepository` interface |
 | Network | `data/EcoRepository.kt`, `data/remote/EcoApi.kt`, `AnalyzeDtos.kt` | Validation, HTTP, JSON ↔ domain, error mapping |
-| Local storage | `data/RoomHistoryRepository.kt`, `data/local/HistoryEntity.kt`, `HistoryDao.kt`, `EcoDatabase.kt` | Room table, queries, row ↔ record mapping |
+| Local storage | `data/RoomHistoryRepository.kt`, `data/local/HistoryEntity.kt`, `HistoryDao.kt`, `EcoDatabase.kt` | Room table (schema v2 + migration 1 → 2), queries, row ↔ record mapping |
 | Backend API | `backend/app/main.py`, `models.py`, `errors.py` | Endpoints, Pydantic models, common error format |
 | Backend logic | `backend/app/service.py` | Distance override, answer checks, AI error mapping |
 | AI clients | `backend/app/ai/gemini.py`, `fake.py`, `base.py` | Gemini REST call, fake keyword AI, interface and errors |
 | Configuration | `backend/app/config.py`, `backend/.env` (not committed), `android/local.properties` (not committed) | Keys, model, mode, timeouts, backend address |
 
+## Local database (Room, schema version 2)
+
+Table `history_records` in `ecohabit.db` (app-private storage):
+
+| Column | Type | Notes |
+|---|---|---|
+| `id` | INTEGER, auto | local ID |
+| `created_at` | INTEGER (epoch ms) | when the record was created (result received, or request saved for later) |
+| `input_text` | TEXT | description as sent (trimmed, 3–500 characters) |
+| `distance_km` | REAL, nullable | optional distance |
+| `category`, `is_eco_action`, `co2_saved_kg`, `tip`, `processing_time_ms` | nullable | the result; `NULL` while `WAITING` |
+| `status` | TEXT | `COMPLETE` or `WAITING` |
+| `completed_at` | INTEGER, nullable | when the result was received; list order = `COALESCE(completed_at, created_at)` newest first |
+
+Migration 1 → 2 (Phase 4 Advanced) rebuilds the table and keeps all existing records. A row is shown as complete only
+if its status is `COMPLETE` **and** it has a full result.
+
 Detailed contracts: [api-spec.md](api-spec.md). How to run everything: [integration.md](integration.md).
-Design of the history: [plans/phase4-history-plan.md](plans/phase4-history-plan.md).
+Design of the history: [plans/phase4-history-plan.md](plans/phase4-history-plan.md),
+[plans/phase4-advanced-plan.md](plans/phase4-advanced-plan.md).
 
 ## Not implemented (possible extensions)
 
 - Impact statistics, weekly goals, streaks and reminders ([requirements.md](requirements.md), FR 7–8).
-- Offline requests with status `WAITING` and manual sending (Phase 4, Advanced level); the `status` column is ready for it.
 - Authentication, HTTPS and rate limiting for the backend ([security.md](security.md), known limitations).

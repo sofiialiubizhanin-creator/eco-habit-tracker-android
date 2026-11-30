@@ -124,4 +124,43 @@ Date: 2026-11-30. All 11 checks passed (reported by the student after running th
 | History list, details, deleting | `HistoryViewModelTest` (6): loading/empty/content, open/close, missing record, delete needs confirmation, cancel keeps everything, clear all needs confirmation |
 | Shortening and formatting | `ShortenForListTest` (5) |
 
-Totals after Phase 4: backend **93** tests, Android **53** unit tests (+ 5 instrumented).
+Totals after Phase 4 Basic: backend **93** tests, Android **53** unit tests (+ 5 instrumented).
+
+---
+
+# Phase 4 Advanced: Waiting Requests
+
+Plan: [plans/phase4-advanced-plan.md](plans/phase4-advanced-plan.md). Same phone and backend as above, synthetic texts only.
+"No connection" = the backend can't be reached (stop it with Ctrl+C, or turn off the phone's Wi-Fi).
+
+| # | Check | Steps | Expected | Actual | Result |
+|---|---|---|---|---|---|
+| W1 | **Save for later** | Backend stopped → Analyze "Cycled to work instead of driving", distance 8 → **Save for later** → History | Card: "Saved as waiting…"; History: ⏳ Waiting, "not sent yet", no CO₂, status Waiting; details: no result, only the note | As expected | ✅ |
+| W2 | **No duplicate** | Same text and distance again → Analyze → Save for later | "Already waiting in History"; still one waiting record | As expected | ✅ |
+| W3 | **Send without connection** | Backend still stopped → **Send now** | "Not sent: Can't reach the server…"; record still Waiting; Send available again | As expected | ✅ |
+| W4 | **Send after recovery** | Start the backend → **Send now** | "✓ Sent…"; record shows category and CO₂, status Complete, new time, moved to the top | As expected | ✅ |
+| W5 | **Double sending blocked** | Save a new waiting request; backend running; tap **Send now** several times quickly | Button disabled ("Sending…"); exactly **one** `POST /api/v1/analyze` in the backend log; one result | As expected | ✅ |
+| W6 | **Waiting survives restart** | Save a waiting request → close the app completely → reopen → History | The waiting record is still there and can be sent | As expected | ✅ |
+| W7 | **Delete / clear include waiting** | Delete a waiting record (Cancel, then Delete); Clear all | Confirmation required; waiting records removed like complete ones | As expected | ✅ |
+| W8 | **Only connection errors offer it** | Backend running: `TEST_SCENARIO=ai_error`; invalid input (empty text, distance "abc") | Error card **without** Save for later | As expected | ✅ |
+| W9 | **Regression** | Repeat H1–H11 (Basic history) and the 6 Lab 2 checks | Same results as before | As expected | ✅ |
+
+Date: 2026-11-30. All 9 checks passed (reported by the student after running them on the phone).
+
+## What is stored for a waiting request
+
+Only the description text, the optional distance, the time it was saved and the status `WAITING`.
+No result, no error message, no HTTP code. After a successful send the same record gets the result and becomes `COMPLETE`.
+It is deleted like any other record.
+
+## Automated tests (Phase 4 Advanced)
+
+| Area | Tests |
+|---|---|
+| Migration v1 → v2 | SQL checked on a real SQLite database (see [PROMPTS.md](../PROMPTS.md), prompt 85); manual check on the phone: existing history kept (prompt 87) |
+| Repository | `waitingRow_isShownAsWaiting_withoutResult`, `completeStatusWithoutResult_isNeverShownAsComplete`, `completeWaiting_onlyOnce_andNeverOverwritesComplete`, `addWaiting_savesWaitingWithoutResult_andNoDuplicates`, `completeWaiting_turnsWaitingIntoComplete_onlyOnce` |
+| Save for later | `AnalyzeViewModelTest`: `noConnection_canBeSavedForLater_asWaiting`, `otherErrors_cannotBeSavedForLater`, `sameRequestTwice_isNotDuplicated`, `doubleTap_savesOnce`, `saveForLaterFailure_isShown_noCrash` |
+| Sending | `HistoryViewModelTest`: `send_success_completesRecord_withNewTime`, `send_failure_keepsWaiting_andCanBeRetried`, `doubleTap_sendsOnlyOnce`, `send_completeRecord_doesNothing`, `differentRecords_canBeSentAtTheSameTime` |
+
+Totals after Phase 4 Advanced: backend **93** tests, Android **69** unit tests (+ 5 instrumented).
+
