@@ -42,7 +42,7 @@ leaves the server. Each one is a separate use case with its own provider interfa
 
 - **Pipeline** (`services/coach_service.py`), three separate steps:
   1. **prepare**: validate the week's numbers, find the unmet goals and sort them by remaining gap; if none, return
-     "all goals done" without calling the AI;
+     "all goals done" (`source: "rules"`) without calling the AI;
   2. **invoke**: `CoachProvider.plan(...)` with the unmet goals (gap, unit) and the language;
   3. **transform**: keep only suggestions for unmet goals (max 3), trim texts, clamp CO₂ to 0–20 kg; no valid
      suggestion → `AIBadResponse`.

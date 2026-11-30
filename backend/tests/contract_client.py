@@ -15,7 +15,7 @@ from app.domain.errors import (
 )
 from app.domain.models import ProviderResult
 from app.core.config import Settings, get_settings
-from app.api.dependencies import get_provider
+from app.api.dependencies import get_coach_provider, get_provider
 from app.main import app
 
 
@@ -43,12 +43,30 @@ class _StubProvider:
         raise AssertionError(f"unknown behaviour {self.behaviour}")
 
 
-def make_contract_client(provider: str | None = None, **settings) -> TestClient:
+class _StubCoachProvider:
+    """Coach provider replacement with a fixed behaviour (no network)."""
+
+    def __init__(self, behaviour: str):
+        self.behaviour = behaviour
+
+    def plan(self, unmet, language):
+        from app.domain.coach import CoachProviderResult, RawSuggestion
+
+        if self.behaviour == "timeout":
+            raise AITimeoutError("stub timeout")
+        if self.behaviour == "only_done_goals":  # suggests only a goal that is already done
+            return CoachProviderResult([RawSuggestion("recycle", "Recycle", "Sort waste", 0.2)], "Go")
+        raise AssertionError(f"unknown behaviour {self.behaviour}")
+
+
+def make_contract_client(provider: str | None = None, coach: str | None = None, **settings) -> TestClient:
     """provider=None: the provider chosen by the settings (e.g. ai_mode="fake"); otherwise a stub behaviour."""
     app.dependency_overrides.clear()
     app.dependency_overrides[get_settings] = lambda: Settings(_env_file=None, **settings)
     if provider is not None:
         app.dependency_overrides[get_provider] = lambda: _StubProvider(provider)
+    if coach is not None:
+        app.dependency_overrides[get_coach_provider] = lambda: _StubCoachProvider(coach)
     return TestClient(app, raise_server_exceptions=False)
 
 

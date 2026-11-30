@@ -277,7 +277,7 @@ Unknown fields → `422`. Example:
 | `suggestions[].estimated_co2_kg` | number, 0–20 | rough estimate (shown with "≈") |
 | `summary` | string, ≤ 200 characters | one encouraging sentence |
 | `all_goals_done` | boolean | `true`: nothing to suggest (no AI call is made) |
-| `source` | `"ai"` / `"fallback"` | `fallback`: rule-based plan after an AI failure (`AI_FALLBACK_ENABLED=true`) |
+| `source` | `"ai"` / `"fallback"` / `"rules"` | `fallback`: rule-based plan after an AI failure (`AI_FALLBACK_ENABLED=true`); `rules`: all goals done, answered without AI |
 | `processing_time_ms` | integer | |
 
 There is **no confidence score**: the model doesn't provide a calibrated probability, so none is invented.
@@ -300,7 +300,7 @@ There is **no confidence score**: the model doesn't provide a calibrated probabi
 
 | Situation | Response |
 |---|---|
-| All goals done | `200`, `all_goals_done: true`, `suggestions: []`, a congratulation; the AI is not called |
+| All goals done | `200`, `all_goals_done: true`, `suggestions: []`, `source: "rules"`, a congratulation; the AI is not called |
 | Invalid request (goal missing or duplicated, value out of range, unknown language) | `422 VALIDATION_ERROR` |
 | AI not configured / error / timeout / busy / rate limit | `503` / `502` / `504` with the codes of [section 3.2](#32-server-side-errors), or a fallback plan if enabled |
 | AI answer unusable (bad JSON, or no valid suggestion for an unmet goal after the checks) | `502 AI_BAD_RESPONSE`, or a fallback plan if enabled |

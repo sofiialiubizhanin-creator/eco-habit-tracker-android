@@ -1,7 +1,8 @@
 """Real provider: the Google Gemini REST API, called with httpx.
 
-The ONLY module that knows Gemini (URL, prompt, response schema, its error codes); it implements
-app.domain.interfaces.AnalysisProvider and turns every failure into a domain error.
+Together with gemini_coach.py, the only code that knows Gemini (URL, prompts, response schemas, its error codes).
+`GeminiClientBase` holds the shared HTTP call (timeout budget, one retry on 503, error mapping, JSON answer parsing);
+`GeminiProvider` implements app.domain.interfaces.AnalysisProvider on top of it. Every failure is a domain error.
 
 API docs: https://ai.google.dev/api/generate-content
 The API key is sent in a header (not in the URL), so it never shows up in logs.
@@ -77,7 +78,9 @@ RESPONSE_SCHEMA = {
 }
 
 
-class GeminiProvider:
+class GeminiClientBase:
+    """Shared Gemini REST call: one generateContent request with JSON output, retry on 503, domain errors."""
+
     def __init__(
         self,
         api_key: str,
@@ -96,16 +99,20 @@ class GeminiProvider:
         self._sleep = sleep
         self._clock = clock
 
-    def analyze(self, text: str, distance_km: float | None = None) -> ProviderResult:
+    def _generate(self, system_prompt: str, parts: list[dict], schema: dict, temperature: float) -> dict:
+        """Sends one request and returns the model's JSON answer as a dict."""
         payload = {
-            "systemInstruction": {"parts": [{"text": SYSTEM_PROMPT}]},
-            "contents": [{"role": "user", "parts": self._user_parts(text, distance_km)}],
+            "systemInstruction": {"parts": [{"text": system_prompt}]},
+            "contents": [{"role": "user", "parts": parts}],
             "generationConfig": {
-                "temperature": 0.2,
+                "temperature": temperature,
                 "responseMimeType": "application/json",
-                "responseSchema": RESPONSE_SCHEMA,
+                "responseSchema": schema,
             },
         }
+        return self._answer_json(self._send(payload))
+
+    def _send(self, payload: dict) -> httpx.Response:
         # AI_TIMEOUT_SECONDS is the budget for the whole call, including a retry.
         deadline = self._clock() + self._timeout
         try:
@@ -117,7 +124,7 @@ class GeminiProvider:
             logger.info("Gemini is busy (503), retrying once in %.0f s", RETRY_DELAY_SECONDS)
             self._sleep(RETRY_DELAY_SECONDS)
             response = self._post(payload, remaining)
-        return self._parse(response)
+        return response
 
     @staticmethod
     def _user_parts(text: str, distance_km: float | None) -> list[dict]:
@@ -152,12 +159,31 @@ class GeminiProvider:
         return response
 
     @staticmethod
-    def _parse(response: httpx.Response) -> ProviderResult:
+    def _answer_json(response: httpx.Response) -> dict:
+        """Gemini envelope -> the model's JSON object. Anything unusable is AIBadResponseError."""
         try:
             data = response.json()
-            candidate = data["candidates"][0]
-            answer_text = candidate["content"]["parts"][0]["text"]
-            answer = json.loads(answer_text)
+            answer = json.loads(data["candidates"][0]["content"]["parts"][0]["text"])
+            if not isinstance(answer, dict):
+                raise TypeError("answer is not a JSON object")
+            return answer
+        except (ValueError, KeyError, IndexError, TypeError) as exc:
+            block_reason = None
+            try:
+                block_reason = response.json().get("promptFeedback", {}).get("blockReason")
+            except (ValueError, AttributeError):
+                pass
+            raise AIBadResponseError(
+                f"Cannot parse Gemini answer ({type(exc).__name__}); block reason: {block_reason}"
+            ) from exc
+
+
+class GeminiProvider(GeminiClientBase):
+    """The real AnalysisProvider: analyzes one eco action (temperature 0.2)."""
+
+    def analyze(self, text: str, distance_km: float | None = None) -> ProviderResult:
+        answer = self._generate(SYSTEM_PROMPT, self._user_parts(text, distance_km), RESPONSE_SCHEMA, temperature=0.2)
+        try:
             return ProviderResult(
                 category=answer["category"],
                 is_eco_action=answer["is_eco_action"],
@@ -166,12 +192,5 @@ class GeminiProvider:
                 distance_used_km=answer.get("distance_used_km"),
                 transport_mode=answer.get("transport_mode"),
             )
-        except (ValueError, KeyError, IndexError, TypeError) as exc:
-            block_reason = None
-            try:
-                block_reason = response.json().get("promptFeedback", {}).get("blockReason")
-            except ValueError:
-                pass
-            raise AIBadResponseError(
-                f"Cannot parse Gemini answer ({type(exc).__name__}); block reason: {block_reason}"
-            ) from exc
+        except KeyError as exc:
+            raise AIBadResponseError(f"Gemini answer is missing {exc}") from exc

@@ -4,7 +4,7 @@ from fastapi import FastAPI
 
 from app import __version__
 from app.api.error_handlers import register_error_handlers
-from app.api.routes import analyze, health
+from app.api.routes import analyze, coach, health
 from app.core.config import get_settings
 from app.core.logging import get_logger, setup_logging
 
@@ -23,6 +23,7 @@ def create_app() -> FastAPI:
     register_error_handlers(application)
     application.include_router(health.router)
     application.include_router(analyze.router)
+    application.include_router(coach.router)
     return application
 
 

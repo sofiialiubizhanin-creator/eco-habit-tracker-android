@@ -1905,3 +1905,11 @@ baseline pushed, proceed to steps until i have to do manual check
 ```
 
 **Baseline result** (student's run, `docs/baseline-phase6-results.md`): 11/13 as expected (case 6 "Watched a movie": `energy` instead of `other`; case 8: `transport` instead of `other`; both non-eco with 0 kg), distance scaling ×8.4, the field overrides the text, median server time 993 ms. Summary written in `docs/baseline-phase6.md`.
+
+**Step 3 result (coach backend):**
+- `GeminiProvider` refactored: the shared Gemini call (timeout budget, one retry on 503, error mapping, JSON parsing) moved into `GeminiClientBase`; behaviour unchanged (all 154 tests green).
+- New domain `app/domain/coach.py` (goals, `GoalStatus`, raw and checked suggestions, `CoachPlan`, limits) and the `CoachProvider` interface.
+- `services/coach_service.py` with three separate functions: `prepare_goals` (validate, find the unmet goals, sort by remaining share; all done → `source: "rules"`, no AI call), `provider.plan`, and `transform_plan` (only unmet goals, one per goal, max 3, texts trimmed, CO₂ clamped to 0–20 kg; raw/on-target counts kept for the evaluation; nothing usable → `AI_BAD_RESPONSE`).
+- Providers: `GeminiCoachProvider` (temperature 0.4, JSON schema, prompt with only numbers and fixed goal descriptions), `MockCoachProvider` (en/uk templates), coach support in the unavailable providers, `FallbackCoachProvider`.
+- `schemas/coach.py`, `api/routes/coach.py` and DI (`get_coach_provider`, `get_coach_service`); coach-specific validation messages in the central error handler (analysis messages unchanged).
+- Tests: `test_coach_service.py` (13), `test_coach_providers.py` (12), and 10 new contract tests for `/api/v1/coach` (the existing contract tests are unchanged). 189 backend tests pass; `pyflakes` is clean. The spec has `source: "rules"`.

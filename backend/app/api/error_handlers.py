@@ -47,6 +47,28 @@ _VALIDATION_ISSUES: dict[str, tuple[str, str]] = {
     "dict_type": ("invalid_type", "Request body must be a JSON object."),
 }
 
+# Weekly Eco Coach (Phase 6): same issue codes, messages for its fields.
+_GOALS_MESSAGE = "Goals must contain each of the 5 weekly goals once, with 0 ≤ current ≤ 10000 and 0 < target ≤ 1000."
+_COACH_ISSUES: dict[str, str] = {
+    "too_short": "wrong_count",
+    "too_long": "wrong_count",
+    "enum": "invalid_value",
+    "value_error": "invalid_value",
+    "literal_error": "invalid_value",
+    "list_type": "invalid_type",
+    "greater_than_equal": "too_small",
+}
+
+
+def _coach_message(error_type: str, field: str) -> str:
+    if error_type == "extra_forbidden":
+        return "Request contains unknown fields. Only 'goals' and 'language' are allowed."
+    if error_type in ("model_attributes_type", "dict_type") and field == "body":
+        return "Request body must be a JSON object."
+    if field.startswith("language"):
+        return "Language must be 'en' or 'uk'."
+    return _GOALS_MESSAGE
+
 
 def _field_name(location: tuple) -> str:
     # location looks like ("body", "text"); for the whole body it is ("body",)
@@ -61,9 +83,15 @@ async def _validation_handler(request: Request, exc: RequestValidationError) -> 
 
     details: list[ErrorDetail] = []
     messages: list[str] = []
+    coach = request.url.path.endswith("/coach")
     for error in errors:
-        issue, message = _VALIDATION_ISSUES.get(error.get("type", ""), ("invalid", "Invalid request."))
-        details.append(ErrorDetail(field=_field_name(tuple(error.get("loc", ()))), issue=issue))
+        error_type = error.get("type", "")
+        field = _field_name(tuple(error.get("loc", ())))
+        issue, message = _VALIDATION_ISSUES.get(error_type, ("invalid", "Invalid request."))
+        if coach:
+            issue = _COACH_ISSUES.get(error_type, issue)
+            message = _coach_message(error_type, field)
+        details.append(ErrorDetail(field=field, issue=issue))
         messages.append(message)
     return error_response(422, "VALIDATION_ERROR", messages[0] if messages else "Invalid request.", details)
 

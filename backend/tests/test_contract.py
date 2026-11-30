@@ -215,3 +215,72 @@ def test_transport_mode(text, mode):
     body = make_contract_client(ai_mode="fake").post(URL, json={"text": text}).json()
     assert body["transport_mode"] == mode
 
+
+# --- Phase 6: Weekly Eco Coach, POST /api/v1/coach (new endpoint) -------------------------------------
+
+COACH_URL = "/api/v1/coach"
+COACH_KEYS = {"suggestions", "summary", "all_goals_done", "source", "processing_time_ms"}
+GOALS_MESSAGE = "Goals must contain each of the 5 weekly goals once, with 0 ≤ current ≤ 10000 and 0 < target ≤ 1000."
+
+
+def week(cycle=12.5, meals=1, recycle=2, water=0, co2=3.4, **extra):
+    goals = [
+        {"goal": "cycle_or_walk_km", "current": cycle, "target": 20},
+        {"goal": "plant_meals", "current": meals, "target": 3},
+        {"goal": "recycle", "current": recycle, "target": 2},
+        {"goal": "save_water", "current": water, "target": 3},
+        {"goal": "save_co2_kg", "current": co2, "target": 5},
+    ]
+    return {"goals": goals, **extra}
+
+
+def test_coach_success_fake_mode():
+    response = make_contract_client(ai_mode="fake").post(COACH_URL, json=week(language="en"))
+    assert response.status_code == 200
+    body = response.json()
+    assert set(body) == COACH_KEYS
+    assert [s["goal"] for s in body["suggestions"]] == ["save_water", "plant_meals", "cycle_or_walk_km"]
+    assert set(body["suggestions"][0]) == {"goal", "title", "action", "estimated_co2_kg"}
+    assert (body["all_goals_done"], body["source"]) == (False, "ai")
+
+
+def test_coach_all_done_no_suggestions():
+    body = make_contract_client(ai_mode="gemini").post(COACH_URL, json=week(20, 3, 2, 3, 5)).json()
+    # no key configured, but no AI call is needed
+    assert (body["suggestions"], body["all_goals_done"], body["source"]) == ([], True, "rules")
+
+
+@pytest.mark.parametrize(
+    "payload, field, issue, message",
+    [
+        ({"goals": week()["goals"][:4]}, "goals", "wrong_count", GOALS_MESSAGE),
+        ({"goals": week()["goals"][:4] + [week()["goals"][0]]}, "goals", "invalid_value", GOALS_MESSAGE),
+        (week(cycle=-1), "goals.0.current", "too_small", GOALS_MESSAGE),
+        (week(cycle="5"), "goals.0.current", "invalid_type", GOALS_MESSAGE),
+        (week(language="de"), "language", "invalid_value", "Language must be 'en' or 'uk'."),
+        (week(user="x"), "user", "unknown_field",
+         "Request contains unknown fields. Only 'goals' and 'language' are allowed."),
+    ],
+)
+def test_coach_validation_errors(payload, field, issue, message):
+    error = assert_error(
+        make_contract_client(ai_mode="fake").post(COACH_URL, json=payload), 422, "VALIDATION_ERROR", message
+    )
+    assert {"field": field, "issue": issue} in error["details"]
+
+
+def test_coach_ai_errors_are_controlled():
+    client = make_contract_client(coach="timeout")
+    assert_error(client.post(COACH_URL, json=week()), 504, "AI_TIMEOUT",
+                 "AI service did not respond in time. Please try again.")
+    assert_error(make_contract_client(coach="only_done_goals").post(COACH_URL, json=week()), 502, "AI_BAD_RESPONSE",
+                 "AI service returned an unexpected answer. Please try again.")
+    assert_error(make_contract_client(ai_mode="gemini").post(COACH_URL, json=week()), 503, "AI_NOT_CONFIGURED",
+                 "AI service is not configured on the server.")
+
+
+def test_coach_fallback():
+    body = make_contract_client(ai_fallback_enabled=True, test_scenario="ai_error").post(COACH_URL, json=week()).json()
+    assert body["source"] == "fallback" and body["suggestions"]
+    assert body["summary"].startswith("Rough plan (AI unavailable)")
+
