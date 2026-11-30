@@ -25,6 +25,7 @@ estimate the CO₂ it saved.
 |---|---|---|
 | `GET` | `/health` | Checks that the service is running. |
 | `POST` | `/api/v1/analyze` | Main scenario: analyze an eco action. |
+| `POST` | `/api/v1/coach` | Weekly Eco Coach: a plan for this week's unmet goals (Phase 6, [section 6](#6-weekly-eco-coach-post-apiv1coach)). |
 | `GET` | `/docs` | Swagger UI (built into FastAPI) for manual testing. |
 
 ### 2.1 `GET /health`
@@ -232,3 +233,76 @@ Invalid distance, e.g. `"distance_km": 0`, gives `422`:
 | `AI_FALLBACK_ENABLED` | no | `false` | `true`: if the AI fails, answer with a rough rule-based estimate (`"source": "fallback"`) instead of an `AI_*` error. |
 | `TEST_SCENARIO` | no | `none` | Only for the mandatory checks: `ai_error` (AI always fails → `502 AI_ERROR`), `invalid_json` (`/analyze` returns 200 with broken JSON). |
 | `HOST` / `PORT` | no | `0.0.0.0` / `8000` | Address the server listens on. |
+
+## 6. Weekly Eco Coach: `POST /api/v1/coach`
+
+Phase 6, option B: a separate AI task. The app sends **only this week's aggregated checklist numbers** (no description
+texts, no personal data); the backend returns up to 3 concrete actions for the goals that are not done yet.
+Design and acceptance criteria: [plans/phase6-eco-coach-plan.md](plans/phase6-eco-coach-plan.md).
+AI details: [ai-component.md](ai-component.md#2-weekly-eco-coach).
+
+### 6.1 Request: `CoachRequest`
+
+| Field | Type | Required | Rules |
+|---|---|---|---|
+| `goals` | array | **yes** | exactly 5 items, each goal once |
+| `goals[].goal` | string enum | **yes** | `cycle_or_walk_km`, `plant_meals`, `recycle`, `save_water`, `save_co2_kg` |
+| `goals[].current` | number | **yes** | finite, 0 ≤ current ≤ 10 000 |
+| `goals[].target` | number | **yes** | finite, 0 < target ≤ 1 000 |
+| `language` | string enum | no (default `en`) | `en` or `uk`: language of the suggestions |
+
+Unknown fields → `422`. Example:
+
+```json
+{
+  "goals": [
+    {"goal": "cycle_or_walk_km", "current": 12.5, "target": 20},
+    {"goal": "plant_meals", "current": 1, "target": 3},
+    {"goal": "recycle", "current": 2, "target": 2},
+    {"goal": "save_water", "current": 0, "target": 3},
+    {"goal": "save_co2_kg", "current": 3.4, "target": 5}
+  ],
+  "language": "en"
+}
+```
+
+### 6.2 Response `200 OK`: `CoachResponse`
+
+| Field | Type | Notes |
+|---|---|---|
+| `suggestions` | array, 0–3 | ordered by priority; empty when all goals are done |
+| `suggestions[].goal` | goal enum | always one of the **unmet** goals (enforced by the backend) |
+| `suggestions[].title` | string, ≤ 60 characters | short, e.g. "Bike to university twice" |
+| `suggestions[].action` | string, ≤ 200 characters | one concrete step, in the requested language |
+| `suggestions[].estimated_co2_kg` | number, 0–20 | rough estimate (shown with "≈") |
+| `summary` | string, ≤ 200 characters | one encouraging sentence |
+| `all_goals_done` | boolean | `true`: nothing to suggest (no AI call is made) |
+| `source` | `"ai"` / `"fallback"` | `fallback`: rule-based plan after an AI failure (`AI_FALLBACK_ENABLED=true`) |
+| `processing_time_ms` | integer | |
+
+There is **no confidence score**: the model doesn't provide a calibrated probability, so none is invented.
+
+```json
+{
+  "suggestions": [
+    {"goal": "save_water", "title": "Shorter showers", "action": "Keep your next three showers under 5 minutes.", "estimated_co2_kg": 0.9},
+    {"goal": "cycle_or_walk_km", "title": "Bike to university", "action": "Cycle instead of taking the bus on two days (about 8 km).", "estimated_co2_kg": 1.2},
+    {"goal": "plant_meals", "title": "Two plant-based lunches", "action": "Swap meat for beans or lentils in two lunches.", "estimated_co2_kg": 2.0}
+  ],
+  "summary": "Great progress: water and two lunches will close most of your gaps.",
+  "all_goals_done": false,
+  "source": "ai",
+  "processing_time_ms": 1450
+}
+```
+
+### 6.3 When there is no result
+
+| Situation | Response |
+|---|---|
+| All goals done | `200`, `all_goals_done: true`, `suggestions: []`, a congratulation; the AI is not called |
+| Invalid request (goal missing or duplicated, value out of range, unknown language) | `422 VALIDATION_ERROR` |
+| AI not configured / error / timeout / busy / rate limit | `503` / `502` / `504` with the codes of [section 3.2](#32-server-side-errors), or a fallback plan if enabled |
+| AI answer unusable (bad JSON, or no valid suggestion for an unmet goal after the checks) | `502 AI_BAD_RESPONSE`, or a fallback plan if enabled |
+| The app can't reach the backend | app error categories of [section 3.3](#33-mobile-side-errors), with Retry |
+

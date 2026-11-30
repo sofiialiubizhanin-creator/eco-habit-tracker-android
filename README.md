@@ -138,6 +138,8 @@ Connect the phone (USB debugging on) and press **Run ▶**.
 |---|---|
 | [Requirements](docs/requirements.md) | Functional requirements with implementation status, non-functional and security requirements |
 | [Architecture](docs/architecture.md) | Component diagram, data flow, files per component |
+| [AI component](docs/ai-component.md) | Both AI functions (analysis, Weekly Eco Coach): model, parameters, prompts, pipelines, quality |
+| [Phase 6 baseline](docs/baseline-phase6.md) | Version, results and known limitations before the Weekly Eco Coach |
 | [API specification](docs/api-spec.md) | Scenario, endpoints, models (incl. `distance_km`), errors, examples, configuration |
 | [Full integration](docs/integration.md) | Running phone + backend, address used, troubleshooting |
 | [Test report](docs/test-report.md) | Mandatory checks (Phase 2), distance field (Phase 3), history checks (Phase 4), automated tests |
