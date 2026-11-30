@@ -1802,3 +1802,21 @@ push
 ```
 
 **Result:** The doc consistency fix was pushed.
+
+---
+
+## Prompt 118: Outdated "Not implemented" section in the architecture
+
+```
+why architecture file still have Not implemented section, where weekly goals mentioned?
+```
+
+**Result:** The previous consistency check compared names, numbers and messages, but not whether each sentence was still true, so it missed this. Fixed in `docs/architecture.md`: the section now lists only what is really missing (daily/monthly CO₂ statistics, a streak counter, reminder notifications, user-chosen weekly goals). An extra search for "not implemented / not yet / planned / will be" found and fixed 3 more outdated sentences: the `requirements.md` header ("Status after Phase 4"), the `api-spec.md` IP note ("will be in" → link to `integration.md`), and the backup limitation in `security.md` (now records the student's decision). Links checked: 0 broken.
+
+## Prompt 119: Push the fixes
+
+```
+push
+```
+
+**Result:** The doc fixes were pushed.

@@ -219,7 +219,7 @@ Invalid distance, e.g. `"distance_km": 0`, gives `422`:
 }
 ```
 
-*(The IP `192.168.0.105` is only an example. The real address will be in `docs/integration.md`.)*
+*(The IP `192.168.0.105` is only an example. The address used in this project is in [integration.md](integration.md).)*
 
 ## 5. Configuration (environment variables, backend)
 

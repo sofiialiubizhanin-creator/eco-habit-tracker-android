@@ -140,5 +140,7 @@ Design of the history: [plans/phase4-history-plan.md](plans/phase4-history-plan.
 
 ## Not implemented (possible extensions)
 
-- Impact statistics, weekly goals, streaks and reminders ([requirements.md](requirements.md), FR 7–8).
+- Daily and monthly CO₂ statistics (only this week's total and the all-time total exist: weekly checklist and
+  CO₂ Hero badge), a streak counter, daily reminder notifications, and user-chosen weekly goals (the checklist is fixed)
+  ([requirements.md](requirements.md), FR 7–8 "partly").
 - Authentication, HTTPS and rate limiting for the backend ([security.md](security.md), known limitations).

@@ -1,6 +1,6 @@
 # Requirements: EcoHabit
 
-Status after Phase 4. ✅ = implemented and verified, ⏳ = not implemented (possible extension).
+Status after Phase 5 and the Progress feature. ✅ = implemented and verified; "partly" = the rest is listed in [architecture.md → Not implemented](architecture.md#not-implemented-possible-extensions).
 
 ## Functional requirements
 
