@@ -1074,3 +1074,21 @@ BUILD SUCCESSFUL in 13s
 **Result:** The agent explained that the test runner installs the test APK with the "grant all permissions" flag, which MIUI still blocks. It offered: (1) reboot the phone and reconnect, (2) temporarily turn off "MIUI optimization", or (3) run the same DAO tests on the PC with Robolectric (a free test-only library), with no phone needed.
 
 **Decision:** Skip the DAO tests on the phone. `HistoryDaoTest` stays in the repository (it runs on phones without this restriction); the history is verified manually on the phone in step 6, and this limitation goes into the test report.
+
+---
+
+## Prompt 70: Phase 4 step 2 (record model and repository)
+
+```
+start step 2
+```
+
+**Result:** Added `domain/HistoryRecord.kt` (the historic record model, `RecordStatus.COMPLETE`, and the `HistoryRepository` interface: add, observeAll, get, delete, clear), `data/RoomHistoryRepository.kt` (Room implementation with row ↔ record mapping and safe fallbacks for unknown values), and `historyRepository` in `EcoHabitApp`. 7 new unit tests with an in-memory fake DAO (37 Android unit tests in total, all passed on the JVM). Nothing in the UI uses it yet.
+
+## Prompt 71: Push Phase 4 step 2
+
+```
+push and wait
+```
+
+**Result:** Step 2 pushed as its own commit. The agent waits for the user's build and test run.
