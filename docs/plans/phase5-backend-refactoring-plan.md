@@ -1,6 +1,6 @@
 # Phase 5 Plan: Backend Architecture Refactoring (Option B)
 
-Status: **approved by the student**. Option **B (FastAPI backend)**, scenario **"Analyze an eco action"** (`POST /api/v1/analyze`).
+Status: **approved by the student and implemented** (steps 1–7). Results: [test-report.md → Phase 5](../test-report.md#phase-5-backend-refactoring). Option **B (FastAPI backend)**, scenario **"Analyze an eco action"** (`POST /api/v1/analyze`).
 Extension: **fallback provider**.
 
 ## 1. Current state (analysis)

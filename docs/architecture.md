@@ -22,10 +22,12 @@ flowchart LR
 
     subgraph Backend["Backend (Python, FastAPI) on the PC"]
         Health["GET /health"]
-        Analyze["POST /api/v1/analyze<br/>Pydantic: text, distance_km"]
-        Service["AnalysisService<br/>checks AI answer,<br/>rescales CO₂ to the distance field"]
-        Clients["AI clients: Gemini / fake /<br/>test scenarios"]
-        Config["Settings from .env<br/>GEMINI_API_KEY, GEMINI_MODEL, AI_MODE,<br/>AI_TIMEOUT_SECONDS, TEST_SCENARIO"]
+        Analyze["api/routes/analyze.py<br/>POST /api/v1/analyze<br/>schemas: text, distance_km"]
+        Deps["api/dependencies.py<br/>composition root"]
+        Service["services/AnalysisService<br/>checks AI answer,<br/>rescales CO₂ to the distance field"]
+        Port["domain/AnalysisProvider<br/>(interface)"]
+        Clients["infrastructure/providers<br/>Gemini · Mock · Fallback ·<br/>NotConfigured · Failing"]
+        Config["core/config.py<br/>GEMINI_API_KEY, GEMINI_MODEL, AI_MODE,<br/>AI_TIMEOUT_SECONDS, AI_FALLBACK_ENABLED,<br/>TEST_SCENARIO"]
     end
 
     subgraph AI["AI component"]
@@ -39,8 +41,10 @@ flowchart LR
     AnalyzeVM --> Repo --> Http
     Http -- "HTTP JSON over Wi-Fi<br/>http://&lt;PC LAN IP&gt;:8000" --> Analyze
     Http -.-> Health
-    Analyze --> Service --> Clients
-    Clients --> Config
+    Analyze --> Service --> Port --> Clients
+    Deps -. "builds" .-> Service
+    Deps -. "chooses" .-> Clients
+    Deps --> Config
     Clients -- "HTTPS, key in header" --> Gemini
     Gemini -- JSON --> Clients
     Service -- "AnalyzeResponse / error JSON" --> Http
@@ -56,11 +60,13 @@ flowchart LR
    comma or dot). Invalid input → **Error** right away, no request.
 3. Retrofit sends `POST /api/v1/analyze` with `{"text": "...", "distance_km": 5}` (the distance only if entered).
 4. FastAPI validates the body with Pydantic. Invalid → `422 VALIDATION_ERROR` in the common error format.
-5. `AnalysisService` calls the AI client. `GeminiClient` sends the text and, as a separate part, the distance,
-   with a JSON response schema; one automatic retry if Gemini answers 503.
+5. The router calls `AnalysisService`, which calls the provider through the `AnalysisProvider` interface. With real AI
+   this is `GeminiProvider`: it sends the text and, as a separate part, the distance, with a JSON response schema;
+   one automatic retry if Gemini answers 503. (With `AI_FALLBACK_ENABLED=true`, `FallbackProvider` wraps it.)
 6. The service makes the distance field authoritative (if Gemini used another distance, CO₂ is rescaled),
-   checks the answer (known category, CO₂ 0–100 kg, non-empty tip) and returns `200 AnalyzeResponse`.
-   AI failures → controlled `502` / `503` / `504` with safe messages.
+   checks the answer (known category, CO₂ 0–100 kg, non-empty tip) and returns a domain `Analysis`; the router
+   converts it to `200 AnalyzeResponse` (`source: "ai"` or `"fallback"`). AI failures are domain errors, mapped in
+   `api/error_handlers.py` to controlled `502` / `503` / `504` with safe messages (or a fallback answer if enabled).
 7. The app maps the JSON to `EcoAnalysis` and shows **Success**. **Only now** the result is saved to the local
    history (text, distance, result, time received, status `COMPLETE`). Any failure → **Error** + Retry, nothing saved.
 8. If the backend can't be reached (`NoConnection`), the error card also offers **Save for later**: the sent text and
@@ -83,10 +89,27 @@ flowchart LR
 | Domain | `domain/EcoAnalysis.kt`, `AnalysisError.kt`, `HistoryRecord.kt` | App models, error types, input rules, `HistoryRepository` interface |
 | Network | `data/EcoRepository.kt`, `data/remote/EcoApi.kt`, `AnalyzeDtos.kt` | Validation, HTTP, JSON ↔ domain, error mapping |
 | Local storage | `data/RoomHistoryRepository.kt`, `data/local/HistoryEntity.kt`, `HistoryDao.kt`, `EcoDatabase.kt` | Room table (schema v2 + migration 1 → 2), queries, row ↔ record mapping |
-| Backend API | `backend/app/main.py`, `models.py`, `errors.py` | Endpoints, Pydantic models, common error format |
-| Backend logic | `backend/app/service.py` | Distance override, answer checks, AI error mapping |
-| AI clients | `backend/app/ai/gemini.py`, `fake.py`, `base.py` | Gemini REST call, fake keyword AI, interface and errors |
-| Configuration | `backend/app/config.py`, `backend/.env` (not committed), `android/local.properties` (not committed) | Keys, model, mode, timeouts, backend address |
+| Backend API | `backend/app/main.py`, `api/routes/*`, `api/error_handlers.py`, `schemas/analyze.py` | Thin routes, central error mapping, Pydantic schemas |
+| Backend wiring | `backend/app/api/dependencies.py` | Composition root: settings → provider → service |
+| Backend logic | `backend/app/services/analysis_service.py`, `domain/*` | Use case, domain models, errors, provider interface |
+| AI providers | `backend/app/infrastructure/providers/gemini.py`, `mock.py`, `fallback.py`, `unavailable.py` | Real Gemini, mock, fallback, test providers |
+| Configuration | `backend/app/core/config.py`, `backend/.env` (not committed), `android/local.properties` (not committed) | Keys, model, mode, timeouts, fallback, backend address |
+
+## Backend layers
+
+Since Phase 5 (option B), the backend follows **router → service → provider interface → provider implementation**:
+
+| Layer | Package | Knows | Must not know |
+|---|---|---|---|
+| API | `app/api/`, `app/schemas/` | FastAPI, Pydantic, HTTP status codes | Gemini, business rules |
+| Composition root | `app/api/dependencies.py` | which provider to build from the settings | — |
+| Application | `app/services/` | domain models, the provider interface | HTTP, Pydantic, Gemini |
+| Domain | `app/domain/` | models, rules, errors, `AnalysisProvider` | everything external |
+| Infrastructure | `app/infrastructure/providers/` | Gemini REST API, httpx | HTTP status codes of our API |
+| Core | `app/core/` | settings (`.env`), logging | — |
+
+Domain errors are mapped to HTTP in **one table** (`DOMAIN_ERRORS` in `api/error_handlers.py`). Plan and reasons:
+[plans/phase5-backend-refactoring-plan.md](plans/phase5-backend-refactoring-plan.md).
 
 ## Local database (Room, schema version 2)
 

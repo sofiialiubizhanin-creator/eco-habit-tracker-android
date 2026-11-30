@@ -164,3 +164,38 @@ It is deleted like any other record.
 
 Totals after Phase 4 Advanced: backend **93** tests, Android **69** unit tests (+ 5 instrumented).
 
+---
+
+# Phase 5: Backend Refactoring
+
+Scenario "Analyze an eco action" (`POST /api/v1/analyze`), option B. Plan:
+[plans/phase5-backend-refactoring-plan.md](plans/phase5-backend-refactoring-plan.md).
+
+## No regression
+
+`backend/tests/test_contract.py` (23 HTTP-only tests: success values, all request errors, all AI errors with exact
+codes and messages, test scenarios) was written **before** the refactoring (step 1) and **not changed** in steps 2–5,
+while the code was moved into `api/`, `schemas/`, `domain/`, `services/`, `infrastructure/` and `core/`. It stayed green
+after every step. Step 6 extended the contract on purpose (field `source`, 3 fallback tests → 26 contract tests).
+
+## Results
+
+| # | Check | How | Result |
+|---|---|---|---|
+| R1 | All backend tests | `python -m pytest` after each step (116 → 125 → 131 → 131 → 143) | ✅ (student, prompts 98–106) |
+| R2 | API unchanged during steps 2–5 | Contract tests unchanged and green; Swagger paths unchanged | ✅ |
+| R3 | Main scenario from the phone, real Gemini | Analyze with `TEST_SCENARIO=none` | ✅ (prompt 108) |
+| R4 | Fallback provider | `AI_FALLBACK_ENABLED=true`, `TEST_SCENARIO=ai_error` → Analyze from the phone | ✅ `200`, tip "Rough estimate (AI unavailable)…" (prompt 107) |
+| R5 | Fallback off | `AI_FALLBACK_ENABLED=false`, `TEST_SCENARIO=ai_error` | ✅ `502 AI_ERROR` as before (contract test) |
+
+## Automated tests without external dependencies (Phase 5)
+
+| Test file | What it proves |
+|---|---|
+| `test_contract.py` (26) | HTTP behaviour of the scenario; stubs injected through `tests/contract_client.py` |
+| `test_service.py` (9) | The use case returns domain objects and domain errors, with `MockProvider` / stub providers, no HTTP |
+| `test_providers_contract.py` (6) | `MockProvider` and `GeminiProvider` (via `httpx.MockTransport`) are interchangeable for the service |
+| `test_fallback.py` (9) | Fallback used for each of the 6 AI errors, not for bugs; `source` passed through |
+
+Totals after Phase 5: backend **143** tests, Android **69** unit tests (+ 5 instrumented).
+

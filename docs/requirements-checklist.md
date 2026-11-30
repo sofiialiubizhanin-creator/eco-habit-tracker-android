@@ -21,8 +21,8 @@ Where each requirement of the assignment is met in this repository.
 | One or more functional screens | ✅ | `android/.../ui/analyze/AnalyzeScreen.kt` |
 | User inputs data | ✅ | Text field on the main screen |
 | App sends requests to the backend via HTTP API | ✅ | `android/.../data/remote/EcoApi.kt` (Retrofit) |
-| Backend checks data and does one useful action | ✅ | `backend/app/models.py` (validation), `backend/app/service.py` |
-| Simple AI function is part of the main scenario | ✅ | `backend/app/ai/gemini.py`: classification + CO₂ estimate + tip |
+| Backend checks data and does one useful action | ✅ | `backend/app/schemas/analyze.py` (validation), `backend/app/services/analysis_service.py` |
+| Simple AI function is part of the main scenario | ✅ | `backend/app/infrastructure/providers/gemini.py`: classification + CO₂ estimate + tip |
 | Mobile UI shows the result, loading and error | ✅ | `AnalyzeScreen.kt`, `AnalyzeUiState.kt` |
 
 ## Phase 2: technical requirements
@@ -34,11 +34,11 @@ Where each requirement of the assignment is met in this repository.
 | **App:** calls the API and turns JSON into an internal model | ✅ | `AnalyzeDtos.kt` → `EcoRepository.kt` (`toDomain()`) → `EcoAnalysis` |
 | **App:** separate states for start, loading, success and error | ✅ | `AnalyzeStatus` (`Idle`, `Loading`, `Success`, `Error`) |
 | **App:** repeated request without restarting the app | ✅ | `AnalyzeViewModel.analyze()` / `retry()`; tests in `AnalyzeViewModelTest` |
-| **Backend:** `GET /health` | ✅ | `backend/app/main.py` |
+| **Backend:** `GET /health` | ✅ | `backend/app/api/routes/health.py` |
 | **Backend:** one main POST endpoint | ✅ | `POST /api/v1/analyze` |
-| **Backend:** input/output models described | ✅ | `backend/app/models.py`, [api-spec.md](api-spec.md) |
-| **Backend:** validation of required fields, clear HTTP errors | ✅ | `backend/app/errors.py`, [api-spec.md, section 3](api-spec.md#3-errors) |
-| **Backend:** URLs, keys and parameters set by environment variables | ✅ | `backend/app/config.py`, `backend/.env.example` |
+| **Backend:** input/output models described | ✅ | `backend/app/schemas/analyze.py`, [api-spec.md](api-spec.md) |
+| **Backend:** validation of required fields, clear HTTP errors | ✅ | `backend/app/api/error_handlers.py`, [api-spec.md, section 3](api-spec.md#3-errors) |
+| **Backend:** URLs, keys and parameters set by environment variables | ✅ | `backend/app/core/config.py`, `backend/.env.example` |
 | **AI:** one clearly defined function | ✅ | Classify an eco action ([api-spec.md, section 1](api-spec.md#1-scenario)) |
 
 ## Phase 2: stages
@@ -112,6 +112,26 @@ Where each requirement of the assignment is met in this repository.
 | Protection against sending the same request twice at the same time | ✅ | IDs in flight + conditional DB update; `doubleTap_sendsOnlyOnce`; check W5 |
 | A failed resend keeps the request and allows another try | ✅ | `send_failure_keepsWaiting_andCanBeRetried`; check W3 |
 | Existing history kept (schema change) | ✅ | Migration 1 → 2 ([plans/phase4-advanced-plan.md](plans/phase4-advanced-plan.md), §3) |
+
+## Phase 5: architecture refactoring (option B, backend)
+
+| Requirement | Status | Where |
+|---|---|---|
+| Option and scenario fixed in the README | ✅ | [README.md → Status](../README.md#status): option B, `POST /api/v1/analyze` |
+| At least three mixed responsibilities found | ✅ | 5 problems in [plans/phase5-backend-refactoring-plan.md](plans/phase5-backend-refactoring-plan.md), §1 |
+| Current behaviour fixed before refactoring | ✅ | `backend/tests/test_contract.py` (written in step 1, unchanged in steps 2–5) |
+| Refactoring plan with list of files | ✅ | [plans/phase5-backend-refactoring-plan.md](plans/phase5-backend-refactoring-plan.md) |
+| Router: request → service → response model only | ✅ | `app/api/routes/analyze.py` |
+| Pydantic schemas separate from domain models | ✅ | `app/schemas/analyze.py` ↔ `app/domain/models.py`, `to_response()` |
+| Use case in a separate service | ✅ | `app/services/analysis_service.py` |
+| Protocol for the AI provider | ✅ | `app/domain/interfaces.py` (`AnalysisProvider`) |
+| Mock and Real provider with a common contract | ✅ | `MockProvider`, `GeminiProvider` (+ `FallbackProvider`, unavailable providers); `test_providers_contract.py` |
+| Services and providers created via `Depends` / composition root | ✅ | `app/api/dependencies.py` |
+| Domain errors mapped to HTTP centrally | ✅ | `app/domain/errors.py` → `DOMAIN_ERRORS` in `app/api/error_handlers.py` |
+| Provider, model, timeout, secrets in central configuration | ✅ | `app/core/config.py` (only place reading settings) |
+| Logic tested without real AI / network | ✅ | `test_service.py`, `test_fallback.py`, `test_providers_contract.py`, contract tests (stubs, `httpx.MockTransport`) |
+| Extension through the new structure, with tests | ✅ | Fallback provider (`infrastructure/providers/fallback.py`), `test_fallback.py`, 3 contract tests |
+| Full scenario, `git diff` reviewed, docs updated | ✅ | Steps reviewed before each push; phone + fallback check ([test-report.md → Phase 5](test-report.md#phase-5-backend-refactoring)) |
 
 ## Constraints of the assignment
 

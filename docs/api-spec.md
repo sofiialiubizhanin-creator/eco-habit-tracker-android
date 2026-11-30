@@ -75,6 +75,7 @@ only the description of the action.
 | `co2_saved_kg` | number | yes | Estimated CO₂ saved, in kg, from `0.0` to `100.0`, rounded to 2 decimals. `0.0` if `is_eco_action` is `false`. |
 | `tip` | string | yes | One short, practical tip (≤ 200 characters), in the language of the input. |
 | `processing_time_ms` | integer | yes | Server processing time in milliseconds, used for the AI evaluation report. |
+| `source` | string (enum) | yes | `"ai"`, or `"fallback"` if the AI failed and the fallback provider (enabled with `AI_FALLBACK_ENABLED=true`) gave a rough rule-based estimate; its tip then starts with "Rough estimate (AI unavailable)". Added in Phase 5; clients that don't know it can ignore it. |
 
 ## 3. Errors
 
@@ -104,6 +105,9 @@ The backend **never** returns stack traces, the API key, or raw AI or library er
 Those go only to the server log.
 
 ### 3.2 Server-side errors
+
+The service raises **domain errors** (no HTTP); `backend/app/api/error_handlers.py` maps them to the codes below in one
+table. With `AI_FALLBACK_ENABLED=true`, the AI errors (`AI_*`) are replaced by a `200` fallback answer (`"source": "fallback"`).
 
 | HTTP | `error.code` | When |
 |---|---|---|
@@ -162,7 +166,8 @@ Response `200 OK`:
   "is_eco_action": true,
   "co2_saved_kg": 0.5,
   "tip": "Try cycling at least three times a week to make it a habit.",
-  "processing_time_ms": 1240
+  "processing_time_ms": 1240,
+  "source": "ai"
 }
 ```
 
@@ -222,5 +227,6 @@ Invalid distance, e.g. `"distance_km": 0`, gives `422`:
 | `GEMINI_MODEL` | no | `gemini-3.5-flash-lite` | Gemini model name. |
 | `AI_TIMEOUT_SECONDS` | no | `20` | Timeout for one AI call. |
 | `AI_MODE` | no | `gemini` | `gemini` = real AI, `fake` = fixed test answer (no key needed). |
+| `AI_FALLBACK_ENABLED` | no | `false` | `true`: if the AI fails, answer with a rough rule-based estimate (`"source": "fallback"`) instead of an `AI_*` error. |
 | `TEST_SCENARIO` | no | `none` | Only for the mandatory checks: `ai_error` (AI always fails → `502 AI_ERROR`), `invalid_json` (`/analyze` returns 200 with broken JSON). |
 | `HOST` / `PORT` | no | `0.0.0.0` / `8000` | Address the server listens on. |

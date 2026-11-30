@@ -42,10 +42,10 @@ Phone (EcoHabit app) --HTTP JSON, Wi-Fi--> Backend (FastAPI on PC) --HTTPS--> Ge
 | Part | Technology |
 |---|---|
 | Mobile app | Kotlin, Jetpack Compose + Material 3, MVVM (ViewModel + Repository), Retrofit + OkHttp + kotlinx.serialization, **Room** (+ KSP) |
-| Backend API | Python 3.12+, FastAPI, Pydantic, Uvicorn, httpx |
+| Backend API | Python 3.12+, FastAPI, Pydantic, Uvicorn, httpx; layered: router → service → provider interface (Phase 5) |
 | AI component | Google Gemini API, `gemini-3.5-flash-lite` (free tier), called from the backend only |
 | Configuration | Environment variables (`backend/.env`), `android/local.properties`; neither is committed |
-| Tests | pytest (**93** backend tests), JUnit + MockWebServer (**69** Android unit tests), 5 instrumented Room tests |
+| Tests | pytest (**143** backend tests, incl. 26 HTTP contract tests), JUnit + MockWebServer (**69** Android unit tests), 5 instrumented Room tests |
 
 ## Repository structure
 
@@ -64,7 +64,8 @@ android/                 Android Studio project (open this folder in Android Stu
   app/src/test/            unit tests (run on the PC)
   app/src/androidTest/     Room DAO test (runs on a phone)
 backend/                 FastAPI service (see backend/README.md)
-  app/                     endpoints, models, errors, service, AI clients
+  app/                     api/ (routes, DI, error handlers), schemas/, domain/, services/,
+                           infrastructure/providers/ (Gemini, Mock, Fallback), core/ (config, logging)
   tests/                   pytest tests
   evaluate_ai.py           AI evaluation script
   list_models.py           lists the Gemini models available to your key
@@ -113,7 +114,9 @@ Connect the phone (USB debugging on) and press **Run ▶**.
 
 | What | How | Expected |
 |---|---|---|
-| Backend tests | `python -m pytest` in `backend` (venv active) | 93 passed |
+| Backend tests | `python -m pytest` in `backend` (venv active) | 143 passed |
+| Backend contract only | `python -m pytest tests/test_contract.py` | 26 passed |
+| Fallback provider | `.env`: `AI_FALLBACK_ENABLED=true`, `TEST_SCENARIO=ai_error` → Analyze | `200`, `"source": "fallback"` |
 | Android unit tests | Android Studio: right-click `app/src/test/java` → **Run 'All Tests'** | 69 passed |
 | Room DAO tests | Right-click `app/src/androidTest/.../HistoryDaoTest` → **Run** (phone connected) | 5 passed (blocked on some Xiaomi phones, see [test-report.md](docs/test-report.md#phase-4-local-history)) |
 | API by hand | Swagger UI → `POST /api/v1/analyze`, examples in [backend/README.md](backend/README.md) | Responses as in [api-spec.md](docs/api-spec.md) |
@@ -146,6 +149,7 @@ Connect the phone (USB debugging on) and press **Run ▶**.
 - [x] Phase 3: knowledge base, plans with/without context, optional distance feature
 - [x] Phase 4: local history (Basic level): save, list, details, delete/clear, survives restart
 - [x] Phase 4 Advanced level: "waiting" requests without a connection, manual sending, double-send protection
-- [ ] Phase 5 (in progress): architecture refactoring, **option B: FastAPI backend**, scenario **"Analyze an eco action"**
-  (`POST /api/v1/analyze`), extension: fallback provider. Plan: [docs/plans/phase5-backend-refactoring-plan.md](docs/plans/phase5-backend-refactoring-plan.md).
-  The HTTP behaviour is fixed by contract tests (`backend/tests/test_contract.py`) that must stay unchanged during the refactoring.
+- [x] Phase 5: architecture refactoring, **option B: FastAPI backend**, scenario **"Analyze an eco action"**
+  (`POST /api/v1/analyze`): router → service → `AnalysisProvider` interface → Gemini / Mock providers, composition root,
+  central error mapping; extension: **fallback provider**. Plan: [docs/plans/phase5-backend-refactoring-plan.md](docs/plans/phase5-backend-refactoring-plan.md).
+  No regression: the contract tests (`backend/tests/test_contract.py`) were not changed during the refactoring.

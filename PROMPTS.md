@@ -1624,3 +1624,31 @@ push and wait
 ```
 
 **Result:** Step 6 pushed as its own commit.
+
+---
+
+## Prompt 107: Phase 5 step 7 (full scenario and docs)
+
+```
+143 tests passed, fallback works, start step 7
+```
+
+**Result:** The fallback was confirmed on the phone. Docs updated for the new backend architecture:
+- `backend/README.md`: the new structure (api, schemas, domain, services, infrastructure, core, tests) and a fallback section.
+- `docs/architecture.md`: the backend part of the diagram (router → service → `AnalysisProvider` → providers, composition root, config), the data flow, the component table, and a new "Backend layers" table (what each layer may and may not know).
+- `docs/api-spec.md`: the response field `source`, a note on central domain-error mapping and the fallback, and `AI_FALLBACK_ENABLED` in the configuration.
+- `docs/test-report.md`: a Phase 5 section (no regression via unchanged contract tests, checks R1–R5, tests without external dependencies).
+- `docs/requirements-checklist.md`: old backend paths fixed and a Phase 5 section.
+- `README.md`: status, tech stack, test counts, Verify rows and structure.
+- `ai-instructions.md`: new paths and the backend layer rules.
+- The plan was marked as implemented.
+
+All links and anchors checked: 0 broken. Check R3 (main scenario with real Gemini from the phone) waits for the student's confirmation.
+
+## Prompt 108: R3 confirmed, push
+
+```
+R3 works with real Gemini, push
+```
+
+**Result:** Check R3 (main scenario from the phone with real Gemini after the refactoring) marked ✅. Step 7 pushed. Phase 5 complete.

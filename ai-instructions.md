@@ -36,8 +36,13 @@ removes unnecessary changes from the plan. Plans for larger tasks are saved in [
 
 ## 4. Keep the system consistent
 
-- **API contract:** `backend/app/models.py` ↔ `android/.../data/remote/AnalyzeDtos.kt` ↔ `docs/api-spec.md`
-  must always match (snake_case JSON). Errors use the common format `{"error": {code, message, details}}`.
+- **API contract:** `backend/app/schemas/analyze.py` ↔ `android/.../data/remote/AnalyzeDtos.kt` ↔ `docs/api-spec.md`
+  must always match (snake_case JSON). `backend/tests/test_contract.py` fixes the HTTP behaviour: change it only on
+  purpose, together with the spec.
+- **Backend layers** ([docs/architecture.md](docs/architecture.md#backend-layers)): routes only map schema → service →
+  schema; the service uses only the domain and the `AnalysisProvider` interface (no FastAPI, Pydantic or HTTP codes);
+  only `infrastructure/providers/gemini.py` knows Gemini; providers are chosen only in `api/dependencies.py`;
+  domain errors are mapped to HTTP only in `api/error_handlers.py`; settings are read only in `core/config.py`. Errors use the common format `{"error": {code, message, details}}`.
 - **Mirrored limits:** text 3–500 characters (`TEXT_MIN/MAX_LENGTH` ↔ `InputRules`); distance 0 < d ≤ 200 km
   (`DISTANCE_MAX_KM` ↔ `InputRules.MAX_DISTANCE_KM`, coupled with `CO2_MAX_KG = 100`).
 - **AI output is untrusted:** the backend validates every answer (`AnalysisService`). Prompt rules are not

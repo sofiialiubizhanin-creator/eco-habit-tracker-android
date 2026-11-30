@@ -4,26 +4,49 @@ The Python backend for the EcoHabit app. The API is described in [../docs/api-sp
 
 ## Structure
 
+Layered since Phase 5 (option B): **router → service → provider interface → provider implementation**.
+Design and reasons: [../docs/plans/phase5-backend-refactoring-plan.md](../docs/plans/phase5-backend-refactoring-plan.md),
+overview: [../docs/architecture.md](../docs/architecture.md#backend-layers).
+
 ```
 backend/
   app/
-    __init__.py      version
-    __main__.py      start the server: python -m app
-    config.py        settings from environment variables / .env
-    main.py          FastAPI app and endpoints
-    models.py        Pydantic request/response/error models
-    errors.py        common JSON error format, error handlers
-    service.py       main logic: call AI, check its answer
-    ai/
-      base.py        AI interface and AI errors
-      fake.py        fake AI for testing (AI_MODE=fake)
-      gemini.py      real AI: Google Gemini REST API (AI_MODE=gemini)
-  tests/             automated tests (pytest)
-  .env.example       settings template (copy it to .env)
-  list_models.py     prints the Gemini models your key can use
-  evaluate_ai.py     AI evaluation: runs test inputs, writes docs/ai-evaluation.md
-  requirements.txt   packages needed to run
-  requirements-dev.txt  + packages for tests
+    __init__.py               version
+    __main__.py               start the server: python -m app
+    main.py                   create_app(): logging, routers, error handlers (nothing else)
+    core/
+      config.py               ALL settings from environment variables / .env (key, model, timeout, fallback, ...)
+      logging.py              logging setup
+    api/                      HTTP layer (FastAPI)
+      routes/health.py        GET /health
+      routes/analyze.py       POST /api/v1/analyze: schema in → service → schema out
+      dependencies.py         composition root: settings → provider → service (Depends)
+      error_handlers.py       domain errors + validation errors → HTTP + common error JSON (one table)
+      test_scenarios.py       TEST_SCENARIO=invalid_json test aid
+    schemas/analyze.py        Pydantic request/response/error schemas, to_response()
+    domain/                   no FastAPI, no Pydantic, no HTTP, no AI SDK
+      models.py               limits, Category, ProviderResult, Analysis
+      errors.py               DomainError → AIProviderError → 6 AI errors
+      interfaces.py           AnalysisProvider (Protocol)
+    services/
+      analysis_service.py     use case: call provider, distance override, check answer → Analysis
+    infrastructure/providers/ implementations of AnalysisProvider
+      gemini.py               GeminiProvider: the real provider (Google Gemini REST API, the only Gemini code)
+      mock.py                 MockProvider: keyword rules, no network (AI_MODE=fake)
+      unavailable.py          NotConfiguredProvider (no key), FailingProvider (TEST_SCENARIO=ai_error)
+      fallback.py             FallbackProvider: primary, or a rule-based estimate if the AI fails
+  tests/                      automated tests (pytest), no network
+    test_contract.py          HTTP contract of the scenario (fixed before the refactoring)
+    contract_client.py        the only wiring used by the contract tests
+    test_service.py           use case with MockProvider / stubs, no HTTP
+    test_providers_contract.py  Mock and Gemini are interchangeable for the service
+    test_fallback.py          fallback provider
+    test_analyze.py, test_gemini.py, test_health.py   endpoint and provider details
+  .env.example                settings template (copy it to .env)
+  list_models.py              prints the Gemini models your key can use
+  evaluate_ai.py              AI evaluation: runs test inputs, writes docs/ai-evaluation.md
+  requirements.txt            packages needed to run
+  requirements-dev.txt        + packages for tests
 ```
 
 ## Run on Windows (first time)
@@ -118,6 +141,14 @@ real reason (the user only gets a safe message). Typical cases:
 | `503 AI_RATE_LIMITED` | `429` | Free quota used up: wait a minute (or until tomorrow). |
 | `503 AI_BUSY` | `503 ... high demand` | Google's model is overloaded (the backend already retried once). Try later or pick a lighter model (e.g. a "Flash-Lite" one) in `GEMINI_MODEL`. |
 | `504 AI_TIMEOUT` | `timeout` | Slow network: try again or raise `AI_TIMEOUT_SECONDS`. |
+
+## Fallback provider (Phase 5 extension)
+
+With `AI_FALLBACK_ENABLED=true` in `.env`, an AI failure (no key, error, timeout, busy, rate limit, unusable answer)
+doesn't return an error: the backend answers with a rough rule-based estimate, marked `"source": "fallback"`, and the
+tip says "Rough estimate (AI unavailable)…". The real reason is logged as a warning. Off by default.
+
+Try it: `AI_MODE=gemini`, `AI_FALLBACK_ENABLED=true`, `TEST_SCENARIO=ai_error` → Analyze → `200` with `"source": "fallback"`.
 
 ## Test scenarios (mandatory checks)
 
