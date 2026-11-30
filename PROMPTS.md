@@ -1226,3 +1226,11 @@ all checks H1–H11 passed
 ```
 
 **Result:** The docs were pushed. The user's evaluation commit had meanwhile reached GitHub; `git pull` merged it automatically (merge commit). Results: **12/13 as expected**, scaling 2 km → 20 km = 0.5 → 4.2 kg (×8.4), the distance was ignored for the shower, and the field won over the text (4.8 kg for 20 km). Total time ≈ server time now (the `127.0.0.1` change removed the ~2 s delay). The agent wrote the Conclusions section of `docs/ai-evaluation.md` (9 points plus a comparison with the first run). The rest of the docs needed no changes; all links were already valid.
+
+---
+
+## Prompt 84: Push, no backup change, plan the Advanced level
+
+```
+push, don't touch backup, proceed to advanced, but give me your plan first
+```
