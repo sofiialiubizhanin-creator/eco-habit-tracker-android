@@ -229,3 +229,7 @@ Use synthetic texts only. Kilometres count only for results with a distance and 
 
 Totals after the Progress feature: backend **154** tests, Android **85** unit tests (+ 5 instrumented).
 
+*Note on Android counts:* all Android totals in this report count the project's own tests. Android Studio's
+"Run 'All Tests'" also runs the Android Studio template's `ExampleUnitTest` (1 test), so it shows one more
+(86 now); likewise the template's `ExampleInstrumentedTest` runs next to the 5 Room tests on a phone.
+

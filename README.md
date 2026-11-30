@@ -48,7 +48,7 @@ Phone (EcoHabit app) --HTTP JSON, Wi-Fi--> Backend (FastAPI on PC) --HTTPS--> Ge
 | Backend API | Python 3.12+, FastAPI, Pydantic, Uvicorn, httpx; layered: router → service → provider interface (Phase 5) |
 | AI component | Google Gemini API, `gemini-3.5-flash-lite` (free tier), called from the backend only |
 | Configuration | Environment variables (`backend/.env`), `android/local.properties`; neither is committed |
-| Tests | pytest (**154** backend tests, incl. 30 HTTP contract tests), JUnit + MockWebServer (**85** Android unit tests), 5 instrumented Room tests |
+| Tests | pytest (**154** backend tests, incl. 30 HTTP contract tests), JUnit + MockWebServer (**85** Android unit tests + the template's `ExampleUnitTest`), 5 instrumented Room tests |
 
 ## Repository structure
 
@@ -122,7 +122,7 @@ Connect the phone (USB debugging on) and press **Run ▶**.
 | Backend tests | `python -m pytest` in `backend` (venv active) | 154 passed |
 | Backend contract only | `python -m pytest tests/test_contract.py` | 30 passed |
 | Fallback provider | `.env`: `AI_FALLBACK_ENABLED=true`, `TEST_SCENARIO=ai_error` → Analyze | `200`, `"source": "fallback"` |
-| Android unit tests | Android Studio: right-click `app/src/test/java` → **Run 'All Tests'** | 85 passed |
+| Android unit tests | Android Studio: right-click `app/src/test/java` → **Run 'All Tests'** | 86 passed (85 + the template's `ExampleUnitTest`) |
 | Room DAO tests | Right-click `app/src/androidTest/.../HistoryDaoTest` → **Run** (phone connected) | 5 passed (blocked on some Xiaomi phones, see [test-report.md](docs/test-report.md#phase-4-local-history)) |
 | API by hand | Swagger UI → `POST /api/v1/analyze`, examples in [backend/README.md](backend/README.md) | Responses as in [api-spec.md](docs/api-spec.md) |
 | AI quality | Second window: `.venv\Scripts\python evaluate_ai.py` (backend running with `AI_MODE=gemini`) | Writes [docs/ai-evaluation.md](docs/ai-evaluation.md) |

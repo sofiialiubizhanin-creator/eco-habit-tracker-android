@@ -1778,3 +1778,27 @@ P2, P5, P6, P8 all passed, do not fill the report (if you talk about my personal
 ```
 
 **Result:** Checks P2, P5, P6 and P8 passed. Only the repository's own `docs/test-report.md` was updated (P2, P5, P6, P8 → ✅), not the student's personal report. Pushed. The Progress feature is complete.
+
+---
+
+## Prompt 116: Check that all docs are consistent with the code
+
+```
+now check all docs if they consistent with actial code
+```
+
+**Result:** Automated and manual cross-check of README, `backend/README.md`, `ai-instructions.md` and `docs/*.md` (plans excluded as historical) against the code:
+- Every file path and code identifier in backticks exists.
+- Every setting in `core/config.py` is documented in `api-spec.md` and `.env.example`, and every documented setting exists.
+- All error codes match, and the server and UI messages quoted in the docs match the code and `strings.xml`.
+- Limits, timeouts, model, library versions, checklist and badge targets all match; the only permission is `INTERNET`; backend test counts (154, 30 contract) match.
+
+One inconsistency was found and fixed: Android Studio's "All Tests" runs **86** unit tests (85 of the project's own + the template's `ExampleUnitTest`). The README now says so, and the test report has a note on how the Android counts are measured.
+
+## Prompt 117: Push the doc fix
+
+```
+push
+```
+
+**Result:** The doc consistency fix was pushed.
