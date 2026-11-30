@@ -17,11 +17,18 @@ sealed interface AnalyzeStatus {
     data object Loading : AnalyzeStatus
     /** [savedToHistory] is false only if saving to the local history failed; the result is still shown. */
     data class Success(val analysis: EcoAnalysis, val savedToHistory: Boolean = true) : AnalyzeStatus
-    data class Error(val error: AnalysisError) : AnalyzeStatus {
+    data class Error(val error: AnalysisError, val saveForLater: SaveForLater = SaveForLater.NotSaved) : AnalyzeStatus {
         /** Input errors are fixed by editing the input; all others can be retried as they are. */
         val canRetry: Boolean
             get() = error !is AnalysisError.EmptyInput &&
                 error !is AnalysisError.TooLong &&
                 error !is AnalysisError.InvalidDistance
+
+        /** Only when the backend can't be reached can the request be kept as WAITING (Phase 4, Advanced). */
+        val canSaveForLater: Boolean
+            get() = error is AnalysisError.NoConnection
     }
 }
+
+/** State of the "Save for later" action on a connection error. */
+enum class SaveForLater { NotSaved, Saving, Saved, AlreadyWaiting, Failed }

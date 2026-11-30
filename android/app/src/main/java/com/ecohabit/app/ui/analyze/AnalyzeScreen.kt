@@ -1,5 +1,6 @@
 package com.ecohabit.app.ui.analyze
 
+import androidx.annotation.StringRes
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
@@ -51,6 +52,7 @@ fun AnalyzeScreen(viewModel: AnalyzeViewModel, modifier: Modifier = Modifier) {
         onDistanceChange = viewModel::onDistanceChange,
         onAnalyze = viewModel::analyze,
         onRetry = viewModel::retry,
+        onSaveForLater = viewModel::saveForLater,
         modifier = modifier,
     )
 }
@@ -63,6 +65,7 @@ fun AnalyzeContent(
     onDistanceChange: (String) -> Unit,
     onAnalyze: () -> Unit,
     onRetry: () -> Unit,
+    onSaveForLater: () -> Unit = {},
     modifier: Modifier = Modifier,
 ) {
     val isLoading = state.status is AnalyzeStatus.Loading
@@ -117,7 +120,7 @@ fun AnalyzeContent(
             )
             AnalyzeStatus.Loading -> LoadingBlock()
             is AnalyzeStatus.Success -> ResultCard(status.analysis, status.savedToHistory)
-            is AnalyzeStatus.Error -> ErrorCard(status, onRetry)
+            is AnalyzeStatus.Error -> ErrorCard(status, onRetry, onSaveForLater)
         }
     }
 }
@@ -164,7 +167,7 @@ private fun ResultCard(analysis: EcoAnalysis, savedToHistory: Boolean) {
 }
 
 @Composable
-private fun ErrorCard(status: AnalyzeStatus.Error, onRetry: () -> Unit) {
+private fun ErrorCard(status: AnalyzeStatus.Error, onRetry: () -> Unit, onSaveForLater: () -> Unit) {
     Card(
         modifier = Modifier.fillMaxWidth(),
         colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.errorContainer),
@@ -178,8 +181,24 @@ private fun ErrorCard(status: AnalyzeStatus.Error, onRetry: () -> Unit) {
             if (status.canRetry) {
                 OutlinedButton(onClick = onRetry) { Text(stringResource(R.string.retry_button)) }
             }
+            if (status.canSaveForLater) {
+                when (status.saveForLater) {
+                    SaveForLater.NotSaved, SaveForLater.Saving -> OutlinedButton(
+                        onClick = onSaveForLater,
+                        enabled = status.saveForLater == SaveForLater.NotSaved,
+                    ) { Text(stringResource(R.string.save_for_later_button)) }
+                    SaveForLater.Saved -> SaveForLaterText(R.string.save_for_later_saved)
+                    SaveForLater.AlreadyWaiting -> SaveForLaterText(R.string.save_for_later_already)
+                    SaveForLater.Failed -> SaveForLaterText(R.string.save_for_later_failed)
+                }
+            }
         }
     }
+}
+
+@Composable
+private fun SaveForLaterText(@StringRes text: Int) {
+    Text(stringResource(text), color = MaterialTheme.colorScheme.onErrorContainer, style = MaterialTheme.typography.bodyMedium)
 }
 
 /** User-friendly text for every app error (docs/api-spec.md, section 3.3). */

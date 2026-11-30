@@ -13,6 +13,10 @@
     <string name="analyze_idle_hint">Your result will appear here.</string>
     <string name="analyze_loading">Analyzing…</string>
     <string name="retry_button">Retry</string>
+    <string name="save_for_later_button">Save for later</string>
+    <string name="save_for_later_saved">⏳ Saved as waiting. Send it from History when you\'re connected.</string>
+    <string name="save_for_later_already">⏳ Already waiting in History.</string>
+    <string name="save_for_later_failed">Could not save the request for later.</string>
 
     <!-- Result -->
     <string name="result_co2">≈ %1$s kg CO₂ saved</string>

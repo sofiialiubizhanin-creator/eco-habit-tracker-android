@@ -17,6 +17,12 @@ data class HistoryRecord(
     val status: RecordStatus,
 )
 
+/** Result of [HistoryRepository.addWaiting]. */
+sealed interface WaitingSave {
+    data class Saved(val id: Long) : WaitingSave
+    data class AlreadyWaiting(val id: Long) : WaitingSave
+}
+
 enum class RecordStatus {
     /** A successful, complete result. */
     COMPLETE,
@@ -29,6 +35,12 @@ enum class RecordStatus {
 interface HistoryRepository {
     /** Saves a successful result and returns the new record's ID. */
     suspend fun add(inputText: String, distanceKm: Double?, analysis: EcoAnalysis, receivedAt: Long): Long
+
+    /**
+     * Saves a request that couldn't reach the backend, with status WAITING (no result).
+     * If an identical waiting request (same text and distance) already exists, nothing new is saved.
+     */
+    suspend fun addWaiting(inputText: String, distanceKm: Double?, savedAt: Long): WaitingSave
 
     /** All records, newest first; emits again after every change. */
     fun observeAll(): Flow<List<HistoryRecord>>

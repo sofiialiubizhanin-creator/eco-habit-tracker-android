@@ -7,6 +7,7 @@ import com.ecohabit.app.domain.EcoAnalysis
 import com.ecohabit.app.domain.EcoCategory
 import com.ecohabit.app.domain.HistoryRecord
 import com.ecohabit.app.domain.HistoryRepository
+import com.ecohabit.app.domain.WaitingSave
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.flowOf
 import kotlinx.coroutines.CompletableDeferred
@@ -56,6 +57,21 @@ class AnalyzeViewModelTest {
             failWith?.let { throw it }
             saved += Saved(inputText, distanceKm, analysis, receivedAt)
             return saved.size.toLong()
+        }
+
+        data class Waiting(val text: String, val distanceKm: Double?, val savedAt: Long)
+
+        val waiting = mutableListOf<Waiting>()
+        var waitingGate: CompletableDeferred<Unit>? = null
+        var failWaitingWith: Exception? = null
+
+        override suspend fun addWaiting(inputText: String, distanceKm: Double?, savedAt: Long): WaitingSave {
+            waitingGate?.await()
+            failWaitingWith?.let { throw it }
+            val existing = waiting.indexOfFirst { it.text == inputText && it.distanceKm == distanceKm }
+            if (existing >= 0) return WaitingSave.AlreadyWaiting(existing.toLong() + 1)
+            waiting += Waiting(inputText, distanceKm, savedAt)
+            return WaitingSave.Saved(waiting.size.toLong())
         }
 
         override fun observeAll(): Flow<List<HistoryRecord>> = flowOf(emptyList())
@@ -267,5 +283,87 @@ class AnalyzeViewModelTest {
 
         assertEquals(AnalyzeStatus.Success(transport, savedToHistory = false), viewModel.uiState.value.status)
         assertEquals(listOf("Could not save the result to history"), warnings)
+    }
+
+    // --- Save for later (Phase 4 Advanced, step 3) ---------------------------------------------
+
+    private suspend fun kotlinx.coroutines.test.TestScope.failWith(error: AnalysisError, text: String = "  Cycled to work  ", distance: String = "8") {
+        repository.outcomes += AnalysisOutcome.Failure(error)
+        viewModel.onInputChange(text)
+        viewModel.onDistanceChange(distance)
+        viewModel.analyze()
+        advanceUntilIdle()
+    }
+
+    private val errorStatus get() = viewModel.uiState.value.status as AnalyzeStatus.Error
+
+    @Test
+    fun noConnection_canBeSavedForLater_asWaiting() = runTest(dispatcher) {
+        failWith(AnalysisError.NoConnection)
+        assertTrue(errorStatus.canSaveForLater)
+
+        viewModel.onInputChange("edited after the error") // must not change what is saved
+        viewModel.saveForLater()
+        advanceUntilIdle()
+
+        assertEquals(listOf(FakeHistory.Waiting("Cycled to work", 8.0, 1_700_000_000_000)), history.waiting)
+        assertTrue(history.saved.isEmpty()) // never saved as a complete result
+        assertEquals(SaveForLater.Saved, errorStatus.saveForLater)
+    }
+
+    @Test
+    fun otherErrors_cannotBeSavedForLater() = runTest(dispatcher) {
+        val others = listOf(
+            AnalysisError.Timeout, AnalysisError.InvalidResponse, AnalysisError.Unknown, AnalysisError.EmptyInput,
+            AnalysisError.InvalidDistance, AnalysisError.Server(503, "AI_BUSY", "busy"),
+        )
+        for (error in others) {
+            failWith(error)
+            assertFalse(errorStatus.canSaveForLater)
+            viewModel.saveForLater() // ignored
+            advanceUntilIdle()
+        }
+        assertTrue(history.waiting.isEmpty())
+    }
+
+    @Test
+    fun sameRequestTwice_isNotDuplicated() = runTest(dispatcher) {
+        failWith(AnalysisError.NoConnection)
+        viewModel.saveForLater()
+        advanceUntilIdle()
+        failWith(AnalysisError.NoConnection) // same text and distance again
+        viewModel.saveForLater()
+        advanceUntilIdle()
+
+        assertEquals(1, history.waiting.size)
+        assertEquals(SaveForLater.AlreadyWaiting, errorStatus.saveForLater)
+    }
+
+    @Test
+    fun doubleTap_savesOnce() = runTest(dispatcher) {
+        failWith(AnalysisError.NoConnection)
+        history.waitingGate = CompletableDeferred()
+
+        viewModel.saveForLater()
+        advanceUntilIdle()
+        assertEquals(SaveForLater.Saving, errorStatus.saveForLater)
+        viewModel.saveForLater() // second tap while saving
+        history.waitingGate!!.complete(Unit)
+        advanceUntilIdle()
+
+        assertEquals(1, history.waiting.size)
+        assertEquals(SaveForLater.Saved, errorStatus.saveForLater)
+    }
+
+    @Test
+    fun saveForLaterFailure_isShown_noCrash() = runTest(dispatcher) {
+        failWith(AnalysisError.NoConnection)
+        history.failWaitingWith = IllegalStateException("disk full")
+
+        viewModel.saveForLater()
+        advanceUntilIdle()
+
+        assertEquals(SaveForLater.Failed, errorStatus.saveForLater)
+        assertEquals(listOf("Could not save the request for later"), warnings)
     }
 }

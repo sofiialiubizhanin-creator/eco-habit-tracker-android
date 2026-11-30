@@ -5,6 +5,7 @@ import com.ecohabit.app.domain.EcoCategory
 import com.ecohabit.app.domain.HistoryRecord
 import com.ecohabit.app.domain.HistoryRepository
 import com.ecohabit.app.domain.RecordStatus
+import com.ecohabit.app.domain.WaitingSave
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.flow.Flow
@@ -34,6 +35,7 @@ class HistoryViewModelTest {
         var cleared = 0
 
         override suspend fun add(inputText: String, distanceKm: Double?, analysis: EcoAnalysis, receivedAt: Long) = 0L
+        override suspend fun addWaiting(inputText: String, distanceKm: Double?, savedAt: Long) = WaitingSave.Saved(0)
         override fun observeAll(): Flow<List<HistoryRecord>> = records.filterNotNull()
         override suspend fun get(id: Long): HistoryRecord? = records.value?.firstOrNull { it.id == id }
         override suspend fun delete(id: Long): Boolean {

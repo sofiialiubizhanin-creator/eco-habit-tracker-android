@@ -5,6 +5,7 @@ import com.ecohabit.app.data.local.HistoryEntity
 import com.ecohabit.app.domain.EcoAnalysis
 import com.ecohabit.app.domain.EcoCategory
 import com.ecohabit.app.domain.RecordStatus
+import com.ecohabit.app.domain.WaitingSave
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.first
@@ -187,4 +188,24 @@ class RoomHistoryRepositoryTest {
         createdAt = createdAt, inputText = text, distanceKm = distance, category = null, isEcoAction = null,
         co2SavedKg = null, tip = null, processingTimeMs = null, status = "WAITING", completedAt = null,
     )
+
+    // --- addWaiting (Phase 4 Advanced, step 3) ---------------------------------------------
+
+    @Test
+    fun addWaiting_savesWaitingWithoutResult_andNoDuplicates() = runTest {
+        val first = repository.addWaiting("Cycled to work", 8.0, savedAt = 7)
+        val again = repository.addWaiting("Cycled to work", 8.0, savedAt = 9)
+        val otherDistance = repository.addWaiting("Cycled to work", null, savedAt = 10)
+
+        assertTrue(first is WaitingSave.Saved)
+        assertEquals(WaitingSave.AlreadyWaiting((first as WaitingSave.Saved).id), again)
+        assertTrue(otherDistance is WaitingSave.Saved)
+
+        val row = dao.getById(first.id)!!
+        assertEquals("WAITING", row.status)
+        assertNull(row.category)
+        assertNull(row.completedAt)
+        assertEquals(7L, row.createdAt)
+        assertEquals(2, repository.observeAll().first().count { it.status == RecordStatus.WAITING })
+    }
 }

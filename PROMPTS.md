@@ -1277,3 +1277,21 @@ push and wait
 ```
 
 **Result:** Advanced step 2 pushed as its own commit.
+
+---
+
+## Prompt 89: Advanced step 3 (Save for later)
+
+```
+57 tests passed, start step 3
+```
+
+**Result:** `HistoryRepository.addWaiting` (returns `Saved` or `AlreadyWaiting`; uses `findWaiting` so an identical text + distance is not saved twice). `AnalyzeViewModel.saveForLater()`: only after `NoConnection`; saves the **sent** request (not text edited after the error) as WAITING, never as COMPLETE; ignores repeated taps while saving; a storage error shows a message and doesn't crash. The error card has a **Save for later** button and then shows "Saved as waiting…", "Already waiting in History" or "Could not save…". 6 new tests (63 Android unit tests in total).
+
+## Prompt 90: Push Advanced step 3
+
+```
+push and wait
+```
+
+**Result:** Advanced step 3 pushed as its own commit.

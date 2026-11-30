@@ -9,6 +9,7 @@ import com.ecohabit.app.data.parseDistanceKm
 import com.ecohabit.app.domain.AnalysisOutcome
 import com.ecohabit.app.domain.EcoAnalysis
 import com.ecohabit.app.domain.HistoryRepository
+import com.ecohabit.app.domain.WaitingSave
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
@@ -26,6 +27,9 @@ class AnalyzeViewModel(
     private val clock: () -> Long = System::currentTimeMillis,
     private val logWarning: (String, Throwable) -> Unit = { msg, e -> Log.w("AnalyzeViewModel", msg, e) },
 ) : ViewModel() {
+
+    /** Text and distance of the last request sent, used by "Save for later" (the fields may be edited meanwhile). */
+    private var lastRequest: Pair<String, String>? = null
 
     private val _uiState = MutableStateFlow(AnalyzeUiState())
     val uiState: StateFlow<AnalyzeUiState> = _uiState.asStateFlow()
@@ -45,6 +49,7 @@ class AnalyzeViewModel(
         _uiState.update { it.copy(status = AnalyzeStatus.Loading) }
         val text = _uiState.value.input
         val distance = _uiState.value.distanceInput
+        lastRequest = text to distance
         viewModelScope.launch {
             val newStatus = when (val outcome = repository.analyze(text, distance)) {
                 is AnalysisOutcome.Success -> AnalyzeStatus.Success(
@@ -58,6 +63,39 @@ class AnalyzeViewModel(
     }
 
     fun retry() = analyze()
+
+    /**
+     * Keeps the failed request as a WAITING record in the history (only after "can't reach the server").
+     * Never saved as COMPLETE; an identical waiting request isn't saved twice; repeated taps are ignored.
+     */
+    fun saveForLater() {
+        val status = _uiState.value.status as? AnalyzeStatus.Error ?: return
+        if (!status.canSaveForLater || status.saveForLater != SaveForLater.NotSaved) return
+        val (text, distance) = lastRequest ?: return
+        setSaveForLater(SaveForLater.Saving)
+        viewModelScope.launch {
+            val result = try {
+                val distanceKm = (parseDistanceKm(distance) as? DistanceInput.Km)?.value // validated before sending
+                when (history.addWaiting(text.trim(), distanceKm, savedAt = clock())) {
+                    is WaitingSave.Saved -> SaveForLater.Saved
+                    is WaitingSave.AlreadyWaiting -> SaveForLater.AlreadyWaiting
+                }
+            } catch (e: CancellationException) {
+                throw e
+            } catch (e: Exception) {
+                logWarning("Could not save the request for later", e)
+                SaveForLater.Failed
+            }
+            setSaveForLater(result)
+        }
+    }
+
+    private fun setSaveForLater(value: SaveForLater) {
+        _uiState.update { state ->
+            val error = state.status as? AnalyzeStatus.Error ?: return@update state
+            state.copy(status = error.copy(saveForLater = value))
+        }
+    }
 
     /** Saves a successful result. A storage problem must not hide the result, so it is only logged. */
     private suspend fun saveToHistory(text: String, distance: String, analysis: EcoAnalysis): Boolean = try {

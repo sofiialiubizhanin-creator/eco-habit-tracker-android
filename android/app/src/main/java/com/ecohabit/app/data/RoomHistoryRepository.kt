@@ -7,6 +7,7 @@ import com.ecohabit.app.domain.EcoCategory
 import com.ecohabit.app.domain.HistoryRecord
 import com.ecohabit.app.domain.HistoryRepository
 import com.ecohabit.app.domain.RecordStatus
+import com.ecohabit.app.domain.WaitingSave
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.map
 
@@ -16,6 +17,11 @@ class RoomHistoryRepository(private val dao: HistoryDao) : HistoryRepository {
 
     override suspend fun add(inputText: String, distanceKm: Double?, analysis: EcoAnalysis, receivedAt: Long): Long =
         dao.insert(newEntity(inputText, distanceKm, analysis, receivedAt))
+
+    override suspend fun addWaiting(inputText: String, distanceKm: Double?, savedAt: Long): WaitingSave {
+        dao.findWaiting(inputText, distanceKm)?.let { return WaitingSave.AlreadyWaiting(it.id) }
+        return WaitingSave.Saved(dao.insert(newWaitingEntity(inputText, distanceKm, savedAt)))
+    }
 
     override fun observeAll(): Flow<List<HistoryRecord>> =
         dao.observeAll().map { rows -> rows.map { it.toDomain() } }
@@ -43,6 +49,20 @@ internal fun newEntity(inputText: String, distanceKm: Double?, analysis: EcoAnal
         status = RecordStatus.COMPLETE.name,
         completedAt = receivedAt,
     )
+
+/** A new row for a request saved without a connection: no result, status WAITING. */
+internal fun newWaitingEntity(inputText: String, distanceKm: Double?, savedAt: Long) = HistoryEntity(
+    createdAt = savedAt,
+    inputText = inputText,
+    distanceKm = distanceKm,
+    category = null,
+    isEcoAction = null,
+    co2SavedKg = null,
+    tip = null,
+    processingTimeMs = null,
+    status = RecordStatus.WAITING.name,
+    completedAt = null,
+)
 
 /**
  * Row -> domain. Values were validated before saving; unknown ones fall back safely instead of crashing.
