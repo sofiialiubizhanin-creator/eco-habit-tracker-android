@@ -11,7 +11,7 @@ import time
 
 from app.domain.errors import AIBadResponseError
 from app.domain.interfaces import AnalysisProvider
-from app.domain.models import CO2_MAX_KG, TIP_MAX_LENGTH, Analysis, Category
+from app.domain.models import CO2_MAX_KG, TIP_MAX_LENGTH, Analysis, Category, TransportMode
 
 logger = logging.getLogger("ecohabit")
 
@@ -34,7 +34,18 @@ class AnalysisService:
             tip=tip,
             processing_time_ms=elapsed_ms,
             source=result.source,
+            transport_mode=self._transport_mode(category, result.transport_mode),
         )
+
+    @staticmethod
+    def _transport_mode(category: Category, raw: object) -> TransportMode | None:
+        """Optional metadata: only for transport; an unknown or missing value becomes None (never an error)."""
+        if category is not Category.transport or not isinstance(raw, str):
+            return None
+        try:
+            return TransportMode(raw.strip().lower())
+        except ValueError:
+            return None
 
     @staticmethod
     def _apply_distance(co2: object, distance_used: object, distance_km: float | None) -> object:

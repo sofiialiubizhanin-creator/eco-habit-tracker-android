@@ -251,3 +251,18 @@ def test_distance_used_is_parsed_and_requested():
 def test_distance_used_is_optional_in_answer():
     result = make_client(lambda request: httpx.Response(200, json=gemini_answer(GOOD))).analyze("Cycled")
     assert result.distance_used_km is None
+
+
+def test_transport_mode_requested_and_parsed():
+    seen = {}
+    answer = dict(GOOD, transport_mode="bicycle")
+
+    def handler(request):
+        seen["body"] = json.loads(request.content)
+        return httpx.Response(200, json=gemini_answer(answer))
+
+    result = make_client(handler).analyze("Cycled to work")
+    assert result.transport_mode == "bicycle"
+    schema = seen["body"]["generationConfig"]["responseSchema"]["properties"]["transport_mode"]
+    assert "bicycle" in schema["enum"] and "none" in schema["enum"]
+

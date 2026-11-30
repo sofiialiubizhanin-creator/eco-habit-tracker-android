@@ -50,6 +50,8 @@ Fields:
   guessing; it overrides any distance in the text. Ignore it if distance is irrelevant to the action.
 - distance_used_km: the distance in km your co2_saved_kg is based on; 0 if the estimate does not
   depend on a distance.
+- transport_mode: only for category transport, how the user travelled: "bicycle", "walking",
+  "public_transport", "carpool" or "other"; "none" for any other category.
 - tip: one short practical tip (max 150 characters) related to the action,
   written in the same language as the user's text.
 
@@ -66,6 +68,10 @@ RESPONSE_SCHEMA = {
         "co2_saved_kg": {"type": "NUMBER"},
         "tip": {"type": "STRING"},
         "distance_used_km": {"type": "NUMBER"},
+        "transport_mode": {
+            "type": "STRING",
+            "enum": ["bicycle", "walking", "public_transport", "carpool", "other", "none"],
+        },
     },
     "required": ["category", "is_eco_action", "co2_saved_kg", "tip"],
 }
@@ -158,6 +164,7 @@ class GeminiProvider:
                 co2_saved_kg=answer["co2_saved_kg"],
                 tip=answer["tip"],
                 distance_used_km=answer.get("distance_used_km"),
+                transport_mode=answer.get("transport_mode"),
             )
         except (ValueError, KeyError, IndexError, TypeError) as exc:
             block_reason = None

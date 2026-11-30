@@ -26,6 +26,16 @@ class Category(str, Enum):
     other = "other"
 
 
+class TransportMode(str, Enum):
+    """How the user travelled (only for the category transport). Used for the app's badges."""
+
+    bicycle = "bicycle"
+    walking = "walking"
+    public_transport = "public_transport"
+    carpool = "carpool"
+    other = "other"
+
+
 @dataclass(frozen=True)
 class ProviderResult:
     """Raw answer of an AI provider, before the service checks it (values are untrusted)."""
@@ -37,6 +47,8 @@ class ProviderResult:
     # Distance (km) the AI based its CO₂ estimate on, if it reports one. Internal only, never sent to the app.
     distance_used_km: float | None = None
     source: ResultSource = "ai"
+    # Raw transport mode from the provider (untrusted); normalized by the service.
+    transport_mode: str | None = None
 
 
 @dataclass(frozen=True)
@@ -49,3 +61,4 @@ class Analysis:
     tip: str
     processing_time_ms: int
     source: ResultSource = "ai"
+    transport_mode: TransportMode | None = None

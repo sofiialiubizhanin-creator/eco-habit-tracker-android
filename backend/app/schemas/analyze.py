@@ -13,6 +13,7 @@ from app.domain.models import (
     Analysis,
     Category,
     ResultSource,
+    TransportMode,
 )
 
 
@@ -41,6 +42,10 @@ class AnalyzeResponse(BaseModel):
     co2_saved_kg: float = Field(ge=0, le=CO2_MAX_KG, description="Estimated CO₂ saved, kg.")
     tip: str = Field(max_length=TIP_MAX_LENGTH)
     processing_time_ms: int = Field(ge=0)
+    transport_mode: TransportMode | None = Field(
+        default=None,
+        description="Only for category transport: bicycle, walking, public_transport, carpool or other; otherwise null.",
+    )
     source: ResultSource = Field(
         default="ai",
         description='"ai", or "fallback" if the AI failed and the fallback provider gave a rough estimate.',
@@ -79,4 +84,5 @@ def to_response(analysis: Analysis) -> AnalyzeResponse:
         tip=analysis.tip,
         processing_time_ms=analysis.processing_time_ms,
         source=analysis.source,
+        transport_mode=analysis.transport_mode,
     )

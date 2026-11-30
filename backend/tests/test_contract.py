@@ -3,7 +3,8 @@
 Rules: only HTTP requests and JSON responses are checked; no imports from `app`. All wiring goes through
 tests/contract_client.py. This file was not edited during the refactoring (Phase 5, steps 2–5), which proves the
 API didn't change. Step 6 (fallback extension) changed the contract on purpose: the response gained the field
-`source` ("ai" or "fallback"); see the fallback tests at the end.
+`source` ("ai" or "fallback"); see the fallback tests at the end. The badges feature added `transport_mode`
+on purpose (see the transport-mode tests at the end).
 """
 
 import pytest
@@ -11,7 +12,7 @@ import pytest
 from tests.contract_client import make_contract_client, reset
 
 URL = "/api/v1/analyze"
-RESULT_KEYS = {"category", "is_eco_action", "co2_saved_kg", "tip", "processing_time_ms", "source"}
+RESULT_KEYS = {"category", "is_eco_action", "co2_saved_kg", "tip", "processing_time_ms", "source", "transport_mode"}
 
 
 @pytest.fixture(autouse=True)
@@ -197,4 +198,20 @@ def test_fallback_off_keeps_controlled_error():
         make_contract_client(ai_mode="fake", test_scenario="ai_error").post(URL, json={"text": "Cycled to work"}),
         502, "AI_ERROR", "AI service is temporarily unavailable. Please try again.",
     )
+
+
+# --- transport mode (badges feature) -------------------------------------------------------------------
+
+@pytest.mark.parametrize(
+    "text, mode",
+    [
+        ("Cycled 5 km instead of the bus", "bicycle"),
+        ("Walked to university", "walking"),
+        ("Took the bus instead of the car", "public_transport"),
+        ("Sorted plastic for recycling", None),  # not transport -> null
+    ],
+)
+def test_transport_mode(text, mode):
+    body = make_contract_client(ai_mode="fake").post(URL, json={"text": text}).json()
+    assert body["transport_mode"] == mode
 

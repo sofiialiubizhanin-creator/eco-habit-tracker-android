@@ -75,6 +75,7 @@ only the description of the action.
 | `co2_saved_kg` | number | yes | Estimated CO₂ saved, in kg, from `0.0` to `100.0`, rounded to 2 decimals. `0.0` if `is_eco_action` is `false`. |
 | `tip` | string | yes | One short, practical tip (≤ 200 characters), in the language of the input. |
 | `processing_time_ms` | integer | yes | Server processing time in milliseconds, used for the AI evaluation report. |
+| `transport_mode` | string (enum) \| null | yes | Only for `category: "transport"`: `bicycle`, `walking`, `public_transport`, `carpool` or `other`; `null` otherwise. Asked from the AI and validated by the backend (an unknown value becomes `null`). Used by the app's badges. Added with the Progress feature. |
 | `source` | string (enum) | yes | `"ai"`, or `"fallback"` if the AI failed and the fallback provider (enabled with `AI_FALLBACK_ENABLED=true`) gave a rough rule-based estimate; its tip then starts with "Rough estimate (AI unavailable)". Added in Phase 5; clients that don't know it can ignore it. |
 
 ## 3. Errors
@@ -167,7 +168,8 @@ Response `200 OK`:
   "co2_saved_kg": 0.5,
   "tip": "Try cycling at least three times a week to make it a habit.",
   "processing_time_ms": 1240,
-  "source": "ai"
+  "source": "ai",
+  "transport_mode": "bicycle"
 }
 ```
 

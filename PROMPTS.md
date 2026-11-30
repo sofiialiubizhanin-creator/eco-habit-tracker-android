@@ -1721,3 +1721,11 @@ push and proceed to step that would require my manual checking.
 ```
 
 **Result:** Plan approved and pushed. The agent implements steps 1 (backend `transport_mode`) and 2 (app data + Room v3), each as its own commit with tests, and stops at the phone check of the migration.
+
+**Step 1 result (backend `transport_mode`):**
+- Domain: a `TransportMode` enum; `ProviderResult.transport_mode` (raw) and `Analysis.transport_mode`.
+- Service: `_transport_mode` normalizes the value (only for transport; unknown or missing → `None`, never an error).
+- Gemini: a prompt rule and a response-schema enum (with "none"), and the parsing.
+- Mock: keywords (bike → bicycle, walk → walking, bus/train/tram/metro → public_transport, carpool), otherwise "other".
+- The response schema has the field; `docs/api-spec.md` is updated.
+- The contract was changed on purpose: the new key plus 4 transport-mode contract tests. 6 service tests and 1 Gemini test added; 154 backend tests pass.

@@ -4,7 +4,7 @@ import pytest
 
 from app.infrastructure.providers.mock import MockProvider
 from app.domain.errors import AIBadResponseError, AIBusyError, AIProviderError, AITimeoutError
-from app.domain.models import Analysis, Category, ProviderResult
+from app.domain.models import Analysis, Category, ProviderResult, TransportMode
 from app.services.analysis_service import AnalysisService
 
 
@@ -65,3 +65,20 @@ def test_non_eco_gets_zero_and_long_tip_is_shortened():
     analysis = AnalysisService(provider).analyze("Watched a movie")
     assert analysis.co2_saved_kg == 0.0
     assert len(analysis.tip) <= 200
+
+
+@pytest.mark.parametrize(
+    "category, raw, expected",
+    [
+        ("transport", "bicycle", TransportMode.bicycle),
+        ("transport", " Public_Transport ", TransportMode.public_transport),
+        ("transport", "none", None),
+        ("transport", "scooter", None),  # unknown -> None, never an error
+        ("transport", None, None),
+        ("water", "bicycle", None),  # only for transport
+    ],
+)
+def test_transport_mode_is_normalized(category, raw, expected):
+    provider = StubProvider(ProviderResult(category, True, 0.5, "Tip", transport_mode=raw))
+    assert AnalysisService(provider).analyze("text").transport_mode == expected
+
