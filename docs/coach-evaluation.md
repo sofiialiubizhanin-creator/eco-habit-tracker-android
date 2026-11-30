@@ -36,4 +36,21 @@ Acceptance criteria: [plans/phase6-eco-coach-plan.md](plans/phase6-eco-coach-pla
 
 ## Conclusions
 
-*(to be written after reviewing the results)*
+**All 7 acceptance criteria are met.** The Weekly Eco Coach is accepted for this version.
+
+1. **Valid and on target.** 8/8 responses followed the contract, and **all 17 suggestions in the raw AI answers
+   addressed an unmet goal** (targeting 100 %). The backend's filter (dropping suggestions for goals that are done)
+   was never needed here, but it stays as a guarantee.
+2. **Coverage and priority.** Every scenario with unmet goals got suggestions (7/7), and in 6/7 the goal furthest from
+   its target was among them. The one miss (scenario 8) is a **tie**: `recycle` (0/2) and `save_co2_kg` (0/5) were
+   both completely open, and the model chose CO₂. The metric only accepts the first goal of a tie, so it is stricter
+   than necessary; the suggestion itself is reasonable.
+3. **No AI call when nothing is missing.** Scenario 6 was answered by the rules (`source: "rules"`, 0 ms).
+4. **Language.** English and Ukrainian requests were answered in the right language (8/8). One Ukrainian title has a
+   typo ("Пройіхати" instead of "Проїхати"): the language is right, but Ukrainian text quality is lower than English.
+5. **CO₂ estimates vary.** Plant-based meals were estimated at 0.8–4.5 kg for similar gaps. As in the analysis, the
+   values are rough and are shown with "≈"; they are not used for any calculation.
+6. **Speed.** Median server time **1.3 s** (1.0–1.5 s), well below the 5 s criterion and close to the analysis (~1 s).
+
+**Possible improvements:** treat ties in the "furthest goal" metric as equal; give the model a CO₂-per-unit hint for
+each goal to make estimates more consistent; repeat the evaluation several times to measure the spread.

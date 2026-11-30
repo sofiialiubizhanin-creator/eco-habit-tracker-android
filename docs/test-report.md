@@ -233,3 +233,23 @@ Totals after the Progress feature: backend **154** tests, Android **85** unit te
 "Run 'All Tests'" also runs the Android Studio template's `ExampleUnitTest` (1 test), so it shows one more
 (86 now); likewise the template's `ExampleInstrumentedTest` runs next to the 5 Room tests on a phone.
 
+
+---
+
+# Phase 6: Weekly Eco Coach
+
+Option B. Plan: [plans/phase6-eco-coach-plan.md](plans/phase6-eco-coach-plan.md). Baseline: [baseline-phase6.md](baseline-phase6.md).
+AI quality: [coach-evaluation.md](coach-evaluation.md) (**all 7 acceptance criteria met**).
+
+| # | Check | How | Expected | Result |
+|---|---|---|---|---|
+| C1 | **Plan on the phone** | Progress tab → Get my eco plan (real Gemini) | "Preparing your plan…", then up to 3 cards for unmet goals with ≈ CO₂ | ✅ (prompt 123) |
+| C2 | **Repeat** | New plan | A fresh plan without restarting the app | ✅ (prompt 123) |
+| C3 | **Backend unavailable + Retry** | Backend stopped → Get my eco plan → start backend → Retry | Error card "Can't reach the server…" with Retry; after Retry the plan appears | ✅ (prompt 123) |
+| C4 | **No result needed** | All 5 goals done | `all_goals_done: true`, `source: "rules"`, no AI call, congratulation | ✅ automated: contract test `test_coach_all_done_no_suggestions`, evaluation scenario 6 |
+| C5 | **AI failure** | `TEST_SCENARIO=ai_error`; fallback off / on | `502 AI_ERROR` (error card + Retry) / `200` rough plan with the note | ✅ automated: `test_coach_ai_errors_are_controlled`, `test_coach_fallback`, `test_fallback_coach_on_any_provider_error` |
+| C6 | **Invalid input** | Missing/duplicate goal, negative value, string number, unknown language or field | `422 VALIDATION_ERROR` with a clear message | ✅ automated: `test_coach_validation_errors` (6 cases) |
+| C7 | **Timeouts** | Gemini slow; app read timeout | `504 AI_TIMEOUT` (20 s budget incl. one retry); app `Timeout` after 30 s | ✅ automated: `test_timeout_is_domain_error`, `errors_useTheSameCategories` |
+| C8 | **Regression of the analysis scenario** | Re-run `evaluate_ai.py` after Phase 6 and compare with the baseline | Same quality as [baseline-phase6.md](baseline-phase6.md) | *(to run)* |
+
+Totals after Phase 6: backend **189** tests (40 contract), Android **93** unit tests (+ template example test, + 5 instrumented).

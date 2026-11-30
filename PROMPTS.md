@@ -1924,3 +1924,25 @@ baseline pushed, proceed to steps until i have to do manual check
 - Progress tab: a "💡 Weekly Eco Coach" card (button, loading, suggestion cards with ≈ CO₂, a "rough plan" note for the fallback, an all-done message, an error with Retry); previews.
 
 8 new tests (4 ViewModel, 4 repository with MockWebServer); 93 Android unit tests (+ template). The agent stops for the student's manual checks (coach evaluation with Gemini, phone).
+
+---
+
+## Prompt 123: Tests, coach evaluation and phone checks done
+
+```
+all tests passed, coach evaluation pushed, phone checks work
+```
+
+**Result:** 189 backend and 94 Android tests (incl. template) pass on the student's PC; the coach works on the phone (plan, new plan, backend stopped → error → Retry). Coach evaluation with Gemini: **all 7 acceptance criteria met** (8/8 valid, raw targeting 100 % (17/17), coverage 7/7, furthest goal 6/7 (the miss is a tie), all-done without an AI call, language 8/8, median 1345 ms). Conclusions written in `docs/coach-evaluation.md`.
+
+**Step 6 (docs):**
+- README: feature 9, test counts 189/40/93, Verify rows (coach quality, coach in the app), docs table, status.
+- `architecture.md`: the coach in the diagram (repository → `/api/v1/coach` → `CoachService` → `CoachProvider`), a "Weekly Eco Coach data flow" section, and the component table.
+- `requirements.md`: FR 6b and "Status after Phase 6".
+- `ai-component.md`: the results link.
+- `ai-instructions.md`: the coach rules.
+- `requirements-checklist.md`: a Phase 6 section.
+- The test report: a Phase 6 section with checks C1–C8 (C1–C3 confirmed on the phone, C4–C7 automated, C8 the analysis regression run still to do).
+- The plan status.
+
+All links, paths and identifiers checked: 0 problems.

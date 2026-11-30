@@ -52,7 +52,7 @@ leaves the server. Each one is a separate use case with its own provider interfa
 - **Providers:** `GeminiCoachProvider` (real), `MockCoachProvider` (templates, `AI_MODE=fake`), fallback.
 - **No confidence score** is shown: Gemini doesn't return a calibrated probability.
 - **Quality metric and acceptance criteria:** [plans/phase6-eco-coach-plan.md](plans/phase6-eco-coach-plan.md),
-  section 2; results: `docs/coach-evaluation.md` (after the evaluation step).
+  section 2; results: [coach-evaluation.md](coach-evaluation.md): **all 7 criteria met** (raw targeting 100 %, median 1.3 s).
 
 ## Privacy
 

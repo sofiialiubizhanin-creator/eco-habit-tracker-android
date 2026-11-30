@@ -10,7 +10,8 @@ flowchart LR
 
     subgraph Mobile["Android app (Kotlin, Jetpack Compose, MVVM)"]
         Tabs["MainActivity<br/>bottom tabs: Analyze / History / Progress"]
-        ProgressUI["ProgressScreen + ProgressViewModel<br/>weekly checklist, badges<br/>(domain/progress: pure Kotlin)"]
+        ProgressUI["ProgressScreen + ProgressViewModel<br/>weekly checklist, badges<br/>(domain/progress: pure Kotlin),<br/>Weekly Eco Coach card"]
+        CoachRepo["NetworkCoachRepository<br/>5 goal numbers + language → JSON,<br/>JSON → CoachPlan"]
         AnalyzeUI["AnalyzeScreen<br/>text, optional distance (km),<br/>Analyze, result / error + Retry"]
         AnalyzeVM["AnalyzeViewModel<br/>Idle / Loading / Success / Error"]
         Repo["NetworkEcoRepository<br/>validates input, JSON → domain,<br/>exceptions → AnalysisError"]
@@ -40,6 +41,9 @@ flowchart LR
     Tabs --> HistoryUI
     Tabs --> ProgressUI
     ProgressUI -- "observes" --> HistoryRepo
+    ProgressUI -- "Get my eco plan" --> CoachRepo --> Http
+    Http -- "POST /api/v1/coach" --> CoachRoute["api/routes/coach.py"] --> CoachSvc["services/CoachService<br/>prepare → invoke → transform"]
+    CoachSvc --> CoachPort["domain/CoachProvider<br/>(interface)"] --> Clients
     AnalyzeUI <--> AnalyzeVM
     AnalyzeVM --> Repo --> Http
     Http -- "HTTP JSON over Wi-Fi<br/>http://&lt;PC LAN IP&gt;:8000" --> Analyze
@@ -80,6 +84,15 @@ flowchart LR
    (`completeWaiting` only updates rows that are still `WAITING`).
    Deleting one record or clearing all needs a confirmation.
 
+### Weekly Eco Coach data flow (Phase 6)
+
+1. Progress tab → **Get my eco plan**: `ProgressViewModel` takes the current `WeeklyChecklist` (Loading state).
+2. `NetworkCoachRepository` prepares the request: only the 5 goal numbers and `en`/`uk` → `POST /api/v1/coach`.
+3. `CoachService.prepare_goals` validates them and sorts the unmet goals; all done → `source: "rules"`, no AI call.
+4. `CoachProvider.plan` (Gemini, temperature 0.4, JSON schema) suggests actions for the unmet goals.
+5. `transform_plan` keeps only valid suggestions for unmet goals (max 3) → `CoachResponse`.
+6. The app shows the plan cards, "all done", or an error with Retry (same error categories as the analysis).
+
 ## Components and files
 
 | Component | Files | Responsibility |
@@ -87,6 +100,7 @@ flowchart LR
 | Navigation | `MainActivity.kt` | Bottom tabs, system Back closes details, creates the ViewModels |
 | Dependency container | `EcoHabitApp.kt` | Creates the Room database and `HistoryRepository` once |
 | Analyze UI | `ui/analyze/AnalyzeScreen.kt`, `AnalyzeUiState.kt`, `AnalyzeViewModel.kt` | Input, 4 states, Retry, saving successful results |
+| Weekly Eco Coach (Phase 6) | app: `data/NetworkCoachRepository.kt`, `domain/CoachPlan.kt`, `ui/progress/*`; backend: `api/routes/coach.py`, `schemas/coach.py`, `domain/coach.py`, `services/coach_service.py`, `infrastructure/providers/gemini_coach.py`, `mock_coach.py`, `fallback.py` | Second AI function: a plan for the unmet weekly goals ([ai-component.md](ai-component.md#2-weekly-eco-coach)) |
 | Progress | `domain/progress/Progress.kt`, `ui/progress/ProgressScreen.kt`, `ProgressViewModel.kt` | Weekly checklist and badges calculated from `COMPLETE` records; "new badge" detection in `AnalyzeViewModel` |
 | History UI | `ui/history/HistoryScreen.kt`, `HistoryDetailScreen.kt`, `SendUi.kt`, `HistoryViewModel.kt`, `HistoryUiState.kt` | List, empty/loading states, details, delete/clear with confirmation, sending waiting requests |
 | Shared UI | `ui/common/CategoryUi.kt`, `ErrorUi.kt` | Category names/emojis, error texts |
