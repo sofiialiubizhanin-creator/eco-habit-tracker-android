@@ -210,13 +210,13 @@ Use synthetic texts only. Kilometres count only for results with a distance and 
 | # | Check | Steps | Expected | Actual | Result |
 |---|---|---|---|---|---|
 | P1 | **Migration v3** | Install over the previous version | History kept, app starts | As expected | ✅ (prompt 113) |
-| P2 | **Transport mode from the AI** | Swagger, real Gemini: "Cycled to university instead of driving", distance 5 | `"transport_mode": "bicycle"`; a non-transport text gives `null` | *(to fill in)* | *(✅/❌)* |
+| P2 | **Transport mode from the AI** | Swagger, real Gemini: "Cycled to university instead of driving", distance 5 | `"transport_mode": "bicycle"`; a non-transport text gives `null` | As expected | ✅ (prompt 115) |
 | P3 | **Progress tab** | Open 🏆 Progress | "This week" with dates, 5 checklist items, 8 badges (locked ones faded with progress) | As expected | ✅ (prompt 114) |
 | P4 | **Checklist ticks itself** | Analyze "Cycled to university instead of driving", distance 12; "Ate a vegetarian lunch instead of a burger" | "Cycle or walk" 12 / 20 km; "3 plant-based meals" 1 / 3 | As expected | ✅ (prompt 114) |
-| P5 | **New badge** | Reach 100 km by bicycle (e.g. 60 km + 45 km) | The result that crosses 100 km shows "🎉 New badge: 🚲 Cyclist!"; Cyclist in colour with "✓ Earned"; the next result doesn't repeat the message | *(to fill in)* | *(✅/❌)* |
-| P6 | **Only completed results count** | Save a cycling request for later (backend stopped) | Progress unchanged until it is sent; after **Send now** it counts | *(to fill in)* | *(✅/❌)* |
+| P5 | **New badge** | Reach 100 km by bicycle (e.g. 60 km + 45 km) | The result that crosses 100 km shows "🎉 New badge: 🚲 Cyclist!"; Cyclist in colour with "✓ Earned"; the next result doesn't repeat the message | As expected | ✅ (prompt 115) |
+| P6 | **Only completed results count** | Save a cycling request for later (backend stopped) | Progress unchanged until it is sent; after **Send now** it counts | As expected | ✅ (prompt 115) |
 | P7 | **Deleting updates progress** | Delete a cycling record | Kilometres go down; a badge can become locked again | As expected | ✅ (prompt 114) |
-| P8 | **Regression** | Analyze, History, waiting requests, 6 Lab 2 checks | Unchanged | *(to fill in)* | *(✅/❌)* |
+| P8 | **Regression** | Analyze, History, waiting requests, 6 Lab 2 checks | Unchanged | As expected | ✅ (prompt 115) |
 
 ## Automated tests (Progress feature)
 
