@@ -5,6 +5,10 @@ import com.ecohabit.app.domain.AnalysisError
 import com.ecohabit.app.domain.AnalysisOutcome
 import com.ecohabit.app.domain.EcoAnalysis
 import com.ecohabit.app.domain.EcoCategory
+import com.ecohabit.app.domain.HistoryRecord
+import com.ecohabit.app.domain.HistoryRepository
+import kotlinx.coroutines.flow.Flow
+import kotlinx.coroutines.flow.flowOf
 import kotlinx.coroutines.CompletableDeferred
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.ExperimentalCoroutinesApi
@@ -41,7 +45,28 @@ class AnalyzeViewModelTest {
         }
     }
 
+    /** History replacement: remembers what was saved; can be made to fail. */
+    private class FakeHistory : HistoryRepository {
+        data class Saved(val text: String, val distanceKm: Double?, val analysis: EcoAnalysis, val receivedAt: Long)
+
+        val saved = mutableListOf<Saved>()
+        var failWith: Exception? = null
+
+        override suspend fun add(inputText: String, distanceKm: Double?, analysis: EcoAnalysis, receivedAt: Long): Long {
+            failWith?.let { throw it }
+            saved += Saved(inputText, distanceKm, analysis, receivedAt)
+            return saved.size.toLong()
+        }
+
+        override fun observeAll(): Flow<List<HistoryRecord>> = flowOf(emptyList())
+        override suspend fun get(id: Long): HistoryRecord? = null
+        override suspend fun delete(id: Long) = false
+        override suspend fun clear() = Unit
+    }
+
     private val repository = FakeRepository()
+    private val history = FakeHistory()
+    private val warnings = mutableListOf<String>()
     private lateinit var viewModel: AnalyzeViewModel
 
     private val transport = EcoAnalysis(EcoCategory.TRANSPORT, true, 0.5, "Tip 1", 10)
@@ -50,7 +75,7 @@ class AnalyzeViewModelTest {
     @Before
     fun setUp() {
         Dispatchers.setMain(dispatcher)
-        viewModel = AnalyzeViewModel(repository)
+        viewModel = AnalyzeViewModel(repository, history, clock = { 1_700_000_000_000 }, logWarning = { msg, _ -> warnings += msg })
     }
 
     @After
@@ -170,5 +195,77 @@ class AnalyzeViewModelTest {
     @Test
     fun invalidDistance_cannotBeRetried() {
         assertFalse(AnalyzeStatus.Error(AnalysisError.InvalidDistance).canRetry)
+    }
+
+    // --- saving to the local history (Phase 4, step 3) -----------------------------------
+
+    @Test
+    fun success_isSavedWithTrimmedTextDistanceResultAndTime() = runTest(dispatcher) {
+        repository.outcomes += AnalysisOutcome.Success(transport)
+        viewModel.onInputChange("  Cycled to work  ")
+        viewModel.onDistanceChange("2,5")
+
+        viewModel.analyze()
+        advanceUntilIdle()
+
+        assertEquals(listOf(FakeHistory.Saved("Cycled to work", 2.5, transport, 1_700_000_000_000)), history.saved)
+        assertEquals(AnalyzeStatus.Success(transport, savedToHistory = true), viewModel.uiState.value.status)
+    }
+
+    @Test
+    fun success_withoutDistance_savesNullDistance() = runTest(dispatcher) {
+        repository.outcomes += AnalysisOutcome.Success(water)
+        viewModel.onInputChange("Short shower")
+
+        viewModel.analyze()
+        advanceUntilIdle()
+
+        assertEquals(null, history.saved.single().distanceKm)
+    }
+
+    @Test
+    fun failures_areNeverSaved() = runTest(dispatcher) {
+        val errors = listOf(
+            AnalysisError.EmptyInput, AnalysisError.TooLong, AnalysisError.InvalidDistance,
+            AnalysisError.NoConnection, AnalysisError.Timeout, AnalysisError.InvalidResponse,
+            AnalysisError.Unknown, AnalysisError.Server(502, "AI_ERROR", "AI service is temporarily unavailable."),
+        )
+        errors.forEach { repository.outcomes += AnalysisOutcome.Failure(it) }
+        viewModel.onInputChange("Cycled to work")
+
+        repeat(errors.size) {
+            viewModel.analyze()
+            advanceUntilIdle()
+        }
+
+        assertEquals(errors.size, repository.requests.size)
+        assertTrue(history.saved.isEmpty())
+    }
+
+    @Test
+    fun repeatedSuccesses_createSeparateRecords() = runTest(dispatcher) {
+        repository.outcomes += AnalysisOutcome.Success(transport)
+        repository.outcomes += AnalysisOutcome.Success(water)
+        viewModel.onInputChange("Cycled to work")
+        viewModel.analyze()
+        advanceUntilIdle()
+        viewModel.onInputChange("Short shower")
+        viewModel.analyze()
+        advanceUntilIdle()
+
+        assertEquals(listOf("Cycled to work", "Short shower"), history.saved.map { it.text })
+    }
+
+    @Test
+    fun saveFailure_stillShowsResult_andDoesNotCrash() = runTest(dispatcher) {
+        history.failWith = IllegalStateException("disk full")
+        repository.outcomes += AnalysisOutcome.Success(transport)
+        viewModel.onInputChange("Cycled to work")
+
+        viewModel.analyze()
+        advanceUntilIdle()
+
+        assertEquals(AnalyzeStatus.Success(transport, savedToHistory = false), viewModel.uiState.value.status)
+        assertEquals(listOf("Could not save the result to history"), warnings)
     }
 }

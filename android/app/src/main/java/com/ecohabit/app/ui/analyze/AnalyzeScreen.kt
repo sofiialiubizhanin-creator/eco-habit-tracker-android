@@ -114,7 +114,7 @@ fun AnalyzeContent(
                 color = MaterialTheme.colorScheme.onSurfaceVariant,
             )
             AnalyzeStatus.Loading -> LoadingBlock()
-            is AnalyzeStatus.Success -> ResultCard(status.analysis)
+            is AnalyzeStatus.Success -> ResultCard(status.analysis, status.savedToHistory)
             is AnalyzeStatus.Error -> ErrorCard(status, onRetry)
         }
     }
@@ -129,7 +129,7 @@ private fun LoadingBlock() {
 }
 
 @Composable
-private fun ResultCard(analysis: EcoAnalysis) {
+private fun ResultCard(analysis: EcoAnalysis, savedToHistory: Boolean) {
     Card(
         modifier = Modifier.fillMaxWidth(),
         colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.primaryContainer),
@@ -151,6 +151,10 @@ private fun ResultCard(analysis: EcoAnalysis) {
             Text(stringResource(R.string.result_tip, analysis.tip), style = MaterialTheme.typography.bodyLarge)
             Text(
                 stringResource(R.string.result_time, String.format(Locale.US, "%.1f", analysis.processingTimeMs / 1000.0)),
+                style = MaterialTheme.typography.bodySmall,
+            )
+            Text(
+                stringResource(if (savedToHistory) R.string.result_saved else R.string.result_not_saved),
                 style = MaterialTheme.typography.bodySmall,
             )
         }

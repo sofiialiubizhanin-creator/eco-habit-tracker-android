@@ -19,6 +19,8 @@
     <string name="result_not_eco">This doesn\'t look like an eco action. Try describing something you did to help the environment.</string>
     <string name="result_tip">Tip: %1$s</string>
     <string name="result_time">Analyzed in %1$s s</string>
+    <string name="result_saved">✓ Saved to history</string>
+    <string name="result_not_saved">Could not save this result to history.</string>
 
     <!-- Categories -->
     <string name="category_transport">Transport</string>

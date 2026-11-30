@@ -23,7 +23,10 @@ class MainActivity : ComponentActivity() {
     private val viewModel: AnalyzeViewModel by viewModels {
         viewModelFactory {
             initializer {
-                AnalyzeViewModel(NetworkEcoRepository(createEcoApi(BuildConfig.BACKEND_URL)))
+                AnalyzeViewModel(
+                    repository = NetworkEcoRepository(createEcoApi(BuildConfig.BACKEND_URL)),
+                    history = (application as EcoHabitApp).historyRepository,
+                )
             }
         }
     }

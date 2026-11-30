@@ -1092,3 +1092,21 @@ push and wait
 ```
 
 **Result:** Step 2 pushed as its own commit. The agent waits for the user's build and test run.
+
+---
+
+## Prompt 72: Phase 4 step 3 (save successful results)
+
+```
+37 tests passed, start step 3
+```
+
+**Result:** `AnalyzeViewModel` now gets the `HistoryRepository` (from `EcoHabitApp`, wired in `MainActivity`). After `AnalysisOutcome.Success` it saves the trimmed text, the parsed distance, the result and the receive time; failures are never saved. A storage error only logs a warning: the result is still shown, with "Could not save this result to history" instead of "✓ Saved to history" on the result card. 5 new ViewModel tests (42 Android unit tests in total, all passed on the JVM).
+
+## Prompt 73: Push Phase 4 step 3
+
+```
+push and wait
+```
+
+**Result:** Step 3 pushed as its own commit. The agent waits for the user's check.
