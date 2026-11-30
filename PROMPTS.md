@@ -1234,3 +1234,13 @@ all checks H1–H11 passed
 ```
 push, don't touch backup, proceed to advanced, but give me your plan first
 ```
+
+**Result:** Pushed. The backup setting is left unchanged (by the user's decision). The Advanced-level plan was written as `docs/plans/phase4-advanced-plan.md` for review: a "Save for later" button on the NoConnection error card, `WAITING` records in the history with a "Send" button, Room schema v1 → v2 with a manual migration that keeps the existing history, double-send protection (in-app guard + conditional database update + no duplicate waiting records), 5 steps, manual checks W1–W8, definition of done, and risks.
+
+## Prompt 85: Approve the Advanced plan, start
+
+```
+push and proceed
+```
+
+**Result:** The Advanced plan was approved without changes and pushed. Step 1 (schema v2 + migration) started.
