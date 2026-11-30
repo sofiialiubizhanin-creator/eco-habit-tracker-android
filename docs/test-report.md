@@ -66,17 +66,19 @@ Use **synthetic texts only** (like the examples below), never personal data.
 
 | # | Check | Steps on the phone | Expected | Actual | Result |
 |---|---|---|---|---|---|
-| H1 | **Empty history** | Open the History tab with no records | Text "No saved results yet…", no list, no "Clear all" | *(to fill in)* | *(✅/❌)* |
-| H2 | **Success is saved** | Analyze "Walked to university instead of taking a taxi", distance 2 → open History | Result card shows "✓ Saved to history"; History lists it at the top with category, CO₂, short text, date/time, "Complete" | *(to fill in)* | *(✅/❌)* |
-| H3 | **Newest first, repeated requests** | Analyze "Took a 5-minute shower instead of a bath", then analyze the **same** text again | Two separate records; the newest is at the top; earlier records unchanged | *(to fill in)* | *(✅/❌)* |
-| H4 | **Long text is shortened** | Analyze a text of ~150 characters, e.g. "Today I walked to university instead of taking a taxi, then sorted plastic and paper for recycling and took a short shower instead of a bath" | List: one line ending with "…" (max 60 characters); details: the full text | *(to fill in)* | *(✅/❌)* |
-| H5 | **Details** | Tap a record | Full text, distance (or "No distance entered"), category, CO₂, tip, processing time, date/time, status, note "saved result … not analyzed again"; phone **Back** returns to the list | *(to fill in)* | *(✅/❌)* |
-| H6 | **Failures are not saved** | a) empty text; b) distance "abc"; c) backend stopped; d) `TEST_SCENARIO=ai_error`; e) `TEST_SCENARIO=invalid_json` → each time Analyze, then open History | Red error card each time; **no new record** in History | *(to fill in)* | *(✅/❌)* |
-| H7 | **Delete one, with confirmation** | Open a record → Delete this record → **Cancel**; then again → **Delete** | Cancel: record stays. Delete: record disappears, back on the list | *(to fill in)* | *(✅/❌)* |
-| H8 | **Persistence after restart** | Close the app completely (swipe it away from recent apps), reopen, open History | All records still there, same order and values; deleted record still gone | *(to fill in)* | *(✅/❌)* |
-| H9 | **Historic records don't change** | Note the CO₂ of an old record, analyze the same text again, open the old record | Old record shows its original values; the new analysis is a separate record | *(to fill in)* | *(✅/❌)* |
-| H10 | **Clear all, with confirmation** | History → Clear all → **Cancel**; then Clear all → **Delete**; then restart the app | Cancel: nothing changes. Delete: empty state. After restart: still empty | *(to fill in)* | *(✅/❌)* |
-| H11 | **Main scenario not degraded** | Repeat the 6 mandatory checks of Lab 2 (top of this file) | Same results as before; only addition: "✓ Saved to history" on success | *(to fill in)* | *(✅/❌)* |
+| H1 | **Empty history** | Open the History tab with no records | Text "No saved results yet…", no list, no "Clear all" | As expected | ✅ |
+| H2 | **Success is saved** | Analyze "Walked to university instead of taking a taxi", distance 2 → open History | Result card shows "✓ Saved to history"; History lists it at the top with category, CO₂, short text, date/time, "Complete" | As expected | ✅ |
+| H3 | **Newest first, repeated requests** | Analyze "Took a 5-minute shower instead of a bath", then analyze the **same** text again | Two separate records; the newest is at the top; earlier records unchanged | As expected | ✅ |
+| H4 | **Long text is shortened** | Analyze a text of ~150 characters, e.g. "Today I walked to university instead of taking a taxi, then sorted plastic and paper for recycling and took a short shower instead of a bath" | List: one line ending with "…" (max 60 characters); details: the full text | As expected | ✅ |
+| H5 | **Details** | Tap a record | Full text, distance (or "No distance entered"), category, CO₂, tip, processing time, date/time, status, note "saved result … not analyzed again"; phone **Back** returns to the list | As expected | ✅ |
+| H6 | **Failures are not saved** | a) empty text; b) distance "abc"; c) backend stopped; d) `TEST_SCENARIO=ai_error`; e) `TEST_SCENARIO=invalid_json` → each time Analyze, then open History | Red error card each time; **no new record** in History | As expected | ✅ |
+| H7 | **Delete one, with confirmation** | Open a record → Delete this record → **Cancel**; then again → **Delete** | Cancel: record stays. Delete: record disappears, back on the list | As expected | ✅ |
+| H8 | **Persistence after restart** | Close the app completely (swipe it away from recent apps), reopen, open History | All records still there, same order and values; deleted record still gone | As expected | ✅ |
+| H9 | **Historic records don't change** | Note the CO₂ of an old record, analyze the same text again, open the old record | Old record shows its original values; the new analysis is a separate record | As expected | ✅ |
+| H10 | **Clear all, with confirmation** | History → Clear all → **Cancel**; then Clear all → **Delete**; then restart the app | Cancel: nothing changes. Delete: empty state. After restart: still empty | As expected | ✅ |
+| H11 | **Main scenario not degraded** | Repeat the 6 mandatory checks of Lab 2 (top of this file) | Same results as before; only addition: "✓ Saved to history" on success | As expected | ✅ |
+
+Date: 2026-11-30. All 11 checks passed (reported by the student after running them on the phone). `TEST_SCENARIO` reset to `none` afterwards.
 
 ## What is stored on the phone and how to delete it
 

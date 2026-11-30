@@ -1185,3 +1185,20 @@ push and wait
 ```
 
 **Result:** The Phase 4 verification checklist (test report) was pushed. The agent waits for the results of H1–H11.
+
+---
+
+## Prompt 81: Phase 4 manual checks passed
+
+```
+all checks H1–H11 passed
+```
+
+**Result:** All 11 manual Phase 4 checks passed on the phone. The Actual and Result columns of `docs/test-report.md` (Phase 4 section) are filled in.
+
+## Prompt 82: Push results, start the docs round, AI evaluation run pushed
+
+```
+1. push and start the docs round - update all what is needed, clean up outdated stuff, make sure documents have proper references.
+2. i ran exaluate_ai and pushed it to the origin.
+```
