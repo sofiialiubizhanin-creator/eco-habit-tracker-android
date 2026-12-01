@@ -33,3 +33,15 @@ Status after Phase 6. ✅ = implemented and verified; "partly" = the rest is lis
 - The app requests only the `INTERNET` permission.
 - The local history stores only successful results and waiting requests (text + distance, no result), never error messages, keys or device identifiers;
   the user can delete single records or the whole history. Details: [security.md](security.md).
+
+## Unfinished features
+
+Daily/monthly statistics, streaks, daily reminders, user-chosen goals, authentication/HTTPS/rate limiting for the
+backend. Details and risks: [known-limitations.md](known-limitations.md).
+
+## Definition of done (for every feature)
+
+- Behaviour matches the plan and [api-spec.md](api-spec.md); invalid input and AI/network failures give controlled errors.
+- Backend tests (`python -m pytest`) and Android unit tests pass; new behaviour has tests ([testing.md](testing.md)).
+- The manual checks on the physical phone pass and are recorded in [test-report.md](test-report.md).
+- No secrets or personal data in code, docs or commits; docs and [requirements-checklist.md](requirements-checklist.md) updated.

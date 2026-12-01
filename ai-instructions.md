@@ -1,14 +1,16 @@
 # AI Instructions: rules for coding agents in this repository
 
 These rules apply to any AI coding agent (e.g. Claude Code) working on EcoHabit. They summarize how the
-project was built in Phases 2–4 and what the student expects. [CLAUDE.md](CLAUDE.md) points here.
+project was built in Phases 2–6 and what the student expects. [CLAUDE.md](CLAUDE.md) points here.
 
 ## 1. Read before you change anything
 
 1. Read the knowledge base first: [README.md](README.md), [docs/architecture.md](docs/architecture.md),
    [docs/api-spec.md](docs/api-spec.md), and the documents relevant to the task
    ([docs/integration.md](docs/integration.md), [docs/test-report.md](docs/test-report.md),
-   [docs/security.md](docs/security.md), [docs/ai-evaluation.md](docs/ai-evaluation.md), [backend/README.md](backend/README.md)).
+   [docs/security.md](docs/security.md), [docs/ai-evaluation.md](docs/ai-evaluation.md), [docs/ai-component.md](docs/ai-component.md),
+   [backend/README.md](backend/README.md)). Short Ukrainian summaries: [docs/project-overview.md](docs/project-overview.md),
+   [docs/known-limitations.md](docs/known-limitations.md), [docs/decisions.md](docs/decisions.md).
 2. Then read the source files you will touch, and their tests.
 3. Never read or print `backend/.env` (API key) or `android/local.properties` (local address); use
    `backend/.env.example` to learn the settings.
@@ -36,8 +38,8 @@ removes unnecessary changes from the plan. Plans for larger tasks are saved in [
 
 ## 4. Keep the system consistent
 
-- **API contract:** `backend/app/schemas/analyze.py` ↔ `android/.../data/remote/AnalyzeDtos.kt` ↔ `docs/api-spec.md`
-  must always match (snake_case JSON). `backend/tests/test_contract.py` fixes the HTTP behaviour: change it only on
+- **API contract:** `backend/app/schemas/analyze.py`, `coach.py` ↔ `android/.../data/remote/AnalyzeDtos.kt`, `CoachDtos.kt` ↔
+  `docs/api-spec.md` (and its summary `docs/api-contract.md`) must always match (snake_case JSON). `backend/tests/test_contract.py` fixes the HTTP behaviour: change it only on
   purpose, together with the spec.
 - **Backend layers** ([docs/architecture.md](docs/architecture.md#backend-layers)): routes only map schema → service →
   schema; the service uses only the domain and the `AnalysisProvider` interface (no FastAPI, Pydantic or HTTP codes);
@@ -56,7 +58,8 @@ removes unnecessary changes from the plan. Plans for larger tasks are saved in [
 - **Weekly Eco Coach:** send only the 5 goal numbers and the language (never texts or history); keep the three
   steps of `CoachService` separate (prepare → invoke → transform); suggestions are only for unmet goals (enforced
   in `transform_plan`); no AI call when all goals are done; no invented confidence scores.
-- Update the docs, the test report and [docs/requirements-checklist.md](docs/requirements-checklist.md) when behaviour changes.
+- Update the docs, the test report, [docs/requirements-checklist.md](docs/requirements-checklist.md) and, if affected,
+  [docs/known-limitations.md](docs/known-limitations.md) and [docs/decisions.md](docs/decisions.md) when behaviour changes.
 
 ## 5. Security and data
 

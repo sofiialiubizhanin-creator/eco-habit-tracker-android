@@ -98,7 +98,7 @@ flowchart LR
 | Component | Files | Responsibility |
 |---|---|---|
 | Navigation | `MainActivity.kt` | Bottom tabs, system Back closes details, creates the ViewModels |
-| Dependency container | `EcoHabitApp.kt` | Creates the Room database and `HistoryRepository` once |
+| Dependency container | `EcoHabitApp.kt` | Creates the Room database, `HistoryRepository` and the shared `EcoApi` once |
 | Analyze UI | `ui/analyze/AnalyzeScreen.kt`, `AnalyzeUiState.kt`, `AnalyzeViewModel.kt` | Input, 4 states, Retry, saving successful results |
 | Weekly Eco Coach (Phase 6) | app: `data/NetworkCoachRepository.kt`, `domain/CoachPlan.kt`, `ui/progress/*`; backend: `api/routes/coach.py`, `schemas/coach.py`, `domain/coach.py`, `services/coach_service.py`, `infrastructure/providers/gemini_coach.py`, `mock_coach.py`, `fallback.py` | Second AI function: a plan for the unmet weekly goals ([ai-component.md](ai-component.md#2-weekly-eco-coach)) |
 | Progress | `domain/progress/Progress.kt`, `ui/progress/ProgressScreen.kt`, `ProgressViewModel.kt` | Weekly checklist and badges calculated from `COMPLETE` records; "new badge" detection in `AnalyzeViewModel` |
@@ -106,7 +106,7 @@ flowchart LR
 | Shared UI | `ui/common/CategoryUi.kt`, `ErrorUi.kt` | Category names/emojis, error texts |
 | Domain | `domain/EcoAnalysis.kt`, `AnalysisError.kt`, `HistoryRecord.kt` | App models, error types, input rules, `HistoryRepository` interface |
 | Network | `data/EcoRepository.kt`, `data/remote/EcoApi.kt`, `AnalyzeDtos.kt` | Validation, HTTP, JSON ↔ domain, error mapping |
-| Local storage | `data/RoomHistoryRepository.kt`, `data/local/HistoryEntity.kt`, `HistoryDao.kt`, `EcoDatabase.kt` | Room table (schema v2 + migration 1 → 2), queries, row ↔ record mapping |
+| Local storage | `data/RoomHistoryRepository.kt`, `data/local/HistoryEntity.kt`, `HistoryDao.kt`, `EcoDatabase.kt` | Room table (schema v3, migrations 1 → 2 → 3), queries, row ↔ record mapping |
 | Backend API | `backend/app/main.py`, `api/routes/*`, `api/error_handlers.py`, `schemas/analyze.py` | Thin routes, central error mapping, Pydantic schemas |
 | Backend wiring | `backend/app/api/dependencies.py` | Composition root: settings → provider → service |
 | Backend logic | `backend/app/services/analysis_service.py`, `domain/*` | Use case, domain models, errors, provider interface |

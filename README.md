@@ -58,8 +58,8 @@ Phone (EcoHabit app) --HTTP JSON, Wi-Fi--> Backend (FastAPI on PC) --HTTPS--> Ge
 ```
 android/                 Android Studio project (open this folder in Android Studio)
   app/src/main/java/com/ecohabit/app/
-    MainActivity.kt        bottom tabs Analyze / History
-    EcoHabitApp.kt         creates the database and history repository
+    MainActivity.kt        bottom tabs Analyze / History / Progress
+    EcoHabitApp.kt         creates the database, history repository and shared API client
     domain/                app models, errors, input rules, HistoryRepository interface
       progress/            weekly checklist and badges (pure Kotlin)
     data/                  network repository, Room history repository
@@ -152,7 +152,8 @@ Connect the phone (USB debugging on) and press **Run ▶**.
 | [Coach evaluation](docs/coach-evaluation.md) | Weekly Eco Coach: 8 scenarios against the acceptance criteria, conclusions |
 | [Security check](docs/security.md) | Secrets, personal data, stored data and how to delete it, known limitations |
 | [Plans](docs/plans/) | [Plan without context](docs/plans/plan-a-without-context.md), [plan with knowledge base](docs/plans/plan-b-with-knowledge-base.md), [comparison](docs/plans/comparison.md), [Phase 4 plan](docs/plans/phase4-history-plan.md), [Phase 4 Advanced plan](docs/plans/phase4-advanced-plan.md) |
-| [Requirements checklist](docs/requirements-checklist.md) | Where each requirement of the assignment (Phases 1–4) is met |
+| [Requirements checklist](docs/requirements-checklist.md) | Where each requirement of the assignment (Phases 1–6) is met |
+| Ukrainian summaries | [Project overview](docs/project-overview.md), [API contract](docs/api-contract.md), [testing](docs/testing.md), [known limitations](docs/known-limitations.md), [decisions](docs/decisions.md) |
 | [AI instructions](ai-instructions.md) | Rules for AI coding agents in this repository |
 | [AI prompts report](PROMPTS.md) | Every prompt sent to the AI agent, with decisions and results |
 
