@@ -1,83 +1,87 @@
-# AI Instructions: rules for coding agents in this repository
+# Інструкції для AI: правила для coding agent у цьому репозиторії
 
-These rules apply to any AI coding agent (e.g. Claude Code) working on EcoHabit. They summarize how the
-project was built in Phases 2–6 and what the student expects. [CLAUDE.md](CLAUDE.md) points here.
+Ці правила стосуються будь-якого AI coding agent (наприклад, Claude Code), що працює з EcoHabit. Вони підсумовують, як
+проєкт будувався у фазах 2–6 і чого очікує студентка. [CLAUDE.md](CLAUDE.md) посилається на цей файл.
 
-## 1. Read before you change anything
+## 1. Прочитай, перш ніж щось змінювати
 
-1. Read the knowledge base first: [README.md](README.md), [docs/architecture.md](docs/architecture.md),
-   [docs/api-spec.md](docs/api-spec.md), and the documents relevant to the task
-   ([docs/integration.md](docs/integration.md), [docs/test-report.md](docs/test-report.md),
-   [docs/security.md](docs/security.md), [docs/ai-evaluation.md](docs/ai-evaluation.md), [docs/ai-component.md](docs/ai-component.md),
-   [backend/README.md](backend/README.md)). Short Ukrainian summaries: [docs/project-overview.md](docs/project-overview.md),
-   [docs/known-limitations.md](docs/known-limitations.md), [docs/decisions.md](docs/decisions.md).
-2. Then read the source files you will touch, and their tests.
-3. Never read or print `backend/.env` (API key) or `android/local.properties` (local address); use
-   `backend/.env.example` to learn the settings.
+1. Спершу прочитай базу знань: [README.md](README.md), [docs/project-overview.md](docs/project-overview.md),
+   [docs/architecture.md](docs/architecture.md), [docs/api-spec.md](docs/api-spec.md) (коротко:
+   [docs/api-contract.md](docs/api-contract.md)) і документи, що стосуються задачі
+   ([docs/integration.md](docs/integration.md), [docs/testing.md](docs/testing.md), [docs/test-report.md](docs/test-report.md),
+   [docs/security.md](docs/security.md), [docs/ai-component.md](docs/ai-component.md), [docs/ai-evaluation.md](docs/ai-evaluation.md),
+   [docs/known-limitations.md](docs/known-limitations.md), [docs/decisions.md](docs/decisions.md), [backend/README.md](backend/README.md)).
+2. Потім прочитай вихідні файли, які будеш змінювати, та їхні тести.
+3. Ніколи не читай і не виводь `backend/.env` (ключ API) чи `android/local.properties` (локальна адреса); налаштування
+   дивись у `backend/.env.example`.
 
-## 2. Plan, then wait for approval
+## 2. Спершу план, потім чекай схвалення
 
-Before writing code, give the student:
-- a short plan of **small steps**, each independently verifiable;
-- a **definition of done** (completion criteria);
-- the **list of files** to create or change, and any **new dependencies** (with versions and why).
+Перед написанням коду дай студентці:
+- короткий план із **малих кроків**, кожен з яких можна перевірити окремо;
+- **критерії готовності** (definition of done);
+- **перелік файлів**, які буде створено чи змінено, і **нові залежності** (з версіями й поясненням навіщо).
 
-Ask before any decision that changes behaviour, scope, the API contract or dependencies. The student
-removes unnecessary changes from the plan. Plans for larger tasks are saved in [docs/plans/](docs/plans/).
+Питай перед будь-яким рішенням, що змінює поведінку, обсяг, API-контракт чи залежності. Студентка прибирає з плану
+непотрібні зміни. Плани великих задач зберігаються в [docs/plans/](docs/plans/), прийняті рішення — у
+[docs/decisions.md](docs/decisions.md).
 
-## 3. Implement in small, verified steps
+## 3. Реалізуй малими перевіреними кроками
 
-- One step = one commit with a clear message. Show the `git diff` summary and the new dependencies
-  **before** committing; commit and push only after the student says so.
-- Every commit must build. If a change in one layer breaks another (e.g. a new error type and the
-  screen's exhaustive `when`), fix it in the same step.
-- Run the tests after each step: `python -m pytest` in `backend/`; Android unit tests in `android/app/src/test/`.
-  Say honestly what could not be run (e.g. Compose screens or Room only compile in Android Studio).
-- The student checks each step on the PC and the physical phone; don't claim something works on the
-  device before the student confirms it.
+- Один крок = один коміт зі зрозумілим повідомленням. Покажи підсумок `git diff` і нові залежності **до** коміту;
+  комітити й пушити лише після дозволу студентки.
+- Кожен коміт має збиратися. Якщо зміна в одному шарі ламає інший (наприклад, новий тип помилки та вичерпний `when`
+  на екрані), виправ це в тому самому кроці.
+- Після кожного кроку запускай тести: `python -m pytest` у `backend/`; unit-тести Android в `android/app/src/test/`.
+  Чесно кажи, що запустити не вдалося (наприклад, екрани Compose чи Room компілюються лише в Android Studio).
+- Студентка перевіряє кожен крок на ПК і фізичному телефоні; не стверджуй, що щось працює на пристрої, доки студентка
+  це не підтвердила.
 
-## 4. Keep the system consistent
+## 4. Зберігай узгодженість системи
 
-- **API contract:** `backend/app/schemas/analyze.py`, `coach.py` ↔ `android/.../data/remote/AnalyzeDtos.kt`, `CoachDtos.kt` ↔
-  `docs/api-spec.md` (and its summary `docs/api-contract.md`) must always match (snake_case JSON). `backend/tests/test_contract.py` fixes the HTTP behaviour: change it only on
-  purpose, together with the spec.
-- **Backend layers** ([docs/architecture.md](docs/architecture.md#backend-layers)): routes only map schema → service →
-  schema; the service uses only the domain and the `AnalysisProvider` interface (no FastAPI, Pydantic or HTTP codes);
-  only `infrastructure/providers/gemini.py` knows Gemini; providers are chosen only in `api/dependencies.py`;
-  domain errors are mapped to HTTP only in `api/error_handlers.py`; settings are read only in `core/config.py`. Errors use the common format `{"error": {code, message, details}}`.
-- **Mirrored limits:** text 3–500 characters (`TEXT_MIN/MAX_LENGTH` ↔ `InputRules`); distance 0 < d ≤ 200 km
-  (`DISTANCE_MAX_KM` ↔ `InputRules.MAX_DISTANCE_KM`, coupled with `CO2_MAX_KG = 100`).
-- **AI output is untrusted:** the backend validates every answer (`AnalysisService`). Prompt rules are not
-  guarantees; enforce important rules in code (example: the distance override, `distance_used_km` rescaling).
-- **History:** save only `AnalysisOutcome.Success` as `COMPLETE`; a request is stored as `WAITING` only via
-  "Save for later" after `NoConnection`, and becomes `COMPLETE` only through `completeWaiting` (never overwrite a
-  completed record); never store errors, keys, addresses or device data; completed records are historic (never
-  re-analyzed); deleting always needs a confirmation. Schema changes need a Room migration that keeps existing data.
-- **Progress:** the checklist and badges are calculated from `COMPLETE` records only (`domain/progress/`, pure Kotlin,
-  unit-tested); they are not stored. Kilometres come from the distance field and `transport_mode`.
-- **Weekly Eco Coach:** send only the 5 goal numbers and the language (never texts or history); keep the three
-  steps of `CoachService` separate (prepare → invoke → transform); suggestions are only for unmet goals (enforced
-  in `transform_plan`); no AI call when all goals are done; no invented confidence scores.
-- Update the docs, the test report, [docs/requirements-checklist.md](docs/requirements-checklist.md) and, if affected,
-  [docs/known-limitations.md](docs/known-limitations.md) and [docs/decisions.md](docs/decisions.md) when behaviour changes.
+- **API-контракт:** `backend/app/schemas/analyze.py`, `coach.py` ↔ `android/.../data/remote/AnalyzeDtos.kt`, `CoachDtos.kt` ↔
+  `docs/api-spec.md` (і його короткий виклад `docs/api-contract.md`) мають завжди збігатися (JSON у snake_case).
+  `backend/tests/test_contract.py` фіксує HTTP-поведінку: змінюй його лише свідомо, разом зі специфікацією.
+- **Шари backend** ([docs/architecture.md](docs/architecture.md#backend-layers)): маршрути лише перетворюють схему →
+  сервіс → схему; сервіс використовує лише домен та інтерфейси `AnalysisProvider` / `CoachProvider` (без FastAPI,
+  Pydantic чи HTTP-кодів); лише `infrastructure/providers/` знає про Gemini; провайдерів обирають лише в
+  `api/dependencies.py`; доменні помилки відображаються на HTTP лише в `api/error_handlers.py`; налаштування читаються
+  лише в `core/config.py`. Помилки мають спільний формат `{"error": {code, message, details}}`.
+- **Дзеркальні обмеження:** текст 3–500 символів (`TEXT_MIN/MAX_LENGTH` ↔ `InputRules`); відстань 0 < d ≤ 200 км
+  (`DISTANCE_MAX_KM` ↔ `InputRules.MAX_DISTANCE_KM`, пов'язано з `CO2_MAX_KG = 100`).
+- **Вихід AI недовірений:** backend перевіряє кожну відповідь (`AnalysisService`, `CoachService`). Правила промпту — не
+  гарантії; важливі правила забезпечуй у коді (приклад: пріоритет поля відстані, перерахунок за `distance_used_km`).
+- **Історія:** зберігай як `COMPLETE` лише `AnalysisOutcome.Success`; запит зберігається як `WAITING` лише через
+  «Save for later» після `NoConnection` і стає `COMPLETE` лише через `completeWaiting` (ніколи не перезаписуй
+  завершений запис); ніколи не зберігай помилки, ключі, адреси чи дані пристрою; завершені записи історичні (ніколи не
+  аналізуються повторно); видалення завжди потребує підтвердження. Зміни схеми потребують міграції Room, яка зберігає
+  наявні дані.
+- **Progress:** чекліст і бейджі обчислюються лише із записів `COMPLETE` (`domain/progress/`, чистий Kotlin, покрито
+  unit-тестами); вони не зберігаються. Кілометри беруться з поля відстані та `transport_mode`.
+- **Weekly Eco Coach:** надсилай лише 5 чисел цілей і мову (ніколи тексти чи історію); тримай три кроки `CoachService`
+  окремо (prepare → invoke → transform); поради лише для невиконаних цілей (забезпечено в `transform_plan`); без виклику
+  AI, коли всі цілі виконано; без вигаданих оцінок впевненості.
+- Оновлюй документацію, звіт про тестування, [docs/requirements-checklist.md](docs/requirements-checklist.md) і, якщо
+  стосується, [docs/known-limitations.md](docs/known-limitations.md) та [docs/decisions.md](docs/decisions.md), коли
+  змінюється поведінка.
 
-## 5. Security and data
+## 5. Безпека та дані
 
-- Never put API keys, tokens or passwords in code, docs, commits or logs. The Gemini key lives only in `backend/.env`.
-- No personal, medical or financial data; only synthetic examples in tests, docs and demonstrations.
-- The backend never returns stack traces or raw provider errors to the client.
-- Request only the Android permissions the scenario needs (currently `INTERNET`).
-- Before publishing, scan the diff (and, when needed, the git history) for secrets.
+- Ніколи не додавай ключі API, токени чи паролі в код, документацію, коміти чи логи. Ключ Gemini зберігається лише в `backend/.env`.
+- Жодних персональних, медичних чи фінансових даних; лише синтетичні приклади в тестах, документації та демонстраціях.
+- Backend ніколи не повертає клієнту stack trace чи «сирі» помилки провайдера.
+- Запитуй лише ті дозволи Android, які потрібні сценарію (зараз `INTERNET`).
+- Перед публікацією перевір diff (а за потреби й історію git) на наявність секретів.
 
-## 6. Tools and cost
+## 6. Інструменти та вартість
 
-- **Only free tools, libraries and services** (study project): Gemini free tier, open-source libraries.
-- **No company-specific, proprietary or internal tools or skills**; only standard agent tools.
-- Prefer existing dependencies; add a new one only with a reason and the student's approval.
-  Use versions that are released and compatible (AGP 9 / Kotlin 2.2 / KSP 2.3.x).
+- **Лише безкоштовні інструменти, бібліотеки та сервіси** (навчальний проєкт): безкоштовний тариф Gemini, бібліотеки з відкритим кодом.
+- **Жодних корпоративних, пропрієтарних чи внутрішніх інструментів або skills**; лише стандартні інструменти агента.
+- Надавай перевагу наявним залежностям; нову додавай лише з поясненням і схваленням студентки.
+  Використовуй випущені й сумісні версії (AGP 9 / Kotlin 2.2 / KSP 2.3.x).
 
-## 7. Record the work
+## 7. Фіксуй роботу
 
-- Append every prompt from the student to [PROMPTS.md](PROMPTS.md) **verbatim** (replace personal data such as
-  user names in paths with `<user>`), with the decisions taken and a short result.
-- Keep messages to the student short and concrete: what changed, how to verify it, what is still open.
+- Додавай кожен запит студентки до [PROMPTS.md](PROMPTS.md) **дослівно** (персональні дані, як-от імена користувачів
+  у шляхах, замінюй на `<user>`), разом із прийнятими рішеннями та коротким результатом.
+- Повідомлення студентці — короткі й конкретні: що змінено, як перевірити, що ще відкрито.

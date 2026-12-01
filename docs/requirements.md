@@ -1,47 +1,50 @@
-# Requirements: EcoHabit
+# Вимоги: EcoHabit
 
-Status after Phase 6. ✅ = implemented and verified; "partly" = the rest is listed in [architecture.md → Not implemented](architecture.md#not-implemented-possible-extensions).
+Стан після фази 6. ✅ — реалізовано й перевірено; «частково» — решту перелічено в
+[architecture.md → Не реалізовано](architecture.md#not-implemented-possible-extensions).
 
-## Functional requirements
+## Функціональні вимоги
 
-| # | Requirement | Status | Details |
+| # | Вимога | Статус | Деталі |
 |---|---|---|---|
-| 1 | **AI analysis of eco actions.** The user describes an eco action in free text; the backend uses AI to return the category (Transport, Waste, Water, Energy, Food or Other), whether it is an eco action, the estimated CO₂ saved (kg) and a short tip. | ✅ Phase 2 | [api-spec.md](api-spec.md) |
-| 2 | **Optional distance.** The user can enter a distance in km to make the CO₂ estimate more accurate; the distance field overrides a distance written in the text. | ✅ Phase 3 | [api-spec.md, §2.2](api-spec.md#22-post-apiv1analyze), [plans/plan-b-with-knowledge-base.md](plans/plan-b-with-knowledge-base.md) |
-| 3 | **Result and status display.** Separate states: start, loading, success, error; on an error a clear message and **Retry** without restarting the app. | ✅ Phase 2 | [test-report.md](test-report.md) |
-| 4 | **Input validation.** Empty or too-long text and invalid distances are rejected in the app before sending, and by the backend with a clear HTTP error. | ✅ Phase 2–3 | [api-spec.md, §3](api-spec.md#3-errors) |
-| 5 | **Backend health check.** `GET /health`. | ✅ Phase 2 | [api-spec.md, §2.1](api-spec.md#21-get-health) |
-| 6 | **Local history.** Each successful result is saved on the phone (text, distance, result, date/time); a History tab lists it newest first, shows details, and allows deleting one record or clearing all with confirmation. Records survive an app restart. | ✅ Phase 4 | [plans/phase4-history-plan.md](plans/phase4-history-plan.md), [test-report.md → Phase 4](test-report.md#phase-4-local-history) |
-| 6a | **Waiting requests.** When the backend can't be reached, the request can be saved as **waiting** and sent manually later; on success it gets the result and becomes complete; it can't be sent twice at the same time. | ✅ Phase 4 (Advanced) | [plans/phase4-advanced-plan.md](plans/phase4-advanced-plan.md), [test-report.md → Advanced](test-report.md#phase-4-advanced-waiting-requests) |
-| 6b | **Weekly Eco Coach.** On request, up to 3 concrete AI suggestions for the unmet weekly goals, with estimated CO₂ savings, in English or Ukrainian; only aggregated numbers are sent. | ✅ Phase 6 | [plans/phase6-eco-coach-plan.md](plans/phase6-eco-coach-plan.md), [coach-evaluation.md](coach-evaluation.md) |
-| 7 | **Impact statistics.** CO₂ saved this week (checklist) and in total (CO₂ Hero badge); per-day/month totals not shown. | ✅ partly (extra feature) | [plans/progress-badges-plan.md](plans/progress-badges-plan.md) |
-| 8 | **Goals and reminders.** A fixed weekly checklist with 5 goals that ticks itself from the history, and 8 badges for long-term achievements; daily reminder notifications are not implemented. | ✅ partly (extra feature) | [plans/progress-badges-plan.md](plans/progress-badges-plan.md), [test-report.md → Progress](test-report.md#progress-weekly-checklist-and-badges) |
+| 1 | **AI-аналіз еко-дій.** Користувач описує еко-дію довільним текстом; backend за допомогою AI повертає категорію (Transport, Waste, Water, Energy, Food або Other), чи це еко-дія, оцінку зекономленого CO₂ (кг) і коротку пораду. | ✅ фаза 2 | [api-spec.md](api-spec.md) |
+| 2 | **Необов'язкова відстань.** Користувач може ввести відстань у км для точнішої оцінки CO₂; поле відстані має пріоритет над відстанню, написаною в тексті. | ✅ фаза 3 | [api-spec.md, §2.2](api-spec.md#22-post-apiv1analyze), [plans/plan-b-with-knowledge-base.md](plans/plan-b-with-knowledge-base.md) |
+| 3 | **Показ результату та стану.** Окремі стани: початковий, завантаження, успіх, помилка; при помилці — зрозуміле повідомлення і **Retry** без перезапуску застосунку. | ✅ фаза 2 | [test-report.md](test-report.md) |
+| 4 | **Валідація введення.** Порожній або задовгий текст і неправильна відстань відхиляються в застосунку до надсилання, а також на backend з чіткою HTTP-помилкою. | ✅ фази 2–3 | [api-spec.md, §3](api-spec.md#3-errors) |
+| 5 | **Перевірка стану backend.** `GET /health`. | ✅ фаза 2 | [api-spec.md, §2.1](api-spec.md#21-get-health) |
+| 6 | **Локальна історія.** Кожен успішний результат зберігається на телефоні (текст, відстань, результат, дата й час); вкладка History показує записи від найновіших, деталі, дає видалити один запис або очистити все з підтвердженням. Записи зберігаються після перезапуску. | ✅ фаза 4 | [plans/phase4-history-plan.md](plans/phase4-history-plan.md), [test-report.md → Phase 4](test-report.md#phase-4-local-history) |
+| 6a | **Запити, що очікують.** Якщо backend недоступний, запит можна зберегти як **очікуваний** і надіслати вручну пізніше; у разі успіху він отримує результат і стає завершеним; надіслати його двічі одночасно неможливо. | ✅ фаза 4 (Advanced) | [plans/phase4-advanced-plan.md](plans/phase4-advanced-plan.md), [test-report.md → Advanced](test-report.md#phase-4-advanced-waiting-requests) |
+| 6b | **Weekly Eco Coach.** На запит — до 3 конкретних AI-порад для невиконаних цілей тижня з оцінкою зекономленого CO₂, англійською або українською; надсилаються лише агреговані числа. | ✅ фаза 6 | [plans/phase6-eco-coach-plan.md](plans/phase6-eco-coach-plan.md), [coach-evaluation.md](coach-evaluation.md) |
+| 7 | **Статистика впливу.** CO₂, зекономлений за цей тиждень (чекліст) і загалом (бейдж CO₂ Hero); підсумки за день/місяць не показуються. | ✅ частково (додаткова функція) | [plans/progress-badges-plan.md](plans/progress-badges-plan.md) |
+| 8 | **Цілі та нагадування.** Фіксований тижневий чекліст із 5 цілей, що відмічається автоматично з історії, і 8 бейджів за довгострокові досягнення; щоденні нагадування не реалізовано. | ✅ частково (додаткова функція) | [plans/progress-badges-plan.md](plans/progress-badges-plan.md), [test-report.md → Progress](test-report.md#progress-weekly-checklist-and-badges) |
 
-## Non-functional requirements
+## Нефункціональні вимоги
 
-- Free: open-source libraries and the free tier of the Gemini API only.
-- Android 7.0+ (API 24+), tested on a physical device (Xiaomi, Android 13).
-- The backend runs locally on a PC; the phone reaches it over the same Wi-Fi by the PC's LAN IP address.
-- Material 3 design.
+- Безкоштовність: лише бібліотеки з відкритим кодом і безкоштовний тариф Gemini API.
+- Android 7.0+ (API 24+), перевірено на фізичному пристрої (Xiaomi, Android 13).
+- Backend працює локально на ПК; телефон звертається до нього через ту саму Wi-Fi мережу за локальною IP-адресою ПК.
+- Дизайн Material 3.
 
-## Security and data requirements
+## Вимоги безпеки та роботи з даними
 
-- The Gemini API key is stored only in a backend environment variable (`.env` is in `.gitignore`),
-  never in the app or the git repository.
-- No personal, medical or financial data is collected; only the action description and an optional distance are sent.
-- The backend never returns stack traces or internal details; errors use a stable JSON format.
-- The app requests only the `INTERNET` permission.
-- The local history stores only successful results and waiting requests (text + distance, no result), never error messages, keys or device identifiers;
-  the user can delete single records or the whole history. Details: [security.md](security.md).
+- Ключ Gemini API зберігається лише у змінній середовища backend (`.env` є в `.gitignore`),
+  ніколи — у застосунку чи git-репозиторії.
+- Персональні, медичні чи фінансові дані не збираються; надсилаються лише опис дії та необов'язкова відстань.
+- Backend ніколи не повертає stack trace чи внутрішні деталі; помилки мають стабільний JSON-формат.
+- Застосунок запитує лише дозвіл `INTERNET`.
+- Локальна історія зберігає лише успішні результати й запити, що очікують (текст + відстань, без результату), ніколи —
+  повідомлення про помилки, ключі чи ідентифікатори пристрою; користувач може видалити окремі записи або всю історію.
+  Деталі: [security.md](security.md).
 
-## Unfinished features
+## Незавершені функції
 
-Daily/monthly statistics, streaks, daily reminders, user-chosen goals, authentication/HTTPS/rate limiting for the
-backend. Details and risks: [known-limitations.md](known-limitations.md).
+Статистика за день/місяць, серії (streaks), щоденні нагадування, власні цілі користувача, автентифікація/HTTPS/rate
+limiting для backend. Деталі та ризики: [known-limitations.md](known-limitations.md).
 
-## Definition of done (for every feature)
+## Критерії готовності (для кожної функції)
 
-- Behaviour matches the plan and [api-spec.md](api-spec.md); invalid input and AI/network failures give controlled errors.
-- Backend tests (`python -m pytest`) and Android unit tests pass; new behaviour has tests ([testing.md](testing.md)).
-- The manual checks on the physical phone pass and are recorded in [test-report.md](test-report.md).
-- No secrets or personal data in code, docs or commits; docs and [requirements-checklist.md](requirements-checklist.md) updated.
+- Поведінка відповідає плану та [api-spec.md](api-spec.md); неправильне введення та збої AI/мережі дають контрольовані помилки.
+- Тести backend (`python -m pytest`) і unit-тести Android проходять; нова поведінка покрита тестами ([testing.md](testing.md)).
+- Ручні перевірки на фізичному телефоні пройдено й записано в [test-report.md](test-report.md).
+- Немає секретів чи персональних даних у коді, документації чи комітах; документацію та
+  [requirements-checklist.md](requirements-checklist.md) оновлено.

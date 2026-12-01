@@ -1,160 +1,166 @@
-# Architecture: EcoHabit (current implementation)
+# Архітектура: EcoHabit (поточна реалізація)
 
-The system has three components: the **Android app** (Kotlin, Compose, MVVM) with a **local Room database**,
-a **FastAPI backend** on a PC, and an **AI component** (Google Gemini API) that only the backend calls.
-The API key never leaves the backend. The history is stored only on the phone.
+Система складається з трьох компонентів: **Android-застосунку** (Kotlin, Compose, MVVM) з **локальною базою Room**,
+**FastAPI-backend** на ПК і **AI-компонента** (Google Gemini API), до якого звертається лише backend.
+Ключ API ніколи не залишає backend. Історія зберігається лише на телефоні.
 
 ```mermaid
 flowchart LR
-    User((User))
+    User((Користувач))
 
-    subgraph Mobile["Android app (Kotlin, Jetpack Compose, MVVM)"]
-        Tabs["MainActivity<br/>bottom tabs: Analyze / History / Progress"]
-        ProgressUI["ProgressScreen + ProgressViewModel<br/>weekly checklist, badges<br/>(domain/progress: pure Kotlin),<br/>Weekly Eco Coach card"]
-        CoachRepo["NetworkCoachRepository<br/>5 goal numbers + language → JSON,<br/>JSON → CoachPlan"]
-        AnalyzeUI["AnalyzeScreen<br/>text, optional distance (km),<br/>Analyze, result / error + Retry"]
+    subgraph Mobile["Android-застосунок (Kotlin, Jetpack Compose, MVVM)"]
+        Tabs["MainActivity<br/>вкладки: Analyze / History / Progress"]
+        ProgressUI["ProgressScreen + ProgressViewModel<br/>тижневий чекліст, бейджі<br/>(domain/progress: чистий Kotlin),<br/>картка Weekly Eco Coach"]
+        CoachRepo["NetworkCoachRepository<br/>5 чисел цілей + мова → JSON,<br/>JSON → CoachPlan"]
+        AnalyzeUI["AnalyzeScreen<br/>текст, необов'язкова відстань (км),<br/>Analyze, результат / помилка + Retry"]
         AnalyzeVM["AnalyzeViewModel<br/>Idle / Loading / Success / Error"]
-        Repo["NetworkEcoRepository<br/>validates input, JSON → domain,<br/>exceptions → AnalysisError"]
-        Http["Retrofit + OkHttp<br/>BACKEND_URL from local.properties"]
-        HistoryUI["HistoryScreen + HistoryDetailScreen<br/>list, details, delete / clear (confirm),<br/>Send now for WAITING records"]
-        HistoryVM["HistoryViewModel<br/>Loading / Empty / Content,<br/>sending guard"]
+        Repo["NetworkEcoRepository<br/>перевіряє введення, JSON → домен,<br/>винятки → AnalysisError"]
+        Http["Retrofit + OkHttp<br/>BACKEND_URL з local.properties"]
+        HistoryUI["HistoryScreen + HistoryDetailScreen<br/>список, деталі, видалення / очищення (з підтвердженням),<br/>Send now для записів WAITING"]
+        HistoryVM["HistoryViewModel<br/>Loading / Empty / Content,<br/>захист від подвійного надсилання"]
         HistoryRepo["RoomHistoryRepository"]
-        DB[("Room: ecohabit.db (schema v3)<br/>table history_records<br/>COMPLETE / WAITING, transport_mode")]
+        DB[("Room: ecohabit.db (схема v3)<br/>таблиця history_records<br/>COMPLETE / WAITING, transport_mode")]
     end
 
-    subgraph Backend["Backend (Python, FastAPI) on the PC"]
+    subgraph Backend["Backend (Python, FastAPI) на ПК"]
         Health["GET /health"]
-        Analyze["api/routes/analyze.py<br/>POST /api/v1/analyze<br/>schemas: text, distance_km"]
+        Analyze["api/routes/analyze.py<br/>POST /api/v1/analyze<br/>схеми: text, distance_km"]
         Deps["api/dependencies.py<br/>composition root"]
-        Service["services/AnalysisService<br/>checks AI answer,<br/>rescales CO₂ to the distance field"]
-        Port["domain/AnalysisProvider<br/>(interface)"]
+        Service["services/AnalysisService<br/>перевіряє відповідь AI,<br/>перераховує CO₂ під поле відстані"]
+        Port["domain/AnalysisProvider<br/>(інтерфейс)"]
         Clients["infrastructure/providers<br/>Gemini · Mock · Fallback ·<br/>NotConfigured · Failing"]
         Config["core/config.py<br/>GEMINI_API_KEY, GEMINI_MODEL, AI_MODE,<br/>AI_TIMEOUT_SECONDS, AI_FALLBACK_ENABLED,<br/>TEST_SCENARIO"]
     end
 
-    subgraph AI["AI component"]
-        Gemini["Google Gemini API, free tier<br/>gemini-3.5-flash-lite<br/>category, eco?, CO₂, tip, distance used"]
+    subgraph AI["AI-компонент"]
+        Gemini["Google Gemini API, безкоштовний тариф<br/>gemini-3.5-flash-lite<br/>категорія, еко?, CO₂, порада, використана відстань"]
     end
 
     User --> Tabs
     Tabs --> AnalyzeUI
     Tabs --> HistoryUI
     Tabs --> ProgressUI
-    ProgressUI -- "observes" --> HistoryRepo
+    ProgressUI -- "спостерігає" --> HistoryRepo
     ProgressUI -- "Get my eco plan" --> CoachRepo --> Http
     Http -- "POST /api/v1/coach" --> CoachRoute["api/routes/coach.py"] --> CoachSvc["services/CoachService<br/>prepare → invoke → transform"]
-    CoachSvc --> CoachPort["domain/CoachProvider<br/>(interface)"] --> Clients
+    CoachSvc --> CoachPort["domain/CoachProvider<br/>(інтерфейс)"] --> Clients
     AnalyzeUI <--> AnalyzeVM
     AnalyzeVM --> Repo --> Http
-    Http -- "HTTP JSON over Wi-Fi<br/>http://&lt;PC LAN IP&gt;:8000" --> Analyze
+    Http -- "HTTP JSON через Wi-Fi<br/>http://&lt;IP ПК&gt;:8000" --> Analyze
     Http -.-> Health
     Analyze --> Service --> Port --> Clients
-    Deps -. "builds" .-> Service
-    Deps -. "chooses" .-> Clients
+    Deps -. "створює" .-> Service
+    Deps -. "обирає" .-> Clients
     Deps --> Config
-    Clients -- "HTTPS, key in header" --> Gemini
+    Clients -- "HTTPS, ключ у заголовку" --> Gemini
     Gemini -- JSON --> Clients
-    Service -- "AnalyzeResponse / error JSON" --> Http
-    AnalyzeVM -- "save on success;<br/>WAITING on Save for later" --> HistoryRepo
+    Service -- "AnalyzeResponse / JSON помилки" --> Http
+    AnalyzeVM -- "зберігає при успіху;<br/>WAITING через Save for later" --> HistoryRepo
     HistoryVM -- "Send now" --> Repo
     HistoryUI <--> HistoryVM --> HistoryRepo --> DB
 ```
 
-## Main data flow
+## Основний потік даних
 
-1. The user types a description, optionally a distance in km, and taps **Analyze**. The ViewModel switches to **Loading**.
-2. `NetworkEcoRepository` checks the input locally (text 3–500 characters; distance blank or 0 < d ≤ 200,
-   comma or dot). Invalid input → **Error** right away, no request.
-3. Retrofit sends `POST /api/v1/analyze` with `{"text": "...", "distance_km": 5}` (the distance only if entered).
-4. FastAPI validates the body with Pydantic. Invalid → `422 VALIDATION_ERROR` in the common error format.
-5. The router calls `AnalysisService`, which calls the provider through the `AnalysisProvider` interface. With real AI
-   this is `GeminiProvider`: it sends the text and, as a separate part, the distance, with a JSON response schema;
-   one automatic retry if Gemini answers 503. (With `AI_FALLBACK_ENABLED=true`, `FallbackProvider` wraps it.)
-6. The service makes the distance field authoritative (if Gemini used another distance, CO₂ is rescaled),
-   checks the answer (known category, CO₂ 0–100 kg, non-empty tip) and returns a domain `Analysis`; the router
-   converts it to `200 AnalyzeResponse` (`source: "ai"` or `"fallback"`). AI failures are domain errors, mapped in
-   `api/error_handlers.py` to controlled `502` / `503` / `504` with safe messages (or a fallback answer if enabled).
-7. The app maps the JSON to `EcoAnalysis` and shows **Success**. **Only now** the result is saved to the local
-   history (text, distance, result, time received, status `COMPLETE`). Any failure → **Error** + Retry, nothing saved.
-8. If the backend can't be reached (`NoConnection`), the error card also offers **Save for later**: the sent text and
-   distance are stored with status `WAITING` and no result (an identical waiting request isn't stored twice).
-9. The History tab observes the database: newest first, updates automatically, details are read-only.
-   A `WAITING` record has a **Send now** button: on success it gets the result, becomes `COMPLETE` and moves to the top;
-   on failure it stays `WAITING`. Double sending is blocked in the ViewModel (IDs in flight) and in the database
-   (`completeWaiting` only updates rows that are still `WAITING`).
-   Deleting one record or clearing all needs a confirmation.
+1. Користувач вводить опис, за бажанням відстань у км, і натискає **Analyze**. ViewModel переходить у стан **Loading**.
+2. `NetworkEcoRepository` перевіряє введення локально (текст 3–500 символів; відстань порожня або 0 < d ≤ 200,
+   кома чи крапка). Неправильне введення → одразу **Error**, запит не надсилається.
+3. Retrofit надсилає `POST /api/v1/analyze` з `{"text": "...", "distance_km": 5}` (відстань — лише якщо введено).
+4. FastAPI перевіряє тіло запиту за допомогою Pydantic. Помилка → `422 VALIDATION_ERROR` у спільному форматі помилок.
+5. Router викликає `AnalysisService`, який звертається до провайдера через інтерфейс `AnalysisProvider`. З реальним AI
+   це `GeminiProvider`: він надсилає текст і, окремою частиною, відстань, з JSON-схемою відповіді;
+   один автоматичний повтор, якщо Gemini відповідає 503. (З `AI_FALLBACK_ENABLED=true` його обгортає `FallbackProvider`.)
+6. Сервіс робить поле відстані пріоритетним (якщо Gemini використав іншу відстань, CO₂ перераховується),
+   перевіряє відповідь (відома категорія, CO₂ 0–100 кг, непорожня порада) і повертає доменний `Analysis`; router
+   перетворює його на `200 AnalyzeResponse` (`source: "ai"` або `"fallback"`). Збої AI — це доменні помилки, які
+   `api/error_handlers.py` перетворює на контрольовані `502` / `503` / `504` з безпечними повідомленнями (або на
+   fallback-відповідь, якщо її ввімкнено).
+7. Застосунок перетворює JSON на `EcoAnalysis` і показує **Success**. **Лише тоді** результат зберігається в локальній
+   історії (текст, відстань, результат, час отримання, статус `COMPLETE`). Будь-який збій → **Error** + Retry, нічого
+   не зберігається.
+8. Якщо backend недоступний (`NoConnection`), картка помилки також пропонує **Save for later**: надісланий текст і
+   відстань зберігаються зі статусом `WAITING` без результату (однаковий запит, що очікує, не зберігається двічі).
+9. Вкладка History спостерігає за базою: найновіші зверху, оновлюється автоматично, деталі лише для читання.
+   Запис `WAITING` має кнопку **Send now**: у разі успіху він отримує результат, стає `COMPLETE` і переміщується нагору;
+   у разі збою залишається `WAITING`. Подвійне надсилання блокується у ViewModel (ID запитів у процесі) і в базі
+   (`completeWaiting` оновлює лише рядки, що досі `WAITING`).
+   Видалення одного запису чи очищення всієї історії потребує підтвердження.
 
-### Weekly Eco Coach data flow (Phase 6)
+<a id="weekly-eco-coach-data-flow-phase-6"></a>
+### Потік даних Weekly Eco Coach (фаза 6)
 
-1. Progress tab → **Get my eco plan**: `ProgressViewModel` takes the current `WeeklyChecklist` (Loading state).
-2. `NetworkCoachRepository` prepares the request: only the 5 goal numbers and `en`/`uk` → `POST /api/v1/coach`.
-3. `CoachService.prepare_goals` validates them and sorts the unmet goals; all done → `source: "rules"`, no AI call.
-4. `CoachProvider.plan` (Gemini, temperature 0.4, JSON schema) suggests actions for the unmet goals.
-5. `transform_plan` keeps only valid suggestions for unmet goals (max 3) → `CoachResponse`.
-6. The app shows the plan cards, "all done", or an error with Retry (same error categories as the analysis).
+1. Вкладка Progress → **Get my eco plan**: `ProgressViewModel` бере поточний `WeeklyChecklist` (стан Loading).
+2. `NetworkCoachRepository` готує запит: лише 5 чисел цілей і `en`/`uk` → `POST /api/v1/coach`.
+3. `CoachService.prepare_goals` перевіряє їх і сортує невиконані цілі; якщо все виконано → `source: "rules"`, без виклику AI.
+4. `CoachProvider.plan` (Gemini, температура 0.4, JSON-схема) пропонує дії для невиконаних цілей.
+5. `transform_plan` залишає лише коректні поради для невиконаних цілей (не більше 3) → `CoachResponse`.
+6. Застосунок показує картки плану, «усе виконано» або помилку з Retry (ті самі категорії помилок, що й в аналізі).
 
-## Components and files
+## Компоненти та файли
 
-| Component | Files | Responsibility |
+| Компонент | Файли | Відповідальність |
 |---|---|---|
-| Navigation | `MainActivity.kt` | Bottom tabs, system Back closes details, creates the ViewModels |
-| Dependency container | `EcoHabitApp.kt` | Creates the Room database, `HistoryRepository` and the shared `EcoApi` once |
-| Analyze UI | `ui/analyze/AnalyzeScreen.kt`, `AnalyzeUiState.kt`, `AnalyzeViewModel.kt` | Input, 4 states, Retry, saving successful results |
-| Weekly Eco Coach (Phase 6) | app: `data/NetworkCoachRepository.kt`, `domain/CoachPlan.kt`, `ui/progress/*`; backend: `api/routes/coach.py`, `schemas/coach.py`, `domain/coach.py`, `services/coach_service.py`, `infrastructure/providers/gemini_coach.py`, `mock_coach.py`, `fallback.py` | Second AI function: a plan for the unmet weekly goals ([ai-component.md](ai-component.md#2-weekly-eco-coach)) |
-| Progress | `domain/progress/Progress.kt`, `ui/progress/ProgressScreen.kt`, `ProgressViewModel.kt` | Weekly checklist and badges calculated from `COMPLETE` records; "new badge" detection in `AnalyzeViewModel` |
-| History UI | `ui/history/HistoryScreen.kt`, `HistoryDetailScreen.kt`, `SendUi.kt`, `HistoryViewModel.kt`, `HistoryUiState.kt` | List, empty/loading states, details, delete/clear with confirmation, sending waiting requests |
-| Shared UI | `ui/common/CategoryUi.kt`, `ErrorUi.kt` | Category names/emojis, error texts |
-| Domain | `domain/EcoAnalysis.kt`, `AnalysisError.kt`, `HistoryRecord.kt` | App models, error types, input rules, `HistoryRepository` interface |
-| Network | `data/EcoRepository.kt`, `data/remote/EcoApi.kt`, `AnalyzeDtos.kt` | Validation, HTTP, JSON ↔ domain, error mapping |
-| Local storage | `data/RoomHistoryRepository.kt`, `data/local/HistoryEntity.kt`, `HistoryDao.kt`, `EcoDatabase.kt` | Room table (schema v3, migrations 1 → 2 → 3), queries, row ↔ record mapping |
-| Backend API | `backend/app/main.py`, `api/routes/*`, `api/error_handlers.py`, `schemas/analyze.py` | Thin routes, central error mapping, Pydantic schemas |
-| Backend wiring | `backend/app/api/dependencies.py` | Composition root: settings → provider → service |
-| Backend logic | `backend/app/services/analysis_service.py`, `domain/*` | Use case, domain models, errors, provider interface |
-| AI providers | `backend/app/infrastructure/providers/gemini.py`, `mock.py`, `fallback.py`, `unavailable.py` | Real Gemini, mock, fallback, test providers |
-| Configuration | `backend/app/core/config.py`, `backend/.env` (not committed), `android/local.properties` (not committed) | Keys, model, mode, timeouts, fallback, backend address |
+| Навігація | `MainActivity.kt` | Нижні вкладки, системна кнопка «Назад» закриває деталі, створює ViewModel |
+| Контейнер залежностей | `EcoHabitApp.kt` | Один раз створює базу Room, `HistoryRepository` і спільний `EcoApi` |
+| UI аналізу | `ui/analyze/AnalyzeScreen.kt`, `AnalyzeUiState.kt`, `AnalyzeViewModel.kt` | Введення, 4 стани, Retry, збереження успішних результатів |
+| Weekly Eco Coach (фаза 6) | застосунок: `data/NetworkCoachRepository.kt`, `domain/CoachPlan.kt`, `ui/progress/*`; backend: `api/routes/coach.py`, `schemas/coach.py`, `domain/coach.py`, `services/coach_service.py`, `infrastructure/providers/gemini_coach.py`, `mock_coach.py`, `fallback.py` | Друга AI-функція: план для невиконаних цілей тижня ([ai-component.md](ai-component.md#2-weekly-eco-coach)) |
+| Progress | `domain/progress/Progress.kt`, `ui/progress/ProgressScreen.kt`, `ProgressViewModel.kt` | Тижневий чекліст і бейджі, обчислені із записів `COMPLETE`; виявлення «нового бейджа» в `AnalyzeViewModel` |
+| UI історії | `ui/history/HistoryScreen.kt`, `HistoryDetailScreen.kt`, `SendUi.kt`, `HistoryViewModel.kt`, `HistoryUiState.kt` | Список, стани «порожньо / завантаження», деталі, видалення / очищення з підтвердженням, надсилання запитів, що очікують |
+| Спільний UI | `ui/common/CategoryUi.kt`, `ErrorUi.kt` | Назви та емодзі категорій, тексти помилок |
+| Домен | `domain/EcoAnalysis.kt`, `AnalysisError.kt`, `HistoryRecord.kt` | Моделі застосунку, типи помилок, правила введення, інтерфейс `HistoryRepository` |
+| Мережа | `data/EcoRepository.kt`, `data/remote/EcoApi.kt`, `AnalyzeDtos.kt` | Валідація, HTTP, JSON ↔ домен, відображення помилок |
+| Локальне сховище | `data/RoomHistoryRepository.kt`, `data/local/HistoryEntity.kt`, `HistoryDao.kt`, `EcoDatabase.kt` | Таблиця Room (схема v3, міграції 1 → 2 → 3), запити, рядок ↔ запис |
+| API backend | `backend/app/main.py`, `api/routes/*`, `api/error_handlers.py`, `schemas/analyze.py` | Тонкі маршрути, центральне відображення помилок, схеми Pydantic |
+| Зв'язування backend | `backend/app/api/dependencies.py` | Composition root: налаштування → провайдер → сервіс |
+| Логіка backend | `backend/app/services/analysis_service.py`, `domain/*` | Use case, доменні моделі, помилки, інтерфейс провайдера |
+| AI-провайдери | `backend/app/infrastructure/providers/gemini.py`, `mock.py`, `fallback.py`, `unavailable.py` | Реальний Gemini, mock, fallback, тестові провайдери |
+| Конфігурація | `backend/app/core/config.py`, `backend/.env` (не в git), `android/local.properties` (не в git) | Ключі, модель, режим, тайм-аути, fallback, адреса backend |
 
-## Backend layers
+<a id="backend-layers"></a>
+## Шари backend
 
-Since Phase 5 (option B), the backend follows **router → service → provider interface → provider implementation**:
+Починаючи з фази 5 (варіант B), backend побудовано за схемою **router → сервіс → інтерфейс провайдера → реалізація провайдера**:
 
-| Layer | Package | Knows | Must not know |
+| Шар | Пакет | Знає | Не повинен знати |
 |---|---|---|---|
-| API | `app/api/`, `app/schemas/` | FastAPI, Pydantic, HTTP status codes | Gemini, business rules |
-| Composition root | `app/api/dependencies.py` | which provider to build from the settings | — |
-| Application | `app/services/` | domain models, the provider interface | HTTP, Pydantic, Gemini |
-| Domain | `app/domain/` | models, rules, errors, `AnalysisProvider` | everything external |
-| Infrastructure | `app/infrastructure/providers/` | Gemini REST API, httpx | HTTP status codes of our API |
-| Core | `app/core/` | settings (`.env`), logging | — |
+| API | `app/api/`, `app/schemas/` | FastAPI, Pydantic, HTTP-коди | Gemini, бізнес-правила |
+| Composition root | `app/api/dependencies.py` | якого провайдера створити за налаштуваннями | — |
+| Застосунковий (application) | `app/services/` | доменні моделі, інтерфейс провайдера | HTTP, Pydantic, Gemini |
+| Домен | `app/domain/` | моделі, правила, помилки, `AnalysisProvider` | усе зовнішнє |
+| Інфраструктура | `app/infrastructure/providers/` | REST API Gemini, httpx | HTTP-коди нашого API |
+| Core | `app/core/` | налаштування (`.env`), логування | — |
 
-Domain errors are mapped to HTTP in **one table** (`DOMAIN_ERRORS` in `api/error_handlers.py`). Plan and reasons:
+Доменні помилки відображаються на HTTP в **одній таблиці** (`DOMAIN_ERRORS` в `api/error_handlers.py`). План і причини:
 [plans/phase5-backend-refactoring-plan.md](plans/phase5-backend-refactoring-plan.md).
 
-## Local database (Room, schema version 3)
+## Локальна база даних (Room, версія схеми 3)
 
-Table `history_records` in `ecohabit.db` (app-private storage):
+Таблиця `history_records` у `ecohabit.db` (приватне сховище застосунку):
 
-| Column | Type | Notes |
+| Стовпець | Тип | Примітки |
 |---|---|---|
-| `id` | INTEGER, auto | local ID |
-| `created_at` | INTEGER (epoch ms) | when the record was created (result received, or request saved for later) |
-| `input_text` | TEXT | description as sent (trimmed, 3–500 characters) |
-| `distance_km` | REAL, nullable | optional distance |
-| `category`, `is_eco_action`, `co2_saved_kg`, `tip`, `processing_time_ms` | nullable | the result; `NULL` while `WAITING` |
-| `status` | TEXT | `COMPLETE` or `WAITING` |
-| `completed_at` | INTEGER, nullable | when the result was received; list order = `COALESCE(completed_at, created_at)` newest first |
-| `transport_mode` | TEXT, nullable | schema v3: `bicycle`, `walking`, `public_transport`, `carpool`, `other` for transport results; `NULL` otherwise and for older records |
+| `id` | INTEGER, auto | локальний ID |
+| `created_at` | INTEGER (epoch ms) | коли створено запис (отримано результат або збережено запит на потім) |
+| `input_text` | TEXT | опис у тому вигляді, як надіслано (обрізаний, 3–500 символів) |
+| `distance_km` | REAL, nullable | необов'язкова відстань |
+| `category`, `is_eco_action`, `co2_saved_kg`, `tip`, `processing_time_ms` | nullable | результат; `NULL`, поки `WAITING` |
+| `status` | TEXT | `COMPLETE` або `WAITING` |
+| `completed_at` | INTEGER, nullable | коли отримано результат; порядок списку = `COALESCE(completed_at, created_at)`, найновіші зверху |
+| `transport_mode` | TEXT, nullable | схема v3: `bicycle`, `walking`, `public_transport`, `carpool`, `other` для транспортних результатів; `NULL` для інших і для старих записів |
 
-Migration 1 → 2 (Phase 4 Advanced) rebuilds the table and keeps all existing records; migration 2 → 3 (Progress
-feature) adds the nullable `transport_mode` column. A row is shown as complete only
-if its status is `COMPLETE` **and** it has a full result.
+Міграція 1 → 2 (фаза 4 Advanced) перебудовує таблицю й зберігає всі наявні записи; міграція 2 → 3 (функція Progress)
+додає nullable-стовпець `transport_mode`. Рядок показується як завершений, лише якщо його статус `COMPLETE` **і**
+він має повний результат.
 
-Detailed contracts: [api-spec.md](api-spec.md). How to run everything: [integration.md](integration.md).
-Design of the history: [plans/phase4-history-plan.md](plans/phase4-history-plan.md),
+Детальні контракти: [api-spec.md](api-spec.md) (коротко — [api-contract.md](api-contract.md)). Як усе запустити:
+[integration.md](integration.md). Дизайн історії: [plans/phase4-history-plan.md](plans/phase4-history-plan.md),
 [plans/phase4-advanced-plan.md](plans/phase4-advanced-plan.md).
 
-## Not implemented (possible extensions)
+<a id="not-implemented-possible-extensions"></a>
+## Не реалізовано (можливі розширення)
 
-- Daily and monthly CO₂ statistics (only this week's total and the all-time total exist: weekly checklist and
-  CO₂ Hero badge), a streak counter, daily reminder notifications, and user-chosen weekly goals (the checklist is fixed)
-  ([requirements.md](requirements.md), FR 7–8 "partly").
-- Authentication, HTTPS and rate limiting for the backend ([security.md](security.md), known limitations).
+- Статистика CO₂ за день і місяць (є лише підсумок цього тижня та загальний підсумок: тижневий чекліст і
+  бейдж CO₂ Hero), лічильник серій (streak), щоденні нагадування та власні тижневі цілі користувача (чекліст фіксований)
+  ([requirements.md](requirements.md), ФВ 7–8 «частково»).
+- Автентифікація, HTTPS і rate limiting для backend ([security.md](security.md), відомі обмеження;
+  [known-limitations.md](known-limitations.md)).
