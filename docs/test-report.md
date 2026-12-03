@@ -259,5 +259,5 @@ Totals after Phase 6: backend **189** tests (40 contract), Android **93** unit t
 # Lab 7: Final Build
 
 Functional checks of the final build, integration check, UI behaviour audit and AI check: [lab7-report.md](lab7-report.md)
-(in Ukrainian). Checks F1–F6, F8, F9 passed (student, Xiaomi, Android 13, 2026-12-03).
+(in Ukrainian). Checks F1–F8 passed (student, Xiaomi, Android 13, 2026-12-03).
 Automated tests re-run: backend **189** passed, Android **93** passed (agent).

@@ -18,12 +18,10 @@
 
 ## Технічний борг
 
-| Борг | Чому прийнятно зараз |
-|---|---|
-| Backend без автентифікації та rate limiting; HTTP без TLS у локальній мережі (лише debug) | Навчальний проєкт у приватній Wi-Fi мережі; release-збірка дозволяє лише HTTPS ([security.md](security.md)) |
-| Адреса backend задається під час збирання (`local.properties`) | Backend працює на ПК студентки; адресу оновлюють у `local.properties` і перезбирають застосунок |
-| `android:allowBackup="true"` (типово з шаблону): «Clear all» не видаляє старі хмарні резервні копії | Це власні дані користувача в його акаунті Google; налаштування залишено свідомо ([decisions.md](decisions.md)) |
-| У застосунку немає окремого шару use case; DI вручну в `EcoHabitApp` | Застосунок невеликий; у фазі 5 рефакторили backend (варіант B) |
+- Backend без автентифікації та rate limiting; HTTP без TLS у локальній мережі (лише debug)
+- Адреса backend задається під час збирання (`local.properties`)
+- `android:allowBackup="true"` (типово з шаблону): «Clear all» не видаляє старі хмарні резервні копії
+- У застосунку немає окремого шару use case; DI вручну в `EcoHabitApp`
 
 ## Ризики
 

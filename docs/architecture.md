@@ -158,6 +158,6 @@ flowchart LR
 додає nullable-стовпець `transport_mode`. Рядок показується як завершений, лише якщо його статус `COMPLETE` **і**
 він має повний результат.
 
-Детальні контракти: [api-spec.md](api-spec.md) (коротко — [api-contract.md](api-contract.md)). Як усе запустити:
+Детальні контракти: [api-spec.md](api-spec.md). Як усе запустити:
 [integration.md](integration.md). Дизайн історії: [plans/phase4-history-plan.md](plans/phase4-history-plan.md),
 [plans/phase4-advanced-plan.md](plans/phase4-advanced-plan.md).

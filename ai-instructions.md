@@ -7,7 +7,7 @@
 
 1. Спершу прочитай базу знань: [README.md](README.md), [docs/project-overview.md](docs/project-overview.md),
    [docs/architecture.md](docs/architecture.md), [docs/api-spec.md](docs/api-spec.md) (коротко:
-   [docs/api-contract.md](docs/api-contract.md)) і документи, що стосуються задачі
+   [docs/api-spec.md](docs/api-spec.md)) і документи, що стосуються задачі
    ([docs/integration.md](docs/integration.md), [docs/testing.md](docs/testing.md), [docs/test-report.md](docs/test-report.md),
    [docs/security.md](docs/security.md), [docs/ai-component.md](docs/ai-component.md), [docs/ai-evaluation.md](docs/ai-evaluation.md),
    [docs/known-limitations.md](docs/known-limitations.md), [docs/decisions.md](docs/decisions.md), [backend/README.md](backend/README.md)).
@@ -40,7 +40,7 @@
 ## 4. Зберігай узгодженість системи
 
 - **API-контракт:** `backend/app/schemas/analyze.py`, `coach.py` ↔ `android/.../data/remote/AnalyzeDtos.kt`, `CoachDtos.kt` ↔
-  `docs/api-spec.md` (і його короткий виклад `docs/api-contract.md`) мають завжди збігатися (JSON у snake_case).
+  `docs/api-spec.md` мають завжди збігатися (JSON у snake_case).
   `backend/tests/test_contract.py` фіксує HTTP-поведінку: змінюй його лише свідомо, разом зі специфікацією.
 - **Шари backend** ([docs/architecture.md](docs/architecture.md#backend-layers)): маршрути лише перетворюють схему →
   сервіс → схему; сервіс використовує лише домен та інтерфейси `AnalysisProvider` / `CoachProvider` (без FastAPI,

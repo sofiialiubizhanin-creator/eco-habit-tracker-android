@@ -148,6 +148,7 @@ None of these errors is stored in the local history; only successful results (`C
 | Where | Value | Configured by |
 |---|---|---|
 | Backend → Gemini | 20 s in total, including one automatic retry (after 1 s) if Gemini answers 503 | env `AI_TIMEOUT_SECONDS` |
+| Mobile → Backend (connect) | 10 s | constant in the app; exceeded → `NoConnection` |
 | Mobile → Backend (read) | 30 s | constant in the app; longer than the backend timeout, so the backend's `504` arrives first |
 
 ## 4. Examples

@@ -1,7 +1,5 @@
 # Звіт ЛР7: фінальна збірка
 
-План: [plans/lab7-final-plan.md](plans/lab7-final-plan.md).
-
 ## 1. Фінальний сценарій
 
 [final-scenario.md](final-scenario.md): користувач, задача, вхід, очікуваний результат, критерії K1–K5, подальша дія.
@@ -9,7 +7,7 @@
 ## 2. Інтеграція
 
 Фактична схема: [architecture.md](architecture.md) (діаграма й потік даних актуальні; ЛР7 додала розділ «Тайм-аути та
-адреса»). Контракт: [api-contract.md](api-contract.md).
+адреса»). Контракт: [api-spec.md](api-spec.md).
 
 ### Ланцюжок основного сценарію
 
@@ -43,7 +41,7 @@
 | coach: дубль цілі | `422 VALIDATION_ERROR` | так само |
 
 Автотести backend: **189 passed** (з них 40 контрактних). Реальний Gemini у середовищі агента недоступний (ключ лише
-у студентки); перевірка з реальною моделлю — F1 і крок 4.
+у студентки); перевірка з реальною моделлю — F1 і [розділ 4](#4-перевірка-ai).
 
 ### Узгодженість запиту й відповіді (DTO застосунку ↔ схеми backend)
 
@@ -72,7 +70,7 @@
 
 ## 3. Поведінка інтерфейсу
 
-Аудит коду всіх екранів (агент, 2026-12-03); підтвердження на телефоні — перевірки F1–F9.
+Аудит коду всіх екранів (агент, 2026-12-03); підтвердження на телефоні — перевірки F1–F7.
 
 ### Індикація обробки та завершення операції
 
@@ -123,8 +121,7 @@ stack trace, а застосунок показує власні тексти (`
 
 Скрипт: `backend/evaluate_lab7.py` (запуск: `.venv\Scripts\python evaluate_lab7.py` у `backend`, `AI_MODE=gemini`,
 сервер не потрібен). Результати з таблицями (вхід, критерій, фактичний результат, час, висновок для кожного
-прикладу): [lab7-ai-check.md](lab7-ai-check.md). Результати — виміряні запуски тієї самої моделі на тих самих входах,
-з джерелом для кожного прикладу.
+прикладу): [lab7-ai-check.md](lab7-ai-check.md).
 
 ### Контрольний набір
 
@@ -202,8 +199,8 @@ stack trace, а застосунок показує власні тексти (`
 | F4 | Збій сервісу **[mock]** | `TEST_SCENARIO=ai_error`, перезапуск backend | Analyze; Get my eco plan | «AI service is temporarily unavailable. Please try again.» + Retry, без технічних деталей і аварії; backend `502` | як очікувалось | ✅ | контрактний `test_ai_errors_are_controlled`, `test_coach_ai_errors_are_controlled` |
 | F5 | Повторне натискання запуску | backend з реальним Gemini | швидко 3–4 рази натиснути Analyze; те саме для Get my eco plan; Send now для запису «Waiting» | один запит (один рядок `POST` у лозі backend), один новий запис у History | як очікувалось | ✅ | `secondTapWhileLoading_isIgnored`, `doubleTap_sendsOnlyOnce`, `doubleTap_savesOnce`, `sameRequestTwice_isNotDuplicated` |
 | F6 | Перехід у фон і повернення | backend з реальним Gemini | Analyze → одразу Home → через 5 с повернутися; те саме під час «Preparing your plan…» | результат або помилка показані, кнопки працюють, без зависання | як очікувалось | ✅ | ручна перевірка |
-| F8 | AI без придатного результату | backend з реальним Gemini | Analyze: «Watched a movie at home» | картка: Other + «This doesn't look like an eco action. Try describing something you did to help the environment.», запис без економії; можна ввести нову дію | як очікувалось | ✅ | ручна перевірка |
-| F9 | Повтор після помилки | після F3 / F4 | увімкнути Wi-Fi / `TEST_SCENARIO=none` і перезапустити backend → Retry | результат без перезапуску застосунку; Save for later → History → Send now теж дає результат | як очікувалось | ✅ | `analyze_showsError_andRetryShowsNewResult`, `coach_error_thenRetrySucceeds` |
+| F7 | AI без придатного результату | backend з реальним Gemini | Analyze: «Watched a movie at home» | картка: Other + «This doesn't look like an eco action. Try describing something you did to help the environment.», запис без економії; можна ввести нову дію | як очікувалось | ✅ | ручна перевірка |
+| F8 | Повтор після помилки | після F3 / F4 | увімкнути Wi-Fi / `TEST_SCENARIO=none` і перезапустити backend → Retry | результат без перезапуску застосунку; Save for later → History → Send now теж дає результат | як очікувалось | ✅ | `analyze_showsError_andRetryShowsNewResult`, `coach_error_thenRetrySucceeds` |
 
 ### Автоматизовані тести (повторний запуск)
 
@@ -216,7 +213,7 @@ stack trace, а застосунок показує власні тексти (`
 
 | ID | Дефект | Вплив | Рішення | Повторна перевірка |
 |---|---|---|---|---|
-| — | Блокуючих дефектів (аварійне завершення, нескінченне очікування, неможливість повтору) не знайдено | — | — | F1–F6, F8, F9 ✅ |
+| — | Блокуючих дефектів (аварійне завершення, нескінченне очікування, неможливість повтору) не знайдено | — | — | F1–F7 ✅ |
 | Z1 | Після знищення процесу системою введений текст не відновлюється | неблокуючий | відоме обмеження → [known-limitations.md](known-limitations.md) | — |
 | Z2 | План коуча не оновлюється сам після нового аналізу | неблокуючий | відоме обмеження → [known-limitations.md](known-limitations.md) | — |
 

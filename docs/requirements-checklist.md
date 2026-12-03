@@ -167,7 +167,7 @@ Where each requirement of the assignment is met in this repository.
 | Integration check, architecture and API contract updated | ✅ | [lab7-report.md](lab7-report.md), section 2 |
 | UI behaviour (progress, errors vs. no result, retry, double tap, background, permission) | ✅ | section 3 |
 | AI check: 6 typical + 2 boundary + 2 invalid, ≥ 5 examples of the previous function | ✅ 8 / 8 coach examples, 2 / 2 invalid refused, analysis 5 / 6 | [lab7-ai-check.md](lab7-ai-check.md) |
-| 8–10 functional checks with device, Android version, commit | ✅ 8 checks passed (F1–F6, F8, F9) | section 5 |
+| 8–10 functional checks with device, Android version, commit | ✅ 8 checks passed (F1–F8) | section 5 |
 | Defects fixed or listed as known limitations | ✅ | section 6, [known-limitations.md](known-limitations.md) |
 | Final commit and app version | ✅ final commit on `main`, version 1.1 | section 7 |
 

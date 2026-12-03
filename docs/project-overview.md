@@ -45,5 +45,5 @@ Kotlin, Jetpack Compose (Material 3), MVVM, Retrofit/OkHttp, Room · Python, Fas
 Google Gemini API (`gemini-3.5-flash-lite`, безкоштовний тариф). Усі інструменти безкоштовні.
 
 Пов'язані документи: [requirements.md](requirements.md) · [architecture.md](architecture.md) ·
-[api-contract.md](api-contract.md) · [ai-component.md](ai-component.md) · [testing.md](testing.md) ·
+[api-spec.md](api-spec.md) · [ai-component.md](ai-component.md) · [testing.md](testing.md) ·
 [known-limitations.md](known-limitations.md) · [decisions.md](decisions.md)

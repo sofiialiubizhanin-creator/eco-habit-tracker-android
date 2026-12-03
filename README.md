@@ -85,40 +85,16 @@ PROMPTS.md               every prompt sent to the AI agent during development
 
 ## Run (Windows + Android phone)
 
-Full step-by-step guide with troubleshooting: [docs/integration.md](docs/integration.md).
+Step-by-step guide (backend, network, firewall, app, troubleshooting): [docs/integration.md](docs/integration.md).
 
-**1. Backend.** Needs Python 3.12+ and a free Gemini key from https://aistudio.google.com/apikey.
+1. **Backend:** in `backend`, create `.venv`, `pip install -r requirements-dev.txt`, copy `.env.example` to `.env`,
+   set `AI_MODE=gemini` and `GEMINI_API_KEY=<your key>` (or `AI_MODE=fake`), run `python -m app`.
+2. **Network:** PC and phone on the same Wi-Fi; port 8000 allowed in Windows Firewall;
+   `http://<PC_IP>:8000/health` opens in the phone's browser.
+3. **App:** add `backend.url=http://<PC_IP>:8000/` to `android/local.properties`, open `android` in Android Studio,
+   connect the phone and press **Run ▶**.
 
-```bat
-cd backend
-py -m venv .venv
-.venv\Scripts\activate
-pip install -r requirements-dev.txt
-copy .env.example .env
-```
-
-In `.env`, set `AI_MODE=gemini` and `GEMINI_API_KEY=<your key>` (or keep `AI_MODE=fake` to test without a key),
-then start the server:
-
-```bat
-python -m app
-```
-
-Check http://localhost:8000/health and the Swagger UI at http://localhost:8000/docs.
-
-**2. Network.** The PC and the phone must be on the same Wi-Fi. Find the PC's IPv4 address with
-`ipconfig` and allow port 8000 in Windows Firewall ([integration.md, section 3](docs/integration.md#3-allow-the-connection-in-windows)).
-Check `http://<PC_IP>:8000/health` in the phone's browser. If the PC's IP changes, update `backend.url` and run the app again.
-
-**3. App.** Open the `android` folder in Android Studio and add this line to `android/local.properties`:
-
-```
-backend.url=http://<PC_IP>:8000/
-```
-
-Connect the phone (USB debugging on) and press **Run ▶**.
-
-**4. Install the APK without Android Studio (lab 7).** Current version: **1.1** (versionCode 2).
+**4. Install the APK without Android Studio.** Current version: **1.1** (versionCode 2).
 
 1. Set `backend.url` in `android/local.properties` first: the address is built into the APK.
 2. Android Studio: **Build → Generate App Bundles or APKs → Generate APKs** (older versions: **Build → Build APK(s)**).
@@ -165,7 +141,7 @@ Use the **debug** APK: the release build allows HTTPS only, so it can't reach th
 | [Security check](docs/security.md) | Secrets, personal data, stored data and how to delete it, known limitations |
 | [Plans](docs/plans/) | [Plan without context](docs/plans/plan-a-without-context.md), [plan with knowledge base](docs/plans/plan-b-with-knowledge-base.md), [comparison](docs/plans/comparison.md), [Phase 4 plan](docs/plans/phase4-history-plan.md), [Phase 4 Advanced plan](docs/plans/phase4-advanced-plan.md) |
 | [Requirements checklist](docs/requirements-checklist.md) | Where each requirement of the assignment (Phases 1–6) is met |
-| Ukrainian summaries | [Project overview](docs/project-overview.md), [API contract](docs/api-contract.md), [testing](docs/testing.md), [known limitations](docs/known-limitations.md), [decisions](docs/decisions.md) |
+| Ukrainian summaries | [Project overview](docs/project-overview.md), [testing](docs/testing.md), [known limitations](docs/known-limitations.md), [decisions](docs/decisions.md) |
 | [AI instructions](ai-instructions.md) | Rules for AI coding agents in this repository |
 | [AI prompts report](PROMPTS.md) | Every prompt sent to the AI agent, with decisions and results |
 
