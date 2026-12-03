@@ -159,6 +159,18 @@ Where each requirement of the assignment is met in this repository.
 | Invalid input, unavailable service, processing errors, retry, timeouts | ✅ | Contract tests for `/api/v1/coach`, `NetworkCoachRepositoryTest`; checks C3, C5–C7 |
 | README, AI component description, API contract, data flow diagram updated | ✅ | [README](../README.md), [ai-component.md](ai-component.md), [api-spec.md](api-spec.md), [architecture.md](architecture.md) |
 
+## Lab 7: final build
+
+| Requirement | Status | Where |
+|---|---|---|
+| Final scenario, user, input, result, 3–5 criteria, next action | ✅ | [final-scenario.md](final-scenario.md) |
+| Integration check, architecture and API contract updated | ✅ | [lab7-report.md](lab7-report.md), section 2 |
+| UI behaviour (progress, errors vs. no result, retry, double tap, background, permission) | ✅ | section 3 |
+| AI check: 6 typical + 2 boundary + 2 invalid, ≥ 5 examples of the previous function | ✅ partly (results from earlier measured runs; C8 not measured) | [lab7-ai-check.md](lab7-ai-check.md) |
+| 8–10 functional checks with evidence, device, Android version, commit | ✅ partly (F1–F9 passed, no evidence kept; F7 not applicable; F10 not done) | section 5 |
+| Defects fixed or listed as known limitations | ✅ | section 6, [known-limitations.md](known-limitations.md) |
+| Final commit / tag `lab7-final`, APK version | ⏳ tag to be created by the student | section 7 |
+
 ## Constraints of the assignment
 
 | Constraint | Status |

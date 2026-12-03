@@ -253,3 +253,11 @@ AI quality: [coach-evaluation.md](coach-evaluation.md) (**all 7 acceptance crite
 | C8 | **Regression of the analysis scenario** | Re-run `evaluate_ai.py` after Phase 6 and compare with the baseline | Same quality as [baseline-phase6.md](baseline-phase6.md) | ✅ 11/13 as at the baseline, same categories in 13/13; only CO₂ run-to-run variation ([comparison](baseline-phase6.md#comparison-after-phase-6-regression-check)) |
 
 Totals after Phase 6: backend **189** tests (40 contract), Android **93** unit tests (+ template example test, + 5 instrumented).
+
+---
+
+# Lab 7: Final Build
+
+Functional checks F1–F10 of the final build, integration check, UI behaviour audit and AI check: [lab7-report.md](lab7-report.md)
+(in Ukrainian). F1–F9 passed (student, 2026-12-03, no screenshots kept); F7 not applicable; F10 (APK install) not done.
+Automated tests re-run: backend **189** passed, Android **93** passed (agent).
