@@ -1,36 +1,37 @@
-# API Specification: EcoHabit
+# Специфікація API: EcoHabit
 
-Version: `v1` · Base URL (local): `http://<PC LAN IP>:8000` · Format: JSON, UTF-8
+Версія: `v1` · Базова адреса (локально): `http://<IP ПК у локальній мережі>:8000` · Формат: JSON, UTF-8
 
-## 1. Scenario
+<a id="1-scenario"></a>
+## 1. Сценарій
 
-**"Analyze an eco action"**: one user action leads to one useful result.
+**«Проаналізувати еко-дію»** (Analyze an eco action): одна дія користувача дає один корисний результат.
 
-| # | Where | What happens |
+| # | Де | Що відбувається |
 |---|---|---|
-| 1 | Mobile | The user types a description, e.g. *"Cycled to university instead of taking the bus"*, optionally enters a **distance in km**, and taps **Analyze**. |
-| 2 | Mobile | The app checks the input (text not empty or too long; distance, if entered, a number in 0–200 km), shows **Loading** and sends `POST /api/v1/analyze`. |
-| 3 | Backend | FastAPI validates the body with Pydantic. Invalid input → `422` error. |
-| 4 | Backend → AI | The backend asks Gemini to classify the action and estimate the CO₂ saved. A given distance is sent as a separate, validated number, and Gemini is told to use it instead of guessing. |
-| 5 | Backend | The backend checks Gemini's answer (known category, number in a valid range) and builds the response. |
-| 6 | Mobile | The app turns the JSON into its own model and shows **Success**: category, CO₂ saved, tip. |
-| 7 | Mobile | On any failure it shows **Error** with a clear message and a **Retry** button. |
+| 1 | Застосунок | Користувач вводить опис, напр. *«Cycled to university instead of taking the bus»*, за бажанням — **відстань у км**, і натискає **Analyze**. |
+| 2 | Застосунок | Застосунок перевіряє введення (текст не порожній і не задовгий; відстань, якщо введено, — число в межах 0–200 км), показує **Loading** і надсилає `POST /api/v1/analyze`. |
+| 3 | Backend | FastAPI перевіряє тіло запиту через Pydantic. Неправильне введення → помилка `422`. |
+| 4 | Backend → AI | Backend просить Gemini класифікувати дію та оцінити зекономлений CO₂. Введена відстань передається окремим перевіреним числом, і Gemini отримує вказівку використовувати її замість здогадок. |
+| 5 | Backend | Backend перевіряє відповідь Gemini (відома категорія, число в допустимому діапазоні) і формує відповідь. |
+| 6 | Застосунок | Застосунок перетворює JSON на власну модель і показує **Success**: категорію, зекономлений CO₂, пораду. |
+| 7 | Застосунок | При будь-якому збої показує **Error** зі зрозумілим повідомленням і кнопкою **Retry**. |
 
-**AI function (one, clearly defined):** classify a free-text eco action into a fixed category and
-estimate the CO₂ it saved.
+**AI-функція (одна, чітко визначена):** класифікувати довільний текст про еко-дію за фіксованою категорією та
+оцінити зекономлений нею CO₂.
 
 ## 2. Endpoints
 
-| Method | Path | Purpose |
+| Метод | Шлях | Призначення |
 |---|---|---|
-| `GET` | `/health` | Checks that the service is running. |
-| `POST` | `/api/v1/analyze` | Main scenario: analyze an eco action. |
-| `POST` | `/api/v1/coach` | Weekly Eco Coach: a plan for this week's unmet goals (Phase 6, [section 6](#6-weekly-eco-coach-post-apiv1coach)). |
-| `GET` | `/docs` | Swagger UI (built into FastAPI) for manual testing. |
+| `GET` | `/health` | Перевіряє, що сервіс працює. |
+| `POST` | `/api/v1/analyze` | Основний сценарій: аналіз еко-дії. |
+| `POST` | `/api/v1/coach` | Weekly Eco Coach: план для невиконаних цілей цього тижня (фаза 6, [розділ 6](#6-weekly-eco-coach-post-apiv1coach)). |
+| `GET` | `/docs` | Swagger UI (вбудований у FastAPI) для ручного тестування. |
 
 ### 2.1 `GET /health`
 
-Response `200 OK`:
+Відповідь `200 OK`:
 
 ```json
 {
@@ -40,50 +41,50 @@ Response `200 OK`:
 }
 ```
 
-| Field | Type | Description |
+| Поле | Тип | Опис |
 |---|---|---|
-| `status` | string | Always `"ok"` when the service is running. |
-| `version` | string | Backend version. |
-| `ai_configured` | boolean | `false` if the AI key is missing. The service still runs, but `/analyze` returns `503`. |
+| `status` | string | Завжди `"ok"`, коли сервіс працює. |
+| `version` | string | Версія backend. |
+| `ai_configured` | boolean | `false`, якщо ключ AI відсутній. Сервіс працює, але `/analyze` повертає `503`. |
 
 ### 2.2 `POST /api/v1/analyze`
 
-#### Request: `AnalyzeRequest`
+#### Запит: `AnalyzeRequest`
 
-Header: `Content-Type: application/json`
+Заголовок: `Content-Type: application/json`
 
-| Field | Type | Required | Rules |
+| Поле | Тип | Обов'язкове | Правила |
 |---|---|---|---|
-| `text` | string | **yes** | Leading and trailing spaces are trimmed; the result must be 3–500 characters. |
-| `distance_km` | number \| null | no | Distance of the action in km: greater than 0, at most 200, finite. Must be a JSON number (not `"5"`, not `true`). Omitted or `null` = no distance. |
+| `text` | string | **так** | Пробіли на початку й у кінці обрізаються; результат має містити 3–500 символів. |
+| `distance_km` | number \| null | ні | Відстань дії в км: більше 0, не більше 200, скінченне. Має бути числом JSON (не `"5"`, не `true`). Відсутнє або `null` — без відстані. |
 
-No fields other than `text` and `distance_km` are accepted (unknown fields → `422`). The 200 km limit keeps
-any realistic CO₂ answer under the 100 kg cap of `co2_saved_kg`.
+Інші поля, крім `text` і `distance_km`, не приймаються (невідомі поля → `422`). Обмеження 200 км утримує
+будь-яку реалістичну відповідь щодо CO₂ у межах 100 кг для `co2_saved_kg`.
 
-**The distance field is authoritative.** If the text also contains a distance (e.g. "Cycled 65 km") and it
-differs from `distance_km`, the field wins: Gemini reports the distance it based its estimate on (internal
-field `distance_used_km`, never returned to the app), and the backend rescales the CO₂ proportionally
-(`co2 × distance_km / distance_used_km`, capped at 100 kg). Actions whose estimate does not depend on a distance
-(e.g. a shower) are not rescaled. The request contains no personal data,
-only the description of the action.
+**Поле відстані має пріоритет.** Якщо текст теж містить відстань (напр. «Cycled 65 km») і вона відрізняється від
+`distance_km`, перемагає поле: Gemini повідомляє відстань, на якій базувалася оцінка (внутрішнє поле
+`distance_used_km`, ніколи не повертається застосунку), а backend пропорційно перераховує CO₂
+(`co2 × distance_km / distance_used_km`, не більше 100 кг). Дії, оцінка яких не залежить від відстані (напр. душ),
+не перераховуються. Запит не містить персональних даних, лише опис дії.
 
-#### Successful response `200 OK`: `AnalyzeResponse`
+#### Успішна відповідь `200 OK`: `AnalyzeResponse`
 
-| Field | Type | Always present | Description |
+| Поле | Тип | Завжди присутнє | Опис |
 |---|---|---|---|
-| `category` | string (enum) | yes | One of: `transport`, `waste`, `water`, `energy`, `food`, `other`. |
-| `is_eco_action` | boolean | yes | `false` if the text doesn't describe an eco-friendly action (e.g. "I watched a movie"). |
-| `co2_saved_kg` | number | yes | Estimated CO₂ saved, in kg, from `0.0` to `100.0`, rounded to 2 decimals. `0.0` if `is_eco_action` is `false`. |
-| `tip` | string | yes | One short, practical tip (≤ 200 characters), in the language of the input. |
-| `processing_time_ms` | integer | yes | Server processing time in milliseconds, used for the AI evaluation report. |
-| `transport_mode` | string (enum) \| null | yes | Only for `category: "transport"`: `bicycle`, `walking`, `public_transport`, `carpool` or `other`; `null` otherwise. Asked from the AI and validated by the backend (an unknown value becomes `null`). Used by the app's badges. Added with the Progress feature. |
-| `source` | string (enum) | yes | `"ai"`, or `"fallback"` if the AI failed and the fallback provider (enabled with `AI_FALLBACK_ENABLED=true`) gave a rough rule-based estimate; its tip then starts with "Rough estimate (AI unavailable)". Added in Phase 5; clients that don't know it can ignore it. |
+| `category` | string (enum) | так | Одне з: `transport`, `waste`, `water`, `energy`, `food`, `other`. |
+| `is_eco_action` | boolean | так | `false`, якщо текст не описує екологічну дію (напр. «I watched a movie»). |
+| `co2_saved_kg` | number | так | Оцінка зекономленого CO₂ у кг, від `0.0` до `100.0`, округлено до 2 знаків. `0.0`, якщо `is_eco_action` = `false`. |
+| `tip` | string | так | Одна коротка практична порада (≤ 200 символів) мовою введення. |
+| `processing_time_ms` | integer | так | Час обробки на сервері в мілісекундах, використовується у звіті оцінювання AI. |
+| `transport_mode` | string (enum) \| null | так | Лише для `category: "transport"`: `bicycle`, `walking`, `public_transport`, `carpool` або `other`; інакше `null`. Запитується в AI і перевіряється backend (невідоме значення стає `null`). Використовується для бейджів застосунку. Додано разом із вкладкою Progress. |
+| `source` | string (enum) | так | `"ai"` або `"fallback"`, якщо AI не відповів і fallback-провайдер (вмикається `AI_FALLBACK_ENABLED=true`) дав грубу оцінку за правилами; порада тоді починається з «Rough estimate (AI unavailable)». Додано у фазі 5; клієнти, які не знають цього поля, можуть його ігнорувати. |
 
-## 3. Errors
+<a id="3-errors"></a>
+## 3. Помилки
 
-### 3.1 Common error format (server)
+### 3.1 Спільний формат помилки (сервер)
 
-Every error response, whatever the status code, has the same JSON structure:
+Кожна відповідь з помилкою, незалежно від коду статусу, має однакову JSON-структуру:
 
 ```json
 {
@@ -97,63 +98,65 @@ Every error response, whatever the status code, has the same JSON structure:
 }
 ```
 
-| Field | Type | Description |
+| Поле | Тип | Опис |
 |---|---|---|
-| `error.code` | string | Stable, machine-readable code (see the table below). |
-| `error.message` | string | Human-readable message that can be shown to the user. |
-| `error.details` | array \| null | Optional per-field problems (only for validation errors). |
+| `error.code` | string | Стабільний машинозчитуваний код (див. таблицю нижче). |
+| `error.message` | string | Зрозуміле повідомлення, яке можна показати користувачу. |
+| `error.details` | array \| null | Необов'язковий перелік проблем за полями (лише для помилок валідації). |
 
-The backend **never** returns stack traces, the API key, or raw AI or library error text.
-Those go only to the server log.
+Backend **ніколи** не повертає stack trace, ключ API чи сирий текст помилок AI або бібліотек.
+Вони потрапляють лише в лог сервера.
 
-### 3.2 Server-side errors
+<a id="32-server-side-errors"></a>
+### 3.2 Помилки на стороні сервера
 
-The service raises **domain errors** (no HTTP); `backend/app/api/error_handlers.py` maps them to the codes below in one
-table. With `AI_FALLBACK_ENABLED=true`, the AI errors (`AI_*`) are replaced by a `200` fallback answer (`"source": "fallback"`).
+Сервіс піднімає **доменні помилки** (без HTTP); `backend/app/api/error_handlers.py` відображає їх на коди нижче в одній
+таблиці. З `AI_FALLBACK_ENABLED=true` помилки AI (`AI_*`) замінюються fallback-відповіддю `200` (`"source": "fallback"`).
 
-| HTTP | `error.code` | When |
+| HTTP | `error.code` | Коли |
 |---|---|---|
-| 400 | `INVALID_JSON` | The body is not valid JSON. |
-| 422 | `VALIDATION_ERROR` | `text` is missing, not a string, too short or too long after trimming; `distance_km` is not a number, ≤ 0, > 200 or not finite (issues `invalid_type`, `too_small`, `too_large`); or there are unknown fields. |
-| 404 | `NOT_FOUND` | Unknown path. |
-| 405 | `METHOD_NOT_ALLOWED` | Wrong HTTP method (e.g. `GET /api/v1/analyze`). |
-| 502 | `AI_BAD_RESPONSE` | The AI answered, but its answer couldn't be parsed or failed the checks. |
-| 502 | `AI_ERROR` | The AI service returned an error (e.g. invalid key, service failure). |
-| 503 | `AI_NOT_CONFIGURED` | `GEMINI_API_KEY` is not set. |
-| 503 | `AI_RATE_LIMITED` | The free-tier quota of the AI service is used up; try again later. |
-| 503 | `AI_BUSY` | The AI provider is temporarily overloaded (Gemini 503 "high demand"), even after one automatic retry. |
-| 504 | `AI_TIMEOUT` | The AI didn't answer within `AI_TIMEOUT_SECONDS`. |
-| other 4xx | `HTTP_ERROR` | Any other HTTP-level error not listed above (generic fallback). |
-| 500 | `INTERNAL_ERROR` | Any other unexpected error. Generic message only. |
+| 400 | `INVALID_JSON` | Тіло запиту не є коректним JSON. |
+| 422 | `VALIDATION_ERROR` | `text` відсутній, не рядок, закороткий або задовгий після обрізання; `distance_km` не число, ≤ 0, > 200 або не скінченне (issues `invalid_type`, `too_small`, `too_large`); або є невідомі поля. |
+| 404 | `NOT_FOUND` | Невідомий шлях. |
+| 405 | `METHOD_NOT_ALLOWED` | Неправильний HTTP-метод (напр. `GET /api/v1/analyze`). |
+| 502 | `AI_BAD_RESPONSE` | AI відповів, але відповідь не вдалося розібрати або вона не пройшла перевірки. |
+| 502 | `AI_ERROR` | Сервіс AI повернув помилку (напр. недійсний ключ, збій сервісу). |
+| 503 | `AI_NOT_CONFIGURED` | `GEMINI_API_KEY` не задано. |
+| 503 | `AI_RATE_LIMITED` | Квоту безкоштовного тарифу AI вичерпано; спробуйте пізніше. |
+| 503 | `AI_BUSY` | Провайдер AI тимчасово перевантажений (Gemini 503 «high demand»), навіть після одного автоматичного повтору. |
+| 504 | `AI_TIMEOUT` | AI не відповів за `AI_TIMEOUT_SECONDS`. |
+| інші 4xx | `HTTP_ERROR` | Будь-яка інша помилка рівня HTTP, не вказана вище (загальний випадок). |
+| 500 | `INTERNAL_ERROR` | Будь-яка інша неочікувана помилка. Лише загальне повідомлення. |
 
-### 3.3 Mobile-side errors
+<a id="33-mobile-side-errors"></a>
+### 3.3 Помилки на стороні застосунку
 
-| App error | Cause | Message shown to the user | Retry |
+| Помилка застосунку | Причина | Повідомлення користувачу | Retry |
 |---|---|---|---|
-| `EmptyInput` | Text is empty or shorter than 3 characters (checked **before** sending, no request is made). | "Please describe your eco action (at least 3 characters)." | – (edit text) |
-| `TooLong` | Text is longer than 500 characters (checked before sending). | "Description is too long (max 500 characters)." | – (edit text) |
-| `InvalidDistance` | Distance is not a number, ≤ 0 or > 200 km (checked before sending; blank = no distance). | "Distance must be a number greater than 0 and at most 200 km." | – (edit distance) |
-| `NoConnection` | Backend unreachable: wrong IP, server off, phone not on the same Wi-Fi. Includes a timeout while **connecting** (e.g. Windows Firewall silently drops the connection). | "Can't reach the server. Check that it is running and you are on the same Wi-Fi." | yes, plus **Save for later** (keeps the request as `WAITING` in the local history) |
-| `Timeout` | Connected, but no response within the client read timeout (30 s). | "The server took too long to respond." | yes |
-| `Server` | The backend returned a 4xx/5xx with the common error format. | `error.message` from the response. | yes |
-| `InvalidResponse` | The response isn't valid JSON, isn't in the expected structure, or the category is unknown. | "Received an unexpected response from the server." | yes |
-| `Unknown` | Anything else. | "Something went wrong. Please try again." | yes |
+| `EmptyInput` | Текст порожній або коротший за 3 символи (перевіряється **до** надсилання, запит не робиться). | «Please describe your eco action (at least 3 characters).» | – (виправити текст) |
+| `TooLong` | Текст довший за 500 символів (перевіряється до надсилання). | «Description is too long (max 500 characters).» | – (виправити текст) |
+| `InvalidDistance` | Відстань не число, ≤ 0 або > 200 км (перевіряється до надсилання; порожнє поле — без відстані). | «Distance must be a number greater than 0 and at most 200 km.» | – (виправити відстань) |
+| `NoConnection` | Backend недоступний: неправильний IP, сервер вимкнено, телефон не в тій самій Wi-Fi мережі. Включає тайм-аут під час **з'єднання** (напр. брандмауер Windows мовчки відкидає з'єднання). | «Can't reach the server. Check that it is running and you are on the same Wi-Fi.» | так, а також **Save for later** (зберігає запит як `WAITING` у локальній історії) |
+| `Timeout` | З'єднання встановлено, але відповіді немає протягом тайм-ауту читання клієнта (30 с). | «The server took too long to respond.» | так |
+| `Server` | Backend повернув 4xx/5xx у спільному форматі помилки. | `error.message` з відповіді. | так |
+| `InvalidResponse` | Відповідь не є коректним JSON, має неочікувану структуру або невідому категорію. | «Received an unexpected response from the server.» | так |
+| `Unknown` | Будь-що інше. | «Something went wrong. Please try again.» | так |
 
-The app never crashes on these errors. It always leaves the **Loading** state and shows **Error**.
-None of these errors is stored in the local history; only successful results (`COMPLETE`) and requests kept with
-**Save for later** (`WAITING`, no result) are stored ([security.md → Local history](security.md#local-history-phase-4)).
+Застосунок ніколи не падає через ці помилки. Він завжди виходить зі стану **Loading** і показує **Error**.
+Жодна з цих помилок не зберігається в локальній історії; зберігаються лише успішні результати (`COMPLETE`) і запити,
+збережені через **Save for later** (`WAITING`, без результату) ([security.md → Local history](security.md#local-history-phase-4)).
 
-### 3.4 Timeouts
+### 3.4 Тайм-аути
 
-| Where | Value | Configured by |
+| Де | Значення | Де налаштовується |
 |---|---|---|
-| Backend → Gemini | 20 s in total, including one automatic retry (after 1 s) if Gemini answers 503 | env `AI_TIMEOUT_SECONDS` |
-| Mobile → Backend (connect) | 10 s | constant in the app; exceeded → `NoConnection` |
-| Mobile → Backend (read) | 30 s | constant in the app; longer than the backend timeout, so the backend's `504` arrives first |
+| Backend → Gemini | 20 с загалом, включно з одним автоматичним повтором (через 1 с), якщо Gemini відповідає 503 | змінна `AI_TIMEOUT_SECONDS` |
+| Застосунок → backend (з'єднання) | 10 с | константа в застосунку; перевищення → `NoConnection` |
+| Застосунок → backend (читання) | 30 с | константа в застосунку; довший за тайм-аут backend, тому `504` від backend надходить першим |
 
-## 4. Examples
+## 4. Приклади
 
-### 4.1 Correct request
+### 4.1 Коректний запит
 
 ```bash
 curl -X POST http://192.168.0.105:8000/api/v1/analyze \
@@ -161,7 +164,7 @@ curl -X POST http://192.168.0.105:8000/api/v1/analyze \
   -d '{"text": "Cycled 5 km to university instead of taking the bus"}'
 ```
 
-Response `200 OK`:
+Відповідь `200 OK`:
 
 ```json
 {
@@ -175,7 +178,7 @@ Response `200 OK`:
 }
 ```
 
-### 4.2 Incorrect request: empty text
+### 4.2 Некоректний запит: порожній текст
 
 ```bash
 curl -X POST http://192.168.0.105:8000/api/v1/analyze \
@@ -183,7 +186,7 @@ curl -X POST http://192.168.0.105:8000/api/v1/analyze \
   -d '{"text": "   "}'
 ```
 
-Response `422 Unprocessable Entity`:
+Відповідь `422 Unprocessable Entity`:
 
 ```json
 {
@@ -197,7 +200,7 @@ Response `422 Unprocessable Entity`:
 }
 ```
 
-### 4.3 Correct request with a distance
+### 4.3 Коректний запит з відстанню
 
 ```bash
 curl -X POST http://192.168.0.105:8000/api/v1/analyze \
@@ -205,9 +208,9 @@ curl -X POST http://192.168.0.105:8000/api/v1/analyze \
   -d '{"text": "Walked to university instead of taking a taxi", "distance_km": 2}'
 ```
 
-Response `200 OK` (same structure as 4.1; the CO₂ value is based on 2 km).
+Відповідь `200 OK` (та сама структура, що й у 4.1; значення CO₂ розраховано для 2 км).
 
-Invalid distance, e.g. `"distance_km": 0`, gives `422`:
+Неправильна відстань, напр. `"distance_km": 0`, дає `422`:
 
 ```json
 {
@@ -221,38 +224,38 @@ Invalid distance, e.g. `"distance_km": 0`, gives `422`:
 }
 ```
 
-*(The IP `192.168.0.105` is only an example. The address used in this project is in [integration.md](integration.md).)*
+*(IP `192.168.0.105` — лише приклад. Адресу, використану в цьому проєкті, наведено в [integration.md](integration.md).)*
 
-## 5. Configuration (environment variables, backend)
+## 5. Конфігурація (змінні середовища backend)
 
-| Variable | Required | Default | Description |
+| Змінна | Обов'язкова | Типово | Опис |
 |---|---|---|---|
-| `GEMINI_API_KEY` | yes (for real AI) | – | Free key from Google AI Studio. Never committed. |
-| `GEMINI_MODEL` | no | `gemini-3.5-flash-lite` | Gemini model name. |
-| `AI_TIMEOUT_SECONDS` | no | `20` | Timeout for one AI call. |
-| `AI_MODE` | no | `gemini` | `gemini` = real AI, `fake` = fixed test answer (no key needed). |
-| `AI_FALLBACK_ENABLED` | no | `false` | `true`: if the AI fails, answer with a rough rule-based estimate (`"source": "fallback"`) instead of an `AI_*` error. |
-| `TEST_SCENARIO` | no | `none` | Only for the mandatory checks: `ai_error` (AI always fails → `502 AI_ERROR`), `invalid_json` (`/analyze` returns 200 with broken JSON). |
-| `HOST` / `PORT` | no | `0.0.0.0` / `8000` | Address the server listens on. |
+| `GEMINI_API_KEY` | так (для реального AI) | – | Безкоштовний ключ із Google AI Studio. Ніколи не комітиться. |
+| `GEMINI_MODEL` | ні | `gemini-3.5-flash-lite` | Назва моделі Gemini. |
+| `AI_TIMEOUT_SECONDS` | ні | `20` | Тайм-аут одного виклику AI. |
+| `AI_MODE` | ні | `gemini` | `gemini` — реальний AI, `fake` — фіксована тестова відповідь (ключ не потрібен). |
+| `AI_FALLBACK_ENABLED` | ні | `false` | `true`: якщо AI не відповів, повернути грубу оцінку за правилами (`"source": "fallback"`) замість помилки `AI_*`. |
+| `TEST_SCENARIO` | ні | `none` | Лише для обов'язкових перевірок: `ai_error` (AI завжди падає → `502 AI_ERROR`), `invalid_json` (`/analyze` повертає 200 зі зламаним JSON). |
+| `HOST` / `PORT` | ні | `0.0.0.0` / `8000` | Адреса, яку слухає сервер. |
 
 ## 6. Weekly Eco Coach: `POST /api/v1/coach`
 
-Phase 6, option B: a separate AI task. The app sends **only this week's aggregated checklist numbers** (no description
-texts, no personal data); the backend returns up to 3 concrete actions for the goals that are not done yet.
-Design and acceptance criteria: [plans/phase6-eco-coach-plan.md](plans/phase6-eco-coach-plan.md).
-AI details: [ai-component.md](ai-component.md#2-weekly-eco-coach).
+Фаза 6, варіант B: окрема AI-задача. Застосунок надсилає **лише агреговані числа чекліста цього тижня** (без текстів
+описів, без персональних даних); backend повертає до 3 конкретних дій для ще не виконаних цілей.
+Дизайн і критерії приймання: [plans/phase6-eco-coach-plan.md](plans/phase6-eco-coach-plan.md).
+Деталі AI: [ai-component.md](ai-component.md#2-weekly-eco-coach).
 
-### 6.1 Request: `CoachRequest`
+### 6.1 Запит: `CoachRequest`
 
-| Field | Type | Required | Rules |
+| Поле | Тип | Обов'язкове | Правила |
 |---|---|---|---|
-| `goals` | array | **yes** | exactly 5 items, each goal once |
-| `goals[].goal` | string enum | **yes** | `cycle_or_walk_km`, `plant_meals`, `recycle`, `save_water`, `save_co2_kg` |
-| `goals[].current` | number | **yes** | finite, 0 ≤ current ≤ 10 000 |
-| `goals[].target` | number | **yes** | finite, 0 < target ≤ 1 000 |
-| `language` | string enum | no (default `en`) | `en` or `uk`: language of the suggestions |
+| `goals` | array | **так** | рівно 5 елементів, кожна ціль один раз |
+| `goals[].goal` | string enum | **так** | `cycle_or_walk_km`, `plant_meals`, `recycle`, `save_water`, `save_co2_kg` |
+| `goals[].current` | number | **так** | скінченне, 0 ≤ current ≤ 10 000 |
+| `goals[].target` | number | **так** | скінченне, 0 < target ≤ 1 000 |
+| `language` | string enum | ні (типово `en`) | `en` або `uk`: мова порад |
 
-Unknown fields → `422`. Example:
+Невідомі поля → `422`. Приклад:
 
 ```json
 {
@@ -267,21 +270,22 @@ Unknown fields → `422`. Example:
 }
 ```
 
-### 6.2 Response `200 OK`: `CoachResponse`
+<a id="62-response-200-ok-coachresponse"></a>
+### 6.2 Відповідь `200 OK`: `CoachResponse`
 
-| Field | Type | Notes |
+| Поле | Тип | Примітки |
 |---|---|---|
-| `suggestions` | array, 0–3 | ordered by priority; empty when all goals are done |
-| `suggestions[].goal` | goal enum | always one of the **unmet** goals (enforced by the backend) |
-| `suggestions[].title` | string, ≤ 60 characters | short, e.g. "Bike to university twice" |
-| `suggestions[].action` | string, ≤ 200 characters | one concrete step, in the requested language |
-| `suggestions[].estimated_co2_kg` | number, 0–20 | rough estimate (shown with "≈") |
-| `summary` | string, ≤ 200 characters | one encouraging sentence |
-| `all_goals_done` | boolean | `true`: nothing to suggest (no AI call is made) |
-| `source` | `"ai"` / `"fallback"` / `"rules"` | `fallback`: rule-based plan after an AI failure (`AI_FALLBACK_ENABLED=true`); `rules`: all goals done, answered without AI |
+| `suggestions` | array, 0–3 | упорядковано за пріоритетом; порожній, коли всі цілі виконано |
+| `suggestions[].goal` | goal enum | завжди одна з **невиконаних** цілей (гарантує backend) |
+| `suggestions[].title` | string, ≤ 60 символів | коротко, напр. «Bike to university twice» |
+| `suggestions[].action` | string, ≤ 200 символів | один конкретний крок запитаною мовою |
+| `suggestions[].estimated_co2_kg` | number, 0–20 | приблизна оцінка (показується з «≈») |
+| `summary` | string, ≤ 200 символів | одне підбадьорливе речення |
+| `all_goals_done` | boolean | `true`: пропонувати нічого (AI не викликається) |
+| `source` | `"ai"` / `"fallback"` / `"rules"` | `fallback`: план за правилами після збою AI (`AI_FALLBACK_ENABLED=true`); `rules`: усі цілі виконано, відповідь без AI |
 | `processing_time_ms` | integer | |
 
-There is **no confidence score**: the model doesn't provide a calibrated probability, so none is invented.
+Оцінки **впевненості немає**: модель не дає каліброваної ймовірності, тому вона не вигадується.
 
 ```json
 {
@@ -297,13 +301,12 @@ There is **no confidence score**: the model doesn't provide a calibrated probabi
 }
 ```
 
-### 6.3 When there is no result
+### 6.3 Коли результату немає
 
-| Situation | Response |
+| Ситуація | Відповідь |
 |---|---|
-| All goals done | `200`, `all_goals_done: true`, `suggestions: []`, `source: "rules"`, a congratulation; the AI is not called |
-| Invalid request (goal missing or duplicated, value out of range, unknown language) | `422 VALIDATION_ERROR` |
-| AI not configured / error / timeout / busy / rate limit | `503` / `502` / `504` with the codes of [section 3.2](#32-server-side-errors), or a fallback plan if enabled |
-| AI answer unusable (bad JSON, or no valid suggestion for an unmet goal after the checks) | `502 AI_BAD_RESPONSE`, or a fallback plan if enabled |
-| The app can't reach the backend | app error categories of [section 3.3](#33-mobile-side-errors), with Retry |
-
+| Усі цілі виконано | `200`, `all_goals_done: true`, `suggestions: []`, `source: "rules"`, привітання; AI не викликається |
+| Некоректний запит (ціль відсутня чи повторюється, значення поза діапазоном, невідома мова) | `422 VALIDATION_ERROR` |
+| AI не налаштовано / помилка / тайм-аут / перевантаження / ліміт квоти | `503` / `502` / `504` з кодами з [розділу 3.2](#32-server-side-errors) або fallback-план, якщо увімкнено |
+| Відповідь AI непридатна (зламаний JSON або після перевірок немає жодної коректної поради для невиконаної цілі) | `502 AI_BAD_RESPONSE` або fallback-план, якщо увімкнено |
+| Застосунок не може зв'язатися з backend | категорії помилок застосунку з [розділу 3.3](#33-mobile-side-errors), з Retry |
