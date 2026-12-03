@@ -69,6 +69,3 @@ The 4 new distance cases all passed, so the Phase 3 distance feature works with 
 | Total time, median | 3047 ms (`localhost`, IPv6 delay) | 1400 ms (`127.0.0.1`) |
 
 The full first run with its conclusions is kept in the git history of this file (commit `141915a`, "AI evaluation conclusions (Phase 2, step 10)").
-
-**Possible improvements:** define "other" more precisely in the system prompt; run each case several times
-and report the spread; add more distance cases (e.g. car vs. bus vs. train for the same distance).

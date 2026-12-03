@@ -6,8 +6,7 @@ Stage 1 of Phase 6: the version and behaviour that the new feature is compared a
 
 | Item | Value |
 |---|---|
-| Git commit | `6b6f781` ("Docs: update Not implemented section and other outdated statements"), the last commit before Phase 6 |
-| Git tag | `v1.0-baseline` (created locally; tags can't be pushed from the agent's session, so the student adds it on GitHub; see the note below) |
+| Git commit | `6b6f781`, the last commit before Phase 6 |
 | Backend | version `0.1.0`, FastAPI, `POST /api/v1/analyze` (fields: category, is_eco_action, co2_saved_kg, tip, processing_time_ms, source, transport_mode) |
 | AI | Google Gemini API, model `gemini-3.5-flash-lite`, temperature 0.2, JSON response schema, timeout 20 s (one retry on 503), fallback provider off |
 | App | Android, Room schema v3, tabs Analyze / History / Progress |
@@ -63,7 +62,3 @@ values the model estimates differently from run to run, which the baseline alrea
 | Category ambiguity for non-eco actions (case 8: `transport` instead of `other`) | Acceptable; our prompt allows both readings |
 | Free-tier quota and overload (`AI_BUSY`, `AI_RATE_LIMITED`) | Controlled errors or the optional fallback provider |
 | The app shows what is missing this week (checklist), but **gives no advice on how to catch up** | The gap the Weekly Eco Coach addresses |
-| No daily/monthly statistics, streaks or reminders | Out of scope ([architecture.md](architecture.md#not-implemented-possible-extensions)) |
-
-*Note on the tag:* in GitHub Desktop, open **History**, right-click the commit `6b6f781` → **Create Tag…** →
-`v1.0-baseline` → **Push origin** (GitHub Desktop pushes the tag with it).

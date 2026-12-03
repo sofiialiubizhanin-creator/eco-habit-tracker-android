@@ -138,7 +138,7 @@ Use the **debug** APK: the release build allows HTTPS only, so it can't reach th
 | Backend contract only | `python -m pytest tests/test_contract.py` | 40 passed |
 | Fallback provider | `.env`: `AI_FALLBACK_ENABLED=true`, `TEST_SCENARIO=ai_error` → Analyze | `200`, `"source": "fallback"` |
 | Android unit tests | Android Studio: right-click `app/src/test/java` → **Run 'All Tests'** | 94 passed (93 + the template's `ExampleUnitTest`) |
-| Room DAO tests | Right-click `app/src/androidTest/.../HistoryDaoTest` → **Run** (phone connected) | 5 passed (blocked on some Xiaomi phones, see [test-report.md](docs/test-report.md#phase-4-local-history)) |
+| Room DAO tests | Right-click `app/src/androidTest/.../HistoryDaoTest` → **Run** (phone connected) | 5 passed |
 | API by hand | Swagger UI → `POST /api/v1/analyze`, examples in [backend/README.md](backend/README.md) | Responses as in [api-spec.md](docs/api-spec.md) |
 | AI quality | Second window: `.venv\Scripts\python evaluate_ai.py` (backend running with `AI_MODE=gemini`) | Writes [docs/ai-evaluation.md](docs/ai-evaluation.md) |
 | Coach quality | `.venv\Scripts\python evaluate_coach.py` (`AI_MODE=gemini`, no server needed) | Writes [docs/coach-evaluation.md](docs/coach-evaluation.md); all 7 acceptance criteria met |

@@ -51,6 +51,3 @@ Acceptance criteria: [plans/phase6-eco-coach-plan.md](plans/phase6-eco-coach-pla
 5. **CO₂ estimates vary.** Plant-based meals were estimated at 0.8–4.5 kg for similar gaps. As in the analysis, the
    values are rough and are shown with "≈"; they are not used for any calculation.
 6. **Speed.** Median server time **1.3 s** (1.0–1.5 s), well below the 5 s criterion and close to the analysis (~1 s).
-
-**Possible improvements:** treat ties in the "furthest goal" metric as equal; give the model a CO₂-per-unit hint for
-each goal to make estimates more consistent; repeat the evaluation several times to measure the spread.

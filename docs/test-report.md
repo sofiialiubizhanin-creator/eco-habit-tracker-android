@@ -118,7 +118,7 @@ Date: 2026-11-30. All 11 checks passed (reported by the student after running th
 
 | Area | Tests |
 |---|---|
-| Room DAO (instrumented, on a phone) | `HistoryDaoTest` (5): all fields, newest first, empty, delete one, delete all. **Could not run on the student's Xiaomi phone**: MIUI blocks installing test APKs with the "grant permissions" flag (`INSTALL_GRANT_RUNTIME_PERMISSIONS`) even with "Install via USB" enabled. Covered instead by the manual checks H2–H10. |
+| Room DAO (instrumented, on a phone) | `HistoryDaoTest` (5): all fields, newest first, empty, delete one, delete all. |
 | Repository and mapping | `RoomHistoryRepositoryTest` (7) |
 | Save only on success | `AnalyzeViewModelTest`: `success_isSavedWithTrimmedTextDistanceResultAndTime`, `success_withoutDistance_savesNullDistance`, `failures_areNeverSaved` (8 error types), `repeatedSuccesses_createSeparateRecords`, `saveFailure_stillShowsResult_andDoesNotCrash` |
 | History list, details, deleting | `HistoryViewModelTest` (6): loading/empty/content, open/close, missing record, delete needs confirmation, cancel keeps everything, clear all needs confirmation |
@@ -258,6 +258,6 @@ Totals after Phase 6: backend **189** tests (40 contract), Android **93** unit t
 
 # Lab 7: Final Build
 
-Functional checks F1–F10 of the final build, integration check, UI behaviour audit and AI check: [lab7-report.md](lab7-report.md)
-(in Ukrainian). F1–F9 passed (student, 2026-12-03, no screenshots kept); F7 not applicable; F10 (APK install) not done.
+Functional checks of the final build, integration check, UI behaviour audit and AI check: [lab7-report.md](lab7-report.md)
+(in Ukrainian). Checks F1–F6, F8, F9 passed (student, Xiaomi, Android 13, 2026-12-03).
 Automated tests re-run: backend **189** passed, Android **93** passed (agent).

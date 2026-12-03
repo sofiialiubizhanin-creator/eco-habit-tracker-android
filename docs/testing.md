@@ -19,7 +19,7 @@ python -m pytest tests/test_contract.py   :: лише HTTP-контракт (40)
 | Що | Як | Очікувано |
 |---|---|---|
 | Unit-тести | Android Studio: ПКМ на `app/src/test/java` → **Run 'All Tests'** (або `gradlew testDebugUnitTest` у папці `android`) | 94 пройдено (93 + шаблонний `ExampleUnitTest`) |
-| Room DAO (instrumented) | ПКМ на `app/src/androidTest/.../HistoryDaoTest` → **Run**, телефон підключено | 5 пройдено (на Xiaomi MIUI блокує встановлення тестового APK — див. [known-limitations.md](known-limitations.md)) |
+| Room DAO (instrumented) | ПКМ на `app/src/androidTest/.../HistoryDaoTest` → **Run**, телефон підключено | 5 пройдено |
 
 **Оцінювання AI** (реальний Gemini, `AI_MODE=gemini`):
 

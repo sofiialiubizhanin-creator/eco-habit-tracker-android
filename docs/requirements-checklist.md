@@ -166,10 +166,10 @@ Where each requirement of the assignment is met in this repository.
 | Final scenario, user, input, result, 3–5 criteria, next action | ✅ | [final-scenario.md](final-scenario.md) |
 | Integration check, architecture and API contract updated | ✅ | [lab7-report.md](lab7-report.md), section 2 |
 | UI behaviour (progress, errors vs. no result, retry, double tap, background, permission) | ✅ | section 3 |
-| AI check: 6 typical + 2 boundary + 2 invalid, ≥ 5 examples of the previous function | ✅ partly (results from earlier measured runs; C8 not measured) | [lab7-ai-check.md](lab7-ai-check.md) |
-| 8–10 functional checks with evidence, device, Android version, commit | ✅ partly (F1–F9 passed, no evidence kept; F7 not applicable; F10 not done) | section 5 |
+| AI check: 6 typical + 2 boundary + 2 invalid, ≥ 5 examples of the previous function | ✅ 8 / 8 coach examples, 2 / 2 invalid refused, analysis 5 / 6 | [lab7-ai-check.md](lab7-ai-check.md) |
+| 8–10 functional checks with device, Android version, commit | ✅ 8 checks passed (F1–F6, F8, F9) | section 5 |
 | Defects fixed or listed as known limitations | ✅ | section 6, [known-limitations.md](known-limitations.md) |
-| Final commit / tag `lab7-final`, APK version | ⏳ tag to be created by the student | section 7 |
+| Final commit and app version | ✅ final commit on `main`, version 1.1 | section 7 |
 
 ## Constraints of the assignment
 

@@ -161,12 +161,3 @@ flowchart LR
 Детальні контракти: [api-spec.md](api-spec.md) (коротко — [api-contract.md](api-contract.md)). Як усе запустити:
 [integration.md](integration.md). Дизайн історії: [plans/phase4-history-plan.md](plans/phase4-history-plan.md),
 [plans/phase4-advanced-plan.md](plans/phase4-advanced-plan.md).
-
-<a id="not-implemented-possible-extensions"></a>
-## Не реалізовано (можливі розширення)
-
-- Статистика CO₂ за день і місяць (є лише підсумок цього тижня та загальний підсумок: тижневий чекліст і
-  бейдж CO₂ Hero), лічильник серій (streak), щоденні нагадування та власні тижневі цілі користувача (чекліст фіксований)
-  ([requirements.md](requirements.md), ФВ 7–8 «частково»).
-- Автентифікація, HTTPS і rate limiting для backend ([security.md](security.md), відомі обмеження;
-  [known-limitations.md](known-limitations.md)).
