@@ -5,9 +5,8 @@
 
 ## 1. Прочитай, перш ніж щось змінювати
 
-1. Спершу прочитай базу знань: [README.md](README.md), [docs/project-overview.md](docs/project-overview.md),
-   [docs/architecture.md](docs/architecture.md), [docs/api-spec.md](docs/api-spec.md) (коротко:
-   [docs/api-spec.md](docs/api-spec.md)) і документи, що стосуються задачі
+1. Спершу прочитай базу знань: [README.md](README.md),
+   [docs/architecture.md](docs/architecture.md), [docs/api-spec.md](docs/api-spec.md) і документи, що стосуються задачі
    ([docs/integration.md](docs/integration.md), [docs/testing.md](docs/testing.md), [docs/test-report.md](docs/test-report.md),
    [docs/security.md](docs/security.md), [docs/ai-component.md](docs/ai-component.md), [docs/ai-evaluation.md](docs/ai-evaluation.md),
    [docs/known-limitations.md](docs/known-limitations.md), [docs/decisions.md](docs/decisions.md), [backend/README.md](backend/README.md)).
