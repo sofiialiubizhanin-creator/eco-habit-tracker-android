@@ -166,7 +166,37 @@ stack trace, а застосунок показує власні тексти (`
 
 ## 5. Функціональне тестування
 
-*(крок 5)*
+| Пункт | Значення |
+|---|---|
+| Пристрій | Xiaomi, Android 13 (фізичний телефон, емулятор не використовується) |
+| Збірка | debug APK **1.1** (versionCode 2), commit — *(вписати після збирання)* |
+| Backend | Windows ПК, `http://192.168.1.105:8000` ([integration.md](integration.md)), реальний Gemini `gemini-3.5-flash-lite`, якщо не вказано інше |
+| Докази | скріншоти в `docs/evidence/lab7/` (без IP-адрес у чужих мережах, ключів і особистих даних) |
+
+Позначка **[mock]** — збій навмисно відтворено налаштуванням `TEST_SCENARIO` у `backend/.env` (контрольоване
+відтворення); успішний сценарій — лише з реальним Gemini.
+
+| ID | Сценарій | Передумови | Кроки | Очікуваний результат | Фактичний результат | Статус | Доказ |
+|---|---|---|---|---|---|---|---|
+| F1 | Основний успішний сценарій | backend `AI_MODE=gemini`, `TEST_SCENARIO=none` | Analyze: «Cycled to university instead of taking the bus», 5 → Analyze; відкрити History; відкрити Progress → Get my eco plan | індикатор → картка: Transport, ≈CO₂, порада, «✓ Saved to history»; запис зверху в History; чекліст +5 км; план до 3 порад для невиконаних цілей | | | |
+| F2 | Порожні / некоректні дані | будь-які | 1) порожнє поле → Analyze; 2) «ab»; 3) текст + відстань `0`; 4) `500`; 5) `abc` | одразу повідомлення («at least 3 characters», «greater than 0 and at most 200 km»), без Retry, запит не надсилається (у лозі backend немає запиту) | | | |
+| F3 | Відсутність мережі | backend працює | Wi-Fi на телефоні вимкнено (або backend зупинено) → Analyze; Progress → Get my eco plan | «Can't reach the server…» + Retry + Save for later; у коуча — помилка + Retry; без зависання (≤ ~10 с) | | | |
+| F4 | Збій сервісу **[mock]** | `TEST_SCENARIO=ai_error`, перезапуск backend | Analyze; Get my eco plan | «AI service is temporarily unavailable. Please try again.» + Retry, без технічних деталей і аварії; backend `502` | | | |
+| F5 | Повторне натискання запуску | backend з реальним Gemini | швидко 3–4 рази натиснути Analyze; те саме для Get my eco plan; Send now для запису «Waiting» | один запит (один рядок `POST` у лозі backend), один новий запис у History | | | |
+| F6 | Перехід у фон і повернення | backend з реальним Gemini | Analyze → одразу Home → через 5 с повернутися; те саме під час «Preparing your plan…» | результат або помилка показані, кнопки працюють, без зависання | | | |
+| F7 | Відмова в дозволі | — | — | **не застосовується**: лише `INTERNET` (normal permission, надається автоматично, відмовити неможливо) — рішення студентки пропустити | — | пропущено | — |
+| F8 | AI без придатного результату | backend з реальним Gemini | Analyze: «Watched a movie at home» | картка: Other + «This doesn't look like an eco action. Try describing something you did to help the environment.», запис без економії; можна ввести нову дію | | | |
+| F9 | Повтор після помилки | після F3 / F4 | увімкнути Wi-Fi / `TEST_SCENARIO=none` і перезапустити backend → Retry | результат без перезапуску застосунку; Save for later → History → Send now теж дає результат | | | |
+| F10 | Встановлення та запуск APK | `backend.url` у `local.properties` | зібрати debug APK за [README](../README.md) (крок 4), встановити поверх попередньої версії, запустити | застосунок 1.1 запускається, історія збережена, F1 проходить | | | |
+
+### Автоматизовані тести (повторний запуск)
+
+| Набір | Хто / де | Результат |
+|---|---|---|
+| Backend: `python -m pytest` (189, з них 40 контрактних) | агент, 2026-12-03 | ✅ 189 passed |
+| Android unit-тести (93 власних) | агент, JVM-перевірка без Compose-екранів і Room-бази | ✅ 93 passed |
+| Android unit-тести в Android Studio (93 + шаблонний) | студентка | *(вписати)* |
+| Room DAO instrumented (5) | — | не запускаються на Xiaomi (MIUI блокує встановлення тестового APK), покрито ручними перевірками фази 4 |
 
 ## 6. Дефекти та виправлення
 
