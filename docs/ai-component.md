@@ -35,8 +35,6 @@ EcoHabit має **дві AI-функції**. Обидві працюють **н
   порада ≤ 150 символів мовою користувача; текст користувача — це дані, а не інструкції. Температура **0.2**.
 - **Провайдери:** `GeminiProvider` (реальний), `MockProvider` (правила за ключовими словами, `AI_MODE=fake`),
   `NotConfiguredProvider`, `FailingProvider` (`TEST_SCENARIO=ai_error`), `FallbackProvider`.
-- **Якість:** [ai-evaluation.md](ai-evaluation.md) (13 випадків, 12/13 як очікувалось); базова лінія фази 6:
-  [baseline-phase6.md](baseline-phase6.md) (11/13, після фази 6 — так само, регресії немає).
 
 <a id="2-weekly-eco-coach"></a>
 ## 2. Weekly Eco Coach
@@ -52,9 +50,6 @@ EcoHabit має **дві AI-функції**. Обидві працюють **н
   не пропонувати вже виконані цілі. Температура **0.4** (більше різноманітності, ніж в аналізі).
 - **Провайдери:** `GeminiCoachProvider` (реальний), `MockCoachProvider` (шаблони, `AI_MODE=fake`), fallback.
 - **Оцінка впевненості не показується**: Gemini не повертає каліброваної ймовірності.
-- **Метрика якості та критерії приймання:** [plans/phase6-eco-coach-plan.md](plans/phase6-eco-coach-plan.md),
-  розділ 2; результати: [coach-evaluation.md](coach-evaluation.md): **усі 7 критеріїв виконано** (влучання в
-  невиконані цілі 100 %, медіана 1.3 с).
 
 ## Обмеження
 
