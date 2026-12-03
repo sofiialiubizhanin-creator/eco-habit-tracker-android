@@ -15,7 +15,7 @@ know how much their small daily choices actually matter. A personal habit tracke
 "be green" advice into measurable, motivating progress. That makes it a good fit for a mobile
 app that people use every day.
 
-**Target audience:** students and young adults (16–35) who want to live more sustainably but
+**Target audience:** students and adults (16–45) who want to live more sustainably but
 need motivation and simple feedback.
 
 ## Features
@@ -93,18 +93,6 @@ Step-by-step guide (backend, network, firewall, app, troubleshooting): [docs/int
    `http://<PC_IP>:8000/health` opens in the phone's browser.
 3. **App:** add `backend.url=http://<PC_IP>:8000/` to `android/local.properties`, open `android` in Android Studio,
    connect the phone and press **Run ▶**.
-
-**4. Install the APK without Android Studio.** Current version: **1.1** (versionCode 2).
-
-1. Set `backend.url` in `android/local.properties` first: the address is built into the APK.
-2. Android Studio: **Build → Generate App Bundles or APKs → Generate APKs** (older versions: **Build → Build APK(s)**).
-   The file is `android/app/build/outputs/apk/debug/app-debug.apk` (the notification's **locate** link opens the folder).
-3. Copy it to the phone (USB, cloud drive) and open it, allowing "Install unknown apps" for the file manager when asked;
-   or, with USB debugging on: `adb install -r app-debug.apk`.
-4. Start **EcoHabit**; the backend must be running and reachable (`http://<PC_IP>:8000/health` in the phone's browser).
-
-Use the **debug** APK: the release build allows HTTPS only, so it can't reach the local HTTP backend
-([security.md](docs/security.md)). Installing over an older version keeps the history (Room migrations).
 
 ## Verify
 

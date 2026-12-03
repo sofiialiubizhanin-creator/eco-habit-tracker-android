@@ -1,8 +1,5 @@
 # Відомі обмеження, технічний борг і ризики
 
-Стан після ЛР7. Джерела: [security.md](security.md), [ai-evaluation.md](ai-evaluation.md),
-[coach-evaluation.md](coach-evaluation.md), [baseline-phase6.md](baseline-phase6.md), [test-report.md](test-report.md).
-
 ## Відомі дефекти та обмеження якості AI
 
 | Обмеження | Наслідок / як пом'якшено |

@@ -18,9 +18,6 @@ in the same Wi-Fi network.
 Phone (EcoHabit app) --HTTP, Wi-Fi--> PC :8000 (FastAPI) --HTTPS, internet--> Gemini API
 ```
 
-Why not `localhost`: on the phone, `localhost` means the phone itself. The phone must use the
-PC's address in the local network. (`10.0.2.2` works only in the Android emulator.)
-
 ## 2. Find the PC's address
 
 In `cmd` on the PC:
