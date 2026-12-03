@@ -1,6 +1,6 @@
 # Plan: Weekly Checklist and Badges ("Progress" tab)
 
-Status: **approved by the student and implemented** (steps 1–6). Results: [test-report.md → Progress](../test-report.md#progress-weekly-checklist-and-badges). Student's decisions: badges are **calculated from the history** (not stored),
+Status: **approved by the author and implemented** (steps 1–6). Results: [test-report.md → Progress](../test-report.md#progress-weekly-checklist-and-badges). Author's decisions: badges are **calculated from the history** (not stored),
 the **AI returns `transport_mode`**, the weekly checklist is **fixed and ticks automatically**.
 
 ## 1. Goal
@@ -57,7 +57,7 @@ Each item shows progress (e.g. "12.5 / 20 km") and a bar; all done → "🎉 Wee
 | ⭐ | Perfect Week | one week with the whole checklist done |
 
 Locked badges are grey with progress ("64 / 100 km"); earned ones are in colour. Because badges are calculated,
-deleting history records can lock a badge again (the student's decision). After a successful analysis that earns a
+deleting history records can lock a badge again (the author's decision). After a successful analysis that earns a
 new badge, the result card shows "🎉 New badge: Cyclist!".
 
 ## 5. Architecture
@@ -78,7 +78,7 @@ new badge, the result card shows "🎉 New badge: Cyclist!".
 | 3 | **Progress logic** (pure Kotlin): checklist + badges | unit tests (week boundaries, km sums, only COMPLETE, thresholds) |
 | 4 | **Progress tab**: ViewModel + screen + third tab | ViewModel tests; phone check |
 | 5 | **"New badge" line** on the result card | ViewModel test; phone check |
-| 6 | **Verification + docs**: checks P1–P8, README, architecture, api-spec, requirements (FR 7–8), test report, checklist | student |
+| 6 | **Verification + docs**: checks P1–P8, README, architecture, api-spec, requirements (FR 7–8), test report, checklist | author |
 
 ## 7. Definition of done
 

@@ -104,7 +104,7 @@ Use **synthetic texts only** (like the examples below), never personal data.
 | H10 | **Clear all, with confirmation** | History → Clear all → **Cancel**; then Clear all → **Delete**; then restart the app | Cancel: nothing changes. Delete: empty state. After restart: still empty | As expected | ✅ |
 | H11 | **Main scenario not degraded** | Repeat the 6 mandatory checks of Lab 2 (top of this file) | Same results as before; only addition: "✓ Saved to history" on success | As expected | ✅ |
 
-Date: 2026-11-30. All 11 checks passed (reported by the student after running them on the phone). `TEST_SCENARIO` reset to `none` afterwards.
+Date: 2026-11-30. All 11 checks passed (reported by the author after running them on the phone). `TEST_SCENARIO` reset to `none` afterwards.
 
 ## What is stored on the phone and how to delete it
 
@@ -145,7 +145,7 @@ Plan: [plans/phase4-advanced-plan.md](plans/phase4-advanced-plan.md). Same phone
 | W8 | **Only connection errors offer it** | Backend running: `TEST_SCENARIO=ai_error`; invalid input (empty text, distance "abc") | Error card **without** Save for later | As expected | ✅ |
 | W9 | **Regression** | Repeat H1–H11 (Basic history) and the 6 Lab 2 checks | Same results as before | As expected | ✅ |
 
-Date: 2026-11-30. All 9 checks passed (reported by the student after running them on the phone).
+Date: 2026-11-30. All 9 checks passed (reported by the author after running them on the phone).
 
 ## What is stored for a waiting request
 
@@ -182,7 +182,7 @@ after every step. Step 6 extended the contract on purpose (field `source`, 3 fal
 
 | # | Check | How | Result |
 |---|---|---|---|
-| R1 | All backend tests | `python -m pytest` after each step (116 → 125 → 131 → 131 → 143) | ✅ (student, prompts 98–106) |
+| R1 | All backend tests | `python -m pytest` after each step (116 → 125 → 131 → 131 → 143) | ✅ (author, prompts 98–106) |
 | R2 | API unchanged during steps 2–5 | Contract tests unchanged and green; Swagger paths unchanged | ✅ |
 | R3 | Main scenario from the phone, real Gemini | Analyze with `TEST_SCENARIO=none` | ✅ (prompt 108) |
 | R4 | Fallback provider | `AI_FALLBACK_ENABLED=true`, `TEST_SCENARIO=ai_error` → Analyze from the phone | ✅ `200`, tip "Rough estimate (AI unavailable)…" (prompt 107) |
@@ -259,5 +259,5 @@ Totals after Phase 6: backend **189** tests (40 contract), Android **93** unit t
 # Lab 7: Final Build
 
 Functional checks of the final build, integration check, UI behaviour audit and AI check: [lab7-report.md](lab7-report.md)
-(in Ukrainian). Checks F1–F8 passed (student, Xiaomi, Android 13, 2026-12-03).
+(in Ukrainian). Checks F1–F8 passed (author, Xiaomi, Android 13, 2026-12-03).
 Automated tests re-run: backend **189** passed, Android **93** passed (agent).

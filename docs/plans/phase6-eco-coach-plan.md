@@ -1,6 +1,6 @@
 # Phase 6 Plan: Weekly Eco Coach (Option B, new AI feature)
 
-Status: **approved by the student and implemented**. Results: [coach-evaluation.md](../coach-evaluation.md), [test-report.md → Phase 6](../test-report.md#phase-6-weekly-eco-coach). Option **B**: a new AI-driven feature for a separate user task, using the outputs of the
+Status: **approved by the author and implemented**. Results: [coach-evaluation.md](../coach-evaluation.md), [test-report.md → Phase 6](../test-report.md#phase-6-weekly-eco-coach). Option **B**: a new AI-driven feature for a separate user task, using the outputs of the
 existing feature (the weekly checklist calculated from analyzed actions).
 
 ## 1. Stage 1: Baseline
@@ -111,10 +111,10 @@ schema, prompt text versioned in the code, timeout `AI_TIMEOUT_SECONDS` (20 s), 
 
 | # | Step | Manual check |
 |---|---|---|
-| 1 | **Baseline:** tag `v1.0-baseline`; student runs `evaluate_ai.py`; `docs/baseline-phase6.md` | student runs the script |
+| 1 | **Baseline:** tag `v1.0-baseline`; author runs `evaluate_ai.py`; `docs/baseline-phase6.md` | author runs the script |
 | 2 | **Spec:** `api-spec.md` section for `/api/v1/coach`, `docs/ai-component.md` | review |
 | 3 | **Backend:** domain, service (3 separate steps), providers, route, DI, tests, contract tests | pytest, Swagger |
-| 4 | **Evaluation script** and the Gemini run | student runs it; agent writes conclusions |
+| 4 | **Evaluation script** and the Gemini run | author runs it; agent writes conclusions |
 | 5 | **App:** DTOs, repository, ViewModel states, Progress tab button and plan cards | tests; phone |
 | 6 | **Verification and docs:** baseline re-run and comparison, invalid input, backend down, AI error/fallback, retry; README, architecture diagram | phone, scripts |
 

@@ -4,7 +4,7 @@
 > (schema v2: nullable result columns, `completed_at`, status `WAITING`), see [phase4-advanced-plan.md](phase4-advanced-plan.md).
 > The current table is described in [architecture.md](../architecture.md).
 
-Status: **approved by the student and implemented** (steps 1–7; checks H1–H11 passed). Results: [test-report.md → Phase 4](../test-report.md#phase-4-local-history). Decisions made by the student: Basic level first (Advanced may follow),
+Status: **approved by the author and implemented** (steps 1–7; checks H1–H11 passed). Results: [test-report.md → Phase 4](../test-report.md#phase-4-local-history). Decisions made by the author: Basic level first (Advanced may follow),
 **Room** database, **bottom tabs** Analyze / History, Phase 3 documentation finished at the end.
 
 ## 1. Analysis: where history fits into the current scenario
@@ -71,7 +71,7 @@ Kotlin). For an instrumented DAO test on the phone: `androidx.room:room-testing`
 
 | # | Step | Verification |
 |---|---|---|
-| 1 | **Room setup:** dependencies, KSP, entity, DAO, database, `EcoHabitApp` | Gradle sync + build on the student's PC; instrumented DAO test on the phone (insert, list order, get, delete, clear) |
+| 1 | **Room setup:** dependencies, KSP, entity, DAO, database, `EcoHabitApp` | Gradle sync + build on the author's PC; instrumented DAO test on the phone (insert, list order, get, delete, clear) |
 | 2 | **Domain model + `RoomHistoryRepository`** | Unit tests for mapping; build |
 | 3 | **Save on success** in `AnalyzeViewModel` | Unit tests: saved only on Success (with text, distance, result, time); nothing saved on each error type; a save failure doesn't break the result screen |
 | 4 | **Bottom tabs + History list** (loading, empty state, newest first, shortened text) | `HistoryViewModel` unit tests; manual check on the phone |
@@ -94,7 +94,7 @@ Kotlin). For an instrumented DAO test on the phone: `androidx.room:room-testing`
 
 | Risk | Mitigation |
 |---|---|
-| Room/KSP version doesn't match AGP 9 / Kotlin 2.2 | KSP 2.3.x (AGP 9 support); the student's first sync in step 1 is a dedicated check before any other code depends on Room |
+| Room/KSP version doesn't match AGP 9 / Kotlin 2.2 | KSP 2.3.x (AGP 9 support); the author's first sync in step 1 is a dedicated check before any other code depends on Room |
 | Room code can't be compiled in the agent's sandbox (Google Maven unreachable) | Keep Room-specific code small; logic in plain Kotlin with unit tests that run here; instrumented DAO test on the phone |
 | Saving fails (e.g. storage full) | Catch it: the result is still shown, the app doesn't crash |
 | Personal data typed into the description gets stored | Docs state what is stored; the user can delete single records or everything; Android's "Clear storage" also removes it |

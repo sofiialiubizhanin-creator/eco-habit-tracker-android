@@ -985,7 +985,7 @@ For advanced level:
 | Navigation | Bottom tabs: Analyze / History (no navigation library) |
 | Unfinished Phase 3 steps (AI evaluation run, docs, `ai-instructions.md`, README) | Finish them at the end, in one documentation round |
 
-**Result:** Phase 4 steps 1–2 (analysis and record design) written as `docs/plans/phase4-history-plan.md`: where records are saved (only on `AnalysisOutcome.Success` in `AnalyzeViewModel`), the record fields, what is not saved, how long texts are shortened, the architecture of the new parts, the new dependencies (Room + KSP 2.3.12, the line that supports AGP 9), 7 implementation steps, definition of done, and risks. Sent for the student's review.
+**Result:** Phase 4 steps 1–2 (analysis and record design) written as `docs/plans/phase4-history-plan.md`: where records are saved (only on `AnalysisOutcome.Success` in `AnalyzeViewModel`), the record fields, what is not saved, how long texts are shortened, the architecture of the new parts, the new dependencies (Room + KSP 2.3.12, the line that supports AGP 9), 7 implementation steps, definition of done, and risks. Sent for the author's review.
 
 ## Prompt 65: Approve the Phase 4 plan, start step 1
 
@@ -1166,7 +1166,7 @@ push and wait
 53 tests passed, delete and clear work, start step 6
 ```
 
-**Result:** Delete and clear were confirmed on the phone. Added a "Phase 4: Local History" section to `docs/test-report.md`: 11 manual checks (empty state, saving, newest first and repeated requests, long-text shortening, details, failures not saved, delete with confirmation, persistence after restart, historic records unchanged, clear all, main scenario not degraded), what is stored on the phone and how to delete it, and the automated tests (including why the instrumented DAO test couldn't run on the Xiaomi phone). The student runs the manual checks and reports the results.
+**Result:** Delete and clear were confirmed on the phone. Added a "Phase 4: Local History" section to `docs/test-report.md`: 11 manual checks (empty state, saving, newest first and repeated requests, long-text shortening, details, failures not saved, delete with confirmation, persistence after restart, historic records unchanged, clear all, main scenario not degraded), what is stored on the phone and how to delete it, and the automated tests (including why the instrumented DAO test couldn't run on the Xiaomi phone). The author runs the manual checks and reports the results.
 
 ---
 
@@ -1643,7 +1643,7 @@ push and wait
 - `ai-instructions.md`: new paths and the backend layer rules.
 - The plan was marked as implemented.
 
-All links and anchors checked: 0 broken. Check R3 (main scenario with real Gemini from the phone) waits for the student's confirmation.
+All links and anchors checked: 0 broken. Check R3 (main scenario with real Gemini from the phone) waits for the author's confirmation.
 
 ## Prompt 108: R3 confirmed, push
 
@@ -1738,7 +1738,7 @@ push and proceed to step that would require my manual checking.
 - The migration chain v1 → v2 → v3 was checked on a real SQLite database: the old record is kept and the new column is nullable.
 - 4 new Android unit tests (73 in total, all passed on the JVM).
 
-The agent stops here for the student's phone check (install over the current app, history kept).
+The agent stops here for the author's phone check (install over the current app, history kept).
 
 ---
 
@@ -1755,7 +1755,7 @@ The agent stops here for the student's phone check (install over the current app
 - `ui/progress/ProgressScreen.kt`: "This week" with the dates and "resets every Monday", 5 checklist cards with progress bars ("12.5 / 20 km"; ✅ when done), "🎉 Week complete!", a badge grid with 2 per row (big emoji sticker, faded while locked, progress bar, "✓ Earned"), and a note that it's calculated from the history. Preview included.
 - A third tab **🏆 Progress** in `MainActivity`; 36 new strings.
 
-1 ViewModel test (Loading → content → badge earned after a new record → locked again after clearing). 83 Android unit tests. The agent stops here for the student's phone check.
+1 ViewModel test (Loading → content → badge earned after a new record → locked again after clearing). 83 Android unit tests. The agent stops here for the author's phone check.
 
 ---
 
@@ -1767,7 +1767,7 @@ The agent stops here for the student's phone check (install over the current app
 
 **Step 5 result ("New badge"):** `AnalyzeViewModel` compares the earned badges before and after saving a result; `AnalyzeStatus.Success.newBadges` lists the ones earned by exactly this result. They are shown on the result card as "🎉 New badge: 🚲 Cyclist!". Nothing is claimed if saving or reading the history fails. 2 new tests (threshold crossed → shown once; save failure → none); the fake history now returns the saved records. 85 Android unit tests.
 
-**Step 6 result (docs + verification):** README (feature 8, tests 154/85, structure, Verify row, status), `architecture.md` (Progress in the diagram, components, DB schema v3 with `transport_mode`), `requirements.md` (FR 7–8 partly done by this feature), `security.md` (what the transport mode is; badges stay on the phone), the test report (section "Progress" with checks P1–P8; P1, P3, P4 and P7 already confirmed by the student, P2, P5, P6 and P8 to run), the requirements checklist, `ai-instructions.md` (progress rules), and the plan status. All links checked: 0 broken.
+**Step 6 result (docs + verification):** README (feature 8, tests 154/85, structure, Verify row, status), `architecture.md` (Progress in the diagram, components, DB schema v3 with `transport_mode`), `requirements.md` (FR 7–8 partly done by this feature), `security.md` (what the transport mode is; badges stay on the phone), the test report (section "Progress" with checks P1–P8; P1, P3, P4 and P7 already confirmed by the author, P2, P5, P6 and P8 to run), the requirements checklist, `ai-instructions.md` (progress rules), and the plan status. All links checked: 0 broken.
 
 ---
 
@@ -1777,7 +1777,7 @@ The agent stops here for the student's phone check (install over the current app
 P2, P5, P6, P8 all passed, do not fill the report (if you talk about my personal one) and just push
 ```
 
-**Result:** Checks P2, P5, P6 and P8 passed. Only the repository's own `docs/test-report.md` was updated (P2, P5, P6, P8 → ✅), not the student's personal report. Pushed. The Progress feature is complete.
+**Result:** Checks P2, P5, P6 and P8 passed. Only the repository's own `docs/test-report.md` was updated (P2, P5, P6, P8 → ✅), not the author's personal report. Pushed. The Progress feature is complete.
 
 ---
 
@@ -1811,7 +1811,7 @@ push
 why architecture file still have Not implemented section, where weekly goals mentioned?
 ```
 
-**Result:** The previous consistency check compared names, numbers and messages, but not whether each sentence was still true, so it missed this. Fixed in `docs/architecture.md`: the section now lists only what is really missing (daily/monthly CO₂ statistics, a streak counter, reminder notifications, user-chosen weekly goals). An extra search for "not implemented / not yet / planned / will be" found and fixed 3 more outdated sentences: the `requirements.md` header ("Status after Phase 4"), the `api-spec.md` IP note ("will be in" → link to `integration.md`), and the backup limitation in `security.md` (now records the student's decision). Links checked: 0 broken.
+**Result:** The previous consistency check compared names, numbers and messages, but not whether each sentence was still true, so it missed this. Fixed in `docs/architecture.md`: the section now lists only what is really missing (daily/monthly CO₂ statistics, a streak counter, reminder notifications, user-chosen weekly goals). An extra search for "not implemented / not yet / planned / will be" found and fixed 3 more outdated sentences: the `requirements.md` header ("Status after Phase 4"), the `api-spec.md` IP note ("will be in" → link to `integration.md`), and the backup limitation in `security.md` (now records the author's decision). Links checked: 0 broken.
 
 ## Prompt 119: Push the fixes
 
@@ -1890,9 +1890,9 @@ For Option A, compare the two versions using identical input examples. If the en
 push and move on until i have to check something manually
 ```
 
-**Result:** The plan was approved and pushed. The tag `v1.0-baseline` was created on the last commit before Phase 6 (`6b6f781`) and pushed. Steps 1 (baseline document prepared) and 2 (specification) followed; the agent stops for the student's baseline run of `evaluate_ai.py`.
+**Result:** The plan was approved and pushed. The tag `v1.0-baseline` was created on the last commit before Phase 6 (`6b6f781`) and pushed. Steps 1 (baseline document prepared) and 2 (specification) followed; the agent stops for the author's baseline run of `evaluate_ai.py`.
 
-**Step 1 result (baseline):** The tag push was refused by the session's git proxy (HTTP 403: tags can't be pushed from this session), so the commit `6b6f781` is the version identifier and the student can add the tag in GitHub Desktop. `docs/baseline-phase6.md` records the version (commit, backend 0.1.0, model and parameters, app schema v3, test counts), the method, and the known limitations. `evaluate_ai.py` got an `--output` option, so the baseline run writes `docs/baseline-phase6-results.md` without overwriting `ai-evaluation.md` (tested in fake mode).
+**Step 1 result (baseline):** The tag push was refused by the session's git proxy (HTTP 403: tags can't be pushed from this session), so the commit `6b6f781` is the version identifier and the author can add the tag in GitHub Desktop. `docs/baseline-phase6.md` records the version (commit, backend 0.1.0, model and parameters, app schema v3, test counts), the method, and the known limitations. `evaluate_ai.py` got an `--output` option, so the baseline run writes `docs/baseline-phase6-results.md` without overwriting `ai-evaluation.md` (tested in fake mode).
 
 **Step 2 result (specification):** `docs/api-spec.md` section 6 "Weekly Eco Coach: POST /api/v1/coach" (request with ranges, response, example, no-result cases, no confidence score) and a new `docs/ai-component.md` (both AI functions: setup for reproducibility (model, temperature, timeout, retry, key, fallback, dependency versions), the pipelines including prepare → invoke → transform for the coach, prompt rules, providers, quality, privacy). README links added.
 
@@ -1904,7 +1904,7 @@ push and move on until i have to check something manually
 baseline pushed, proceed to steps until i have to do manual check
 ```
 
-**Baseline result** (student's run, `docs/baseline-phase6-results.md`): 11/13 as expected (case 6 "Watched a movie": `energy` instead of `other`; case 8: `transport` instead of `other`; both non-eco with 0 kg), distance scaling ×8.4, the field overrides the text, median server time 993 ms. Summary written in `docs/baseline-phase6.md`.
+**Baseline result** (author's run, `docs/baseline-phase6-results.md`): 11/13 as expected (case 6 "Watched a movie": `energy` instead of `other`; case 8: `transport` instead of `other`; both non-eco with 0 kg), distance scaling ×8.4, the field overrides the text, median server time 993 ms. Summary written in `docs/baseline-phase6.md`.
 
 **Step 3 result (coach backend):**
 - `GeminiProvider` refactored: the shared Gemini call (timeout budget, one retry on 503, error mapping, JSON parsing) moved into `GeminiClientBase`; behaviour unchanged (all 154 tests green).
@@ -1923,7 +1923,7 @@ baseline pushed, proceed to steps until i have to do manual check
 - `ProgressViewModel`: `CoachUiState` (Idle, Loading, Success, AllDone, Error), `requestPlan()` doubling as Retry (double taps ignored), language from the phone (`uk` or `en`).
 - Progress tab: a "💡 Weekly Eco Coach" card (button, loading, suggestion cards with ≈ CO₂, a "rough plan" note for the fallback, an all-done message, an error with Retry); previews.
 
-8 new tests (4 ViewModel, 4 repository with MockWebServer); 93 Android unit tests (+ template). The agent stops for the student's manual checks (coach evaluation with Gemini, phone).
+8 new tests (4 ViewModel, 4 repository with MockWebServer); 93 Android unit tests (+ template). The agent stops for the author's manual checks (coach evaluation with Gemini, phone).
 
 ---
 
@@ -1933,7 +1933,7 @@ baseline pushed, proceed to steps until i have to do manual check
 all tests passed, coach evaluation pushed, phone checks work
 ```
 
-**Result:** 189 backend and 94 Android tests (incl. template) pass on the student's PC; the coach works on the phone (plan, new plan, backend stopped → error → Retry). Coach evaluation with Gemini: **all 7 acceptance criteria met** (8/8 valid, raw targeting 100 % (17/17), coverage 7/7, furthest goal 6/7 (the miss is a tie), all-done without an AI call, language 8/8, median 1345 ms). Conclusions written in `docs/coach-evaluation.md`.
+**Result:** 189 backend and 94 Android tests (incl. template) pass on the author's PC; the coach works on the phone (plan, new plan, backend stopped → error → Retry). Coach evaluation with Gemini: **all 7 acceptance criteria met** (8/8 valid, raw targeting 100 % (17/17), coverage 7/7, furthest goal 6/7 (the miss is a tie), all-done without an AI call, language 8/8, median 1345 ms). Conclusions written in `docs/coach-evaluation.md`.
 
 **Step 6 (docs):**
 - README: feature 9, test counts 189/40/93, Verify rows (coach quality, coach in the app), docs table, status.

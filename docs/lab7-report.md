@@ -41,7 +41,7 @@
 | coach: дубль цілі | `422 VALIDATION_ERROR` | так само |
 
 Автотести backend: **189 passed** (з них 40 контрактних). Реальний Gemini у середовищі агента недоступний (ключ лише
-у студентки); перевірка з реальною моделлю — F1 і [розділ 4](#4-перевірка-ai).
+в автора); перевірка з реальною моделлю — F1 і [розділ 4](#4-перевірка-ai).
 
 ### Узгодженість запиту й відповіді (DTO застосунку ↔ схеми backend)
 
@@ -66,7 +66,7 @@
 Тайм-аут застосунку (30 с) більший за тайм-аут backend (20 с), тому користувач отримує зрозумілу `504` раніше, ніж
 спрацює тайм-аут телефона; нескінченне очікування неможливе.
 
-**Перевірка на телефоні (студентка):** `/health` у браузері телефона і основний сценарій — у F1.
+**Перевірка на телефоні (автор):** `/health` у браузері телефона і основний сценарій — у F1.
 
 ## 3. Поведінка інтерфейсу
 
@@ -186,14 +186,14 @@ stack trace, а застосунок показує власні тексти (`
 | Пристрій | Xiaomi, Android 13 (фізичний телефон) |
 | Збірка | debug-збірка з Android Studio, версія 1.1 (код застосунку з коміту `e1b3dd5`) |
 | Backend | Windows ПК, `http://192.168.1.105:8000` ([integration.md](integration.md)), реальний Gemini `gemini-3.5-flash-lite`, якщо не вказано інше |
-| Докази | ручна перевірка студентки на телефоні; там, де є, — автотест, що перевіряє ту саму поведінку |
+| Докази | ручна перевірка автора на телефоні; там, де є, — автотест, що перевіряє ту саму поведінку |
 
 Позначка **[mock]** — збій навмисно відтворено налаштуванням `TEST_SCENARIO` у `backend/.env` (контрольоване
 відтворення); успішний сценарій — лише з реальним Gemini.
 
 | ID | Сценарій | Передумови | Кроки | Очікуваний результат | Фактичний результат | Статус | Доказ |
 |---|---|---|---|---|---|---|---|
-| F1 | Основний успішний сценарій | backend `AI_MODE=gemini`, `TEST_SCENARIO=none` | Analyze: «Cycled to university instead of taking the bus», 5 → Analyze; відкрити History; відкрити Progress → Get my eco plan | індикатор → картка: Transport, ≈CO₂, порада, «✓ Saved to history»; запис зверху в History; чекліст +5 км; план до 3 порад для невиконаних цілей | як очікувалось (ручна перевірка студентки, 2026-12-03) | ✅ | автотести `success_mapsJsonToDomainModel_andSendsTrimmedText`, `success_isSavedWithTrimmedTextDistanceResultAndTime` |
+| F1 | Основний успішний сценарій | backend `AI_MODE=gemini`, `TEST_SCENARIO=none` | Analyze: «Cycled to university instead of taking the bus», 5 → Analyze; відкрити History; відкрити Progress → Get my eco plan | індикатор → картка: Transport, ≈CO₂, порада, «✓ Saved to history»; запис зверху в History; чекліст +5 км; план до 3 порад для невиконаних цілей | як очікувалось (ручна перевірка автора, 2026-12-03) | ✅ | автотести `success_mapsJsonToDomainModel_andSendsTrimmedText`, `success_isSavedWithTrimmedTextDistanceResultAndTime` |
 | F2 | Порожні / некоректні дані | будь-які | 1) порожнє поле → Analyze; 2) «ab»; 3) текст + відстань `0`; 4) `500`; 5) `abc` | одразу повідомлення («at least 3 characters», «greater than 0 and at most 200 km»), без Retry, запит не надсилається (у лозі backend немає запиту) | як очікувалось | ✅ | `emptyInput_isRejectedWithoutRequest`, `tooLongInput_isRejectedWithoutRequest`, `inputErrors_cannotBeRetried` |
 | F3 | Відсутність мережі | backend працює | Wi-Fi на телефоні вимкнено (або backend зупинено) → Analyze; Progress → Get my eco plan | «Can't reach the server…» + Retry + Save for later; у коуча — помилка + Retry; без зависання (≤ ~10 с) | як очікувалось | ✅ | `serverDown_givesNoConnection`, `connectTimeout_isNoConnection` |
 | F4 | Збій сервісу **[mock]** | `TEST_SCENARIO=ai_error`, перезапуск backend | Analyze; Get my eco plan | «AI service is temporarily unavailable. Please try again.» + Retry, без технічних деталей і аварії; backend `502` | як очікувалось | ✅ | контрактний `test_ai_errors_are_controlled`, `test_coach_ai_errors_are_controlled` |

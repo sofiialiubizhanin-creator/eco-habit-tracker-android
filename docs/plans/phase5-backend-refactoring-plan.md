@@ -1,6 +1,6 @@
 # Phase 5 Plan: Backend Architecture Refactoring (Option B)
 
-Status: **approved by the student and implemented** (steps 1–7). Results: [test-report.md → Phase 5](../test-report.md#phase-5-backend-refactoring). Option **B (FastAPI backend)**, scenario **"Analyze an eco action"** (`POST /api/v1/analyze`).
+Status: **approved by the author and implemented** (steps 1–7). Results: [test-report.md → Phase 5](../test-report.md#phase-5-backend-refactoring). Option **B (FastAPI backend)**, scenario **"Analyze an eco action"** (`POST /api/v1/analyze`).
 Extension: **fallback provider**.
 
 ## 1. Current state (analysis)
@@ -42,7 +42,7 @@ backend/app/
 
 Flow: `router → AnalysisService → AnalysisProvider (Protocol) → GeminiProvider | MockProvider`.
 
-## 3. Decisions (defaults; the student can change them)
+## 3. Decisions (defaults; the author can change them)
 
 | Decision | Default | Why |
 |---|---|---|
@@ -59,9 +59,9 @@ Flow: `router → AnalysisService → AnalysisProvider (Protocol) → GeminiProv
 | 2 | **Domain layer + schemas:** domain models, domain errors, provider Protocol; Pydantic schemas moved to `schemas/` with mapping functions | `domain/*`, `schemas/analyze.py`, old `models.py`, `ai/base.py` | `pytest` (contract tests unchanged) |
 | 3 | **Service without HTTP:** returns a domain `Analysis`, raises domain errors only | `services/analysis_service.py`, old `service.py` | service unit tests with MockProvider and stubs, no HTTP |
 | 4 | **Infrastructure providers:** Gemini (Real), Mock, unavailable providers | `infrastructure/providers/*`, old `ai/*` | provider tests (Gemini with `httpx.MockTransport`) |
-| 5 | **API layer + composition root + central error mapping;** `core/config.py`, `core/logging.py`; thin `main.py` | `api/*`, `core/*`, `main.py`, `__main__.py` | contract tests + Swagger check by the student |
+| 5 | **API layer + composition root + central error mapping;** `core/config.py`, `core/logging.py`; thin `main.py` | `api/*`, `core/*`, `main.py`, `__main__.py` | contract tests + Swagger check by the author |
 | 6 | **Extension: fallback provider** (+ `source` field, config, tests) | `infrastructure/providers/fallback.py`, `api/dependencies.py`, `core/config.py`, `schemas/analyze.py`, tests | tests: primary OK → `ai`; primary fails → `fallback`; fallback off → old errors |
-| 7 | **Full scenario + docs:** phone + real Gemini; README, architecture, api-spec, backend README, test report, checklist, ai-instructions | docs | student: Swagger, phone, `git diff` |
+| 7 | **Full scenario + docs:** phone + real Gemini; README, architecture, api-spec, backend README, test report, checklist, ai-instructions | docs | author: Swagger, phone, `git diff` |
 
 Old modules (`app/models.py`, `app/service.py`, `app/errors.py`, `app/ai/*`, `app/config.py`) are removed when their
 content has moved; `evaluate_ai.py` and `list_models.py` are updated to the new imports.

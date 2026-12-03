@@ -59,4 +59,4 @@ First checked on 2026-11-29 (Phase 2); updated on 2026-11-30 for the distance fi
 - `android:allowBackup="true"` (template default): since Phase 4 the app stores a history, so Android's automatic
   backup may copy `ecohabit.db` to the user's own Google account backup. This is the user's own data in their own
   account, but it means "Clear all" on the phone does not remove older cloud backups. A stricter option is to exclude
-  the database in `backup_rules.xml` / `data_extraction_rules.xml`; the student decided to keep the default for now.
+  the database in `backup_rules.xml` / `data_extraction_rules.xml`; the author decided to keep the default for now.
