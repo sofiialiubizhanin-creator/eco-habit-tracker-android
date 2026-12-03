@@ -1,4 +1,4 @@
-# Архітектура: EcoHabit (поточна реалізація)
+# Архітектура: EcoHabit
 
 Система складається з трьох компонентів: **Android-застосунку** (Kotlin, Compose, MVVM) з **локальною базою Room**,
 **FastAPI-backend** на ПК і **AI-компонента** (Google Gemini API), до якого звертається лише backend.
