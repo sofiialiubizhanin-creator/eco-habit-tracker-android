@@ -72,3 +72,13 @@
 **Помилки на стороні застосунку** (`AnalysisError`): `EmptyInput`, `TooLong`, `InvalidDistance` (перевірка до
 надсилання), `NoConnection`, `Timeout` (30 с), `Server` (код і повідомлення з відповіді), `InvalidResponse`,
 `Unknown`. Кожна показується зрозумілим текстом; мережеві та серверні — з кнопкою Retry.
+
+## Тайм-аути
+
+| Де | Значення | Результат при перевищенні |
+|---|---|---|
+| Застосунок → backend, з'єднання | 10 с | `NoConnection` |
+| Застосунок → backend, читання | 30 с | `Timeout` |
+| Backend → Gemini | 20 с (`AI_TIMEOUT_SECONDS`), один повтор на 503 | `504 AI_TIMEOUT` |
+
+Перевірку узгодженості DTO застосунку зі схемами backend (ЛР7) див. у [lab7-report.md](lab7-report.md#2-інтеграція).
