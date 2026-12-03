@@ -26,6 +26,7 @@ python -m pytest tests/test_contract.py   :: лише HTTP-контракт (40)
 ```bat
 .venv\Scripts\python evaluate_ai.py       :: 13 випадків аналізу → docs/ai-evaluation.md (сервер має працювати)
 .venv\Scripts\python evaluate_coach.py    :: 8 сценаріїв коуча → docs/coach-evaluation.md (сервер не потрібен)
+.venv\Scripts\python evaluate_lab7.py     :: ЛР7: 10 прикладів коуча + 6 аналізу → docs/lab7-ai-check.md (сервер не потрібен)
 ```
 
 `evaluate_ai.py --output <файл>` зберігає результат в інший файл (так зроблено базову лінію та регресію фази 6).

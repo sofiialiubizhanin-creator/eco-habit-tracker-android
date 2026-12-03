@@ -155,6 +155,18 @@ It runs 8 fixed week scenarios (6 English, 2 Ukrainian) through the real `CoachS
 the acceptance criteria (valid responses, targeting rate of the raw AI answer, coverage, language, time) and writes
 `docs/coach-evaluation.md`.
 
+## Lab 7 AI check
+
+Same `.env` as above (no server needed):
+
+```bat
+.venv\Scripts\python evaluate_lab7.py
+```
+
+10 Weekly Eco Coach examples (6 typical, 2 boundary, 2 invalid that must be refused with `422`) and 6 examples of the
+analysis (the previous function), each with input, acceptance criterion, actual result, time and verdict →
+`docs/lab7-ai-check.md`.
+
 ## Fallback provider (Phase 5 extension)
 
 With `AI_FALLBACK_ENABLED=true` in `.env`, an AI failure (no key, error, timeout, busy, rate limit, unusable answer)
