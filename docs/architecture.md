@@ -87,7 +87,7 @@ flowchart LR
    Видалення одного запису чи очищення всієї історії потребує підтвердження.
 
 <a id="weekly-eco-coach-data-flow-phase-6"></a>
-### Потік даних Weekly Eco Coach (фаза 6)
+### Потік даних Weekly Eco Coach
 
 1. Вкладка Progress → **Get my eco plan**: `ProgressViewModel` бере поточний `WeeklyChecklist` (стан Loading).
 2. `NetworkCoachRepository` готує запит: лише 5 чисел цілей і `en`/`uk` → `POST /api/v1/coach`.
@@ -95,12 +95,6 @@ flowchart LR
 4. `CoachProvider.plan` (Gemini, температура 0.4, JSON-схема) пропонує дії для невиконаних цілей.
 5. `transform_plan` залишає лише коректні поради для невиконаних цілей (не більше 3) → `CoachResponse`.
 6. Застосунок показує картки плану, «усе виконано» або помилку з Retry (ті самі категорії помилок, що й в аналізі).
-
-### Тайм-аути та адреса (перевірено в ЛР7)
-
-Адреса backend вшивається в застосунок під час збирання (`backend.url` з `android/local.properties` →
-`BuildConfig.BACKEND_URL`). Тайм-аути: застосунок 10 с на з'єднання і 30 с на читання; backend → Gemini 20 с з одним
-повтором на 503. Перевірку всього ланцюжка описано в [lab7-report.md](lab7-report.md#2-інтеграція).
 
 ## Компоненти та файли
 
