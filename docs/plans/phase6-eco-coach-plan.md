@@ -1,11 +1,10 @@
 # Phase 6 Plan: Weekly Eco Coach (Option B, new AI feature)
 
-Status: **approved by the author and implemented**. Results: [coach-evaluation.md](../coach-evaluation.md), [test-report.md → Phase 6](../test-report.md#phase-6-weekly-eco-coach). Option **B**: a new AI-driven feature for a separate user task, using the outputs of the
-existing feature (the weekly checklist calculated from analyzed actions).
+Results: [coach-evaluation.md](../coach-evaluation.md), [test-report.md → Phase 6](../test-report.md#phase-6-weekly-eco-coach). Option **B**: a new AI-driven feature for a separate user task, using the outputs of the existing feature (the weekly checklist calculated from analyzed actions).
 
 ## 1. Stage 1: Baseline
 
-- Version: git tag `v1.0-baseline` on the current `main` (before any Phase 6 change). Backend version `0.1.0`,
+- Version: git tag `v1.0-baseline` on the current `main`. Backend version `0.1.0`,
   model `gemini-3.5-flash-lite`, app schema v3.
 - Re-run `backend/evaluate_ai.py` (13 cases: the original 9 incl. the 5+ from the AI check, and 4 distance cases) with
   real Gemini → saved as `docs/baseline-phase6.md` with the actual results, times and known limitations.

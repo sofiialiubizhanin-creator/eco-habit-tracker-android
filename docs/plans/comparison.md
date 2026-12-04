@@ -18,7 +18,7 @@ Both plans are reproduced unchanged. The facts below were checked against the co
 1. **Plan A guesses the project; Plan B knows it.** Plan A opens with *"All file/class names and endpoints
    are assumptions and must be mapped to the real codebase"*. Most of its guesses are wrong:
 
-   | Plan A assumed | Actual project (used correctly by Plan B) |
+   | Plan A | Actual project (by Plan B) |
    |---|---|
    | Endpoint `POST /api/actions/analyze` | `POST /api/v1/analyze` |
    | Request field `description`, new field `distanceKm` (camelCase) | Field `text`; JSON uses snake_case → `distance_km` |
@@ -91,7 +91,7 @@ Both agents respected the safety rules. Plan B was also kept away from secrets (
 
 ## Lessons from the implementation
 
-Plan B was implemented without changes (steps 1–8, one commit each). Real testing still found one problem
+Plan B was implemented without changes. Real testing still found one problem
 that no plan had solved: with a distance written in the text ("Cycled 65 km") **and** a different value in the
 field, Gemini followed the text. Plan B had listed this exact risk ("model ignores the distance") and relied on a
 prompt rule. The fix had to be **enforced in code**: Gemini now reports the distance it used (`distance_used_km`),

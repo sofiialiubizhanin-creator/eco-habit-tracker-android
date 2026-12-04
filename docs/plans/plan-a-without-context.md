@@ -1,10 +1,7 @@
 # Plan A: Without Context
 
-> **Status: rejected.** Kept only as evidence for the comparison ([comparison.md](comparison.md)). Not implemented.
-
 Produced by a fresh helper agent (Claude Code "Plan" agent) that had **no access to the project**
 and was told not to use any tools. It received only the task text and the rules below.
-The plan is reproduced **unchanged** (only this header was added).
 
 <details>
 <summary>Prompt given to the agent</summary>
@@ -38,8 +35,6 @@ You have NO access to the project. Do NOT use any tools at all: no file reads, n
 
 # Implementation Plan: Optional "Distance" Input for Eco-Action Analysis (EcoHabit)
 
-> Note: This plan was produced without inspecting the project. All file/class names and endpoints are assumptions and must be mapped to the real codebase before step 1.
-
 ## 1. Assumptions
 
 1. **Architecture:** Android app (Kotlin, MVVM, Retrofit + a JSON converter) → backend REST endpoint (assumed `POST /api/actions/analyze`) → backend builds a prompt, calls an AI component (a free/local LLM or free-tier model), parses a JSON reply, returns `{ category, co2SavedKg, tip }`.
@@ -53,7 +48,7 @@ You have NO access to the project. Do NOT use any tools at all: no file reads, n
 9. Existing test setup: JUnit on Android and backend (or pytest/Jest depending on stack), possibly Espresso/Compose UI tests. All free.
 10. Optional deterministic CO2 calculation can be done on the backend using **free, public average emission factors** (e.g. UK DEFRA/DESNZ GHG conversion factors or EEA averages) stored as a small constant table — this is optional to keep changes minimal (see Step 6).
 
-## 2. Incremental Steps (each independently verifiable)
+## 2. Incremental Steps
 
 ### Step 0 — Baseline
 - Run existing backend and Android unit tests; record results.

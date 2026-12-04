@@ -1,7 +1,5 @@
 # Phase 4 Plan: Advanced Level (Waiting Requests)
 
-Status: **approved by the author and implemented** (steps 1–5; checks W1–W9 passed, see [test-report.md](../test-report.md#phase-4-advanced-waiting-requests)). Builds on the Basic level ([phase4-history-plan.md](phase4-history-plan.md)).
-
 ## 1. Goal
 
 When the backend can't be reached, the user can keep the request as a **waiting** record in the local

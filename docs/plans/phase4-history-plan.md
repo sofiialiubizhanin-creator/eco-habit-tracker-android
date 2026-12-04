@@ -1,11 +1,6 @@
 # Phase 4 Plan: Local History (Basic Level)
 
-> **Note:** this is the Basic-level plan as approved. The record was later extended for the Advanced level
-> (schema v2: nullable result columns, `completed_at`, status `WAITING`), see [phase4-advanced-plan.md](phase4-advanced-plan.md).
-> The current table is described in [architecture.md](../architecture.md).
-
-Status: **approved by the author and implemented** (steps 1–7; checks H1–H11 passed). Results: [test-report.md → Phase 4](../test-report.md#phase-4-local-history). Decisions made by the author: Basic level first (Advanced may follow),
-**Room** database, **bottom tabs** Analyze / History, Phase 3 documentation finished at the end.
+Results: [test-report.md → Phase 4](../test-report.md#phase-4-local-history).
 
 ## 1. Analysis: where history fits into the current scenario
 
@@ -67,7 +62,7 @@ Storage operations are only in the repository, never in UI code (step 3 of the a
 (through the **KSP** plugin `com.google.devtools.ksp` 2.3.12, the line that supports AGP 9's built-in
 Kotlin). For an instrumented DAO test on the phone: `androidx.room:room-testing` (test only).
 
-## 4. Steps (one commit each, reviewed before pushing)
+## 4. Steps
 
 | # | Step | Verification |
 |---|---|---|

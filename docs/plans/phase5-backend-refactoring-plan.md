@@ -1,7 +1,6 @@
 # Phase 5 Plan: Backend Architecture Refactoring (Option B)
 
-Status: **approved by the author and implemented** (steps 1–7). Results: [test-report.md → Phase 5](../test-report.md#phase-5-backend-refactoring). Option **B (FastAPI backend)**, scenario **"Analyze an eco action"** (`POST /api/v1/analyze`).
-Extension: **fallback provider**.
+Results: [test-report.md → Phase 5](../test-report.md#phase-5-backend-refactoring). Extension: **fallback provider**.
 
 ## 1. Current state (analysis)
 
@@ -76,10 +75,3 @@ content has moved; `evaluate_ai.py` and `list_models.py` are updated to the new 
 - [ ] Fallback provider works through the provider interface, with tests.
 - [ ] The full scenario works on the phone with real Gemini; docs updated.
 
-## 6. Risks
-
-| Risk | Mitigation |
-|---|---|
-| Hidden behaviour change during the move | Contract tests written **before** and never edited during steps 2–5 |
-| Broken imports in scripts (`evaluate_ai.py`, `list_models.py`) | Updated in the step that moves the module; script smoke-run in fake mode |
-| Fallback hides real AI problems | Off by default; marked with `source: "fallback"` and a tip prefix; logged as a warning |
